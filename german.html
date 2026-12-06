@@ -1,0 +1,793 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#12100f">
+<title>الألماني — كلمات، حروف، أفعال واختبار</title>
+<style>
+  :root{
+    --bg:#100d0c; --ink:#f7f0ea; --muted:#a89c93; --dim:#8b817a;
+    --accent:#ff6a1a; --accent2:#ffb066; --glass:rgba(255,255,255,.055);
+    --stroke:rgba(255,255,255,.12); --ok:#4bd486; --bad:#ff6161;
+    --r:20px;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+  html{scroll-behavior:smooth; scroll-padding-top:118px}
+  body{
+    margin:0; color:var(--ink); font-family:"Noto Naskh Arabic","Noto Sans Arabic","Segoe UI",Tahoma,system-ui,-apple-system,sans-serif;
+    background:
+      radial-gradient(900px 520px at 78% -8%, rgba(255,106,26,.34), transparent 62%),
+      radial-gradient(700px 420px at 6% 4%, rgba(255,140,60,.12), transparent 60%),
+      linear-gradient(180deg,#1b1411 0%, #100d0c 46%, #0b0a09 100%);
+    background-attachment:fixed;
+    line-height:1.6; padding-bottom:40px;
+  }
+  .wrap{max-width:940px; margin:0 auto; padding:0 16px}
+  a{color:inherit}
+
+  /* ---------- reveal ---------- */
+  .rv{transition:opacity .55s ease, transform .55s cubic-bezier(.2,.7,.2,1), border-color .55s ease, background-color .55s ease, box-shadow .55s ease; transition-delay:calc(var(--i,0) * 45ms)}
+  body.booting .rv{opacity:0; transform:translateY(12px); border-color:rgba(255,255,255,.18); border-style:dashed; box-shadow:none; background:transparent}
+  @media (prefers-reduced-motion: reduce){
+    .rv{transition:none}
+    body.booting .rv{opacity:1; transform:none; border-style:solid; background:var(--glass)}
+  }
+
+  /* ---------- top bar ---------- */
+  .topbar{position:relative; z-index:60; padding-top:calc(12px + env(safe-area-inset-top))}
+  .topbar .inner{display:flex; align-items:center; justify-content:space-between; gap:12px}
+  .brand{display:flex; align-items:baseline; gap:8px; font-weight:800; letter-spacing:.3px}
+  .brand b{font-size:1.05rem}
+  .brand span{font-size:.78rem; color:var(--accent2); font-weight:600}
+  .pill{
+    min-height:42px; padding:0 16px; border-radius:999px; border:1px solid var(--stroke);
+    background:var(--glass); color:var(--ink); font:inherit; font-size:.86rem; cursor:pointer;
+    backdrop-filter:blur(10px); display:inline-flex; align-items:center; gap:6px;
+  }
+  .pill[aria-pressed="true"]{border-color:rgba(255,106,26,.6); background:rgba(255,106,26,.16); color:var(--accent2); font-weight:700}
+
+  /* ---------- nav ---------- */
+  .sectionnav{position:sticky; top:0; z-index:55; margin-top:10px;
+    background:rgba(16,13,12,.78); backdrop-filter:blur(14px); border-bottom:1px solid rgba(255,255,255,.08); border-top:1px solid rgba(255,255,255,.06)}
+  .sectionnav .inner{display:flex; flex-wrap:wrap; justify-content:center; gap:6px; padding:8px 12px; max-width:940px; margin:0 auto}
+  .sectionnav .inner::-webkit-scrollbar{display:none}
+  .sectionnav a{flex:0 0 auto; padding:7px 11px; font-size:.82rem; border-radius:999px; text-decoration:none; color:#d9cfc7;
+    font-size:.88rem; border:1px solid transparent; min-height:40px; display:inline-flex; align-items:center; transition:.2s}
+  .sectionnav a.active{background:linear-gradient(135deg,var(--accent),#ff8f45); color:#20110a; font-weight:800; border-color:transparent}
+
+  /* ---------- hero ---------- */
+  #hero{padding:34px 0 10px}
+  .kicker{display:inline-flex; align-items:center; gap:8px; font-size:.8rem; color:var(--accent2);
+    border:1px solid rgba(255,106,26,.4); background:rgba(255,106,26,.1); padding:6px 12px; border-radius:999px; margin-bottom:16px}
+  h1{font-size:clamp(2.1rem, 8.6vw, 3.6rem); line-height:1.18; margin:0 0 12px; font-weight:800; letter-spacing:-.5px}
+  h1 em{font-style:normal; background:linear-gradient(120deg,var(--accent),#ffc08a); -webkit-background-clip:text; background-clip:text; color:transparent}
+  .lede{color:#cfc3ba; font-size:1.02rem; max-width:640px; margin:0 0 20px}
+  .cta{display:flex; flex-wrap:wrap; gap:10px}
+  .btn{min-height:52px; padding:0 22px; border-radius:14px; border:1px solid var(--stroke); background:var(--glass);
+    color:var(--ink); font:inherit; font-size:.98rem; font-weight:700; cursor:pointer; display:inline-flex; align-items:center; gap:8px; text-decoration:none}
+  .btn.primary{background:linear-gradient(135deg,var(--accent),#ff8f45); color:#20110a; border-color:transparent; box-shadow:0 10px 30px rgba(255,106,26,.28)}
+  .strip{display:flex; flex-wrap:wrap; gap:10px; margin-top:22px}
+  .strip div{flex:1 1 120px; min-width:110px; padding:14px; border-radius:16px; border:1px solid var(--stroke); background:var(--glass); text-align:center}
+  .strip b{display:block; font-size:1.5rem; font-weight:800; color:var(--accent2)}
+  .strip span{font-size:.8rem; color:var(--muted)}
+
+  /* ---------- pages ---------- */
+  .page{display:none}
+  .page.on{display:block; animation:pagein .38s cubic-bezier(.2,.7,.2,1)}
+  @keyframes pagein{from{opacity:0; transform:translateY(10px)} to{opacity:1; transform:none}}
+  @media (prefers-reduced-motion: reduce){ .page.on{animation:none} }
+
+  /* ---------- sections ---------- */ */
+  section{padding:34px 0 6px}
+  .shead{display:flex; align-items:baseline; justify-content:space-between; gap:12px; margin-bottom:14px; flex-wrap:wrap}
+  h2{font-size:1.5rem; margin:0; font-weight:800; letter-spacing:-.3px}
+  .shint{color:var(--dim); font-size:.85rem}
+  .glass{background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.03));
+    border:1px solid var(--stroke); border-radius:var(--r); backdrop-filter:blur(14px);
+    box-shadow:0 18px 40px rgba(0,0,0,.32)}
+
+  /* ---------- overview ---------- */
+  .tiles{display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); gap:12px}
+  .tile{padding:16px; border-radius:18px; border:1px solid var(--stroke); background:var(--glass); text-align:center}
+  .tile b{display:block; font-size:1.7rem; font-weight:800; color:var(--accent2); line-height:1.2}
+  .tile span{font-size:.8rem; color:var(--muted)}
+  .barwrap{margin-top:14px; padding:16px; border-radius:18px; border:1px solid var(--stroke); background:var(--glass)}
+  .barrow{display:flex; justify-content:space-between; font-size:.85rem; color:var(--muted); margin-bottom:8px}
+  .bar{height:10px; border-radius:999px; background:rgba(255,255,255,.09); overflow:hidden}
+  .bar i{display:block; height:100%; width:0; border-radius:999px; background:linear-gradient(90deg,var(--accent),#ffb066); transition:width .5s ease}
+
+  /* ---------- tools row ---------- */
+  .tools{display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px}
+  .searchbox{position:relative; flex:1 1 240px}
+  .searchbox input{width:100%; height:50px; border-radius:14px; border:1px solid var(--stroke); background:rgba(255,255,255,.05);
+    color:var(--ink); padding:0 46px; font:inherit; font-size:.98rem; direction:rtl}
+  .searchbox input::placeholder{color:#8d8279}
+  .searchbox input:focus{outline:2px solid rgba(255,106,26,.6); outline-offset:1px}
+  .searchbox .ico{position:absolute; right:15px; top:13px; color:var(--muted); font-size:19px; pointer-events:none}
+  .searchbox .clr{position:absolute; left:8px; top:9px; width:32px; height:32px; border-radius:50%; border:0;
+    background:rgba(255,255,255,.1); color:var(--ink); display:none; cursor:pointer}
+  .searchbox .clr.on{display:block}
+  .chips{display:flex; gap:8px; overflow-x:auto; padding-bottom:6px; scrollbar-width:none; margin-bottom:6px}
+  .chips::-webkit-scrollbar{display:none}
+  .chip{flex:0 0 auto; min-height:40px; padding:0 14px; border-radius:999px; border:1px solid var(--stroke);
+    background:rgba(255,255,255,.04); color:#d6ccc4; font:inherit; font-size:.86rem; cursor:pointer; white-space:nowrap}
+  .chip[aria-pressed="true"]{background:linear-gradient(135deg,var(--accent),#ff8f45); color:#20110a; font-weight:800; border-color:transparent}
+
+  /* ---------- word cards ---------- */
+  .group{margin-bottom:22px}
+  .ghead{display:flex; align-items:baseline; gap:10px; margin:0 2px 10px}
+  .ghead h3{margin:0; font-size:1rem; font-weight:800}
+  .ghead .tag{font-size:.76rem; color:var(--dim); direction:ltr}
+  .wcard{padding:13px 14px; margin-bottom:10px; direction:ltr; text-align:left; cursor:pointer; display:block;
+    border-radius:18px; border:1px solid var(--stroke); background:var(--glass); backdrop-filter:blur(10px); transition:transform .08s ease, border-color .2s ease}
+  .wcard:active{transform:scale(.994)}
+  .wcard.speaking{border-color:rgba(255,106,26,.6); box-shadow:0 0 0 3px rgba(255,106,26,.14)}
+  .wtop{display:flex; align-items:center; gap:10px}
+  .de{flex:1 1 auto; font-size:1.1rem; font-weight:700; direction:ltr; text-align:left; color:#fff; word-break:break-word}
+  .spk{flex:0 0 auto; width:46px; height:46px; border-radius:50%; border:1px solid rgba(255,106,26,.45);
+    background:rgba(255,106,26,.14); color:var(--accent2); display:inline-flex; align-items:center; justify-content:center; cursor:pointer}
+  .spk svg{width:22px; height:22px; fill:currentColor}
+  .wcard.speaking .spk{background:var(--accent); color:#1c0f08}
+  .pron-line{margin-top:5px; direction:rtl; text-align:right; font-size:.94rem; color:var(--accent2)}
+  .lab{display:inline-block; font-size:.7rem; color:#b9aea6; background:rgba(255,255,255,.08); border-radius:6px; padding:1px 6px; margin-left:6px}
+  .ar{margin-top:3px; direction:rtl; text-align:right; font-size:1.02rem; color:#eee4dc}
+  .reveal{display:none; margin-top:9px; min-height:42px; padding:0 14px; border-radius:11px; border:1px dashed rgba(255,255,255,.28);
+    background:rgba(255,255,255,.04); color:#e7ddd5; font:inherit; font-size:.86rem; cursor:pointer; direction:rtl; margin-left:auto}
+  body.review .wcard .pron-line, body.review .wcard .ar{display:none}
+  body.review .wcard .reveal{display:block}
+  body.review .wcard.open .pron-line, body.review .wcard.open .ar{display:block}
+  body.review .wcard.open .reveal{display:none}
+
+  /* ---------- notes ---------- */
+  .note{padding:12px 14px; margin-bottom:9px; border-radius:14px; border:1px solid rgba(255,176,102,.28);
+    background:rgba(255,176,102,.07); color:#f0e2d3; font-size:.95rem; direction:rtl; text-align:right}
+
+  /* ---------- alphabet ---------- */
+  .letters{display:grid; grid-template-columns:repeat(auto-fill,minmax(280px,1fr)); gap:12px}
+  .lcard{padding:14px; border-radius:18px; border:1px solid var(--stroke); background:var(--glass); backdrop-filter:blur(10px)}
+  .lhead{display:flex; align-items:center; gap:10px; margin-bottom:10px}
+  .lgl{width:44px; height:44px; border-radius:12px; display:flex; align-items:center; justify-content:center;
+    font-size:1.35rem; font-weight:800; color:#1c0f08; background:linear-gradient(135deg,var(--accent),#ffb066); direction:ltr}
+  .lname{font-size:.86rem; color:var(--accent2)}
+  .lnote{font-size:.8rem; color:var(--dim); margin:0 0 8px}
+  .lrow{display:flex; align-items:center; gap:10px; padding:8px 0; border-top:1px solid rgba(255,255,255,.07); direction:ltr; cursor:pointer}
+  .lrow:first-of-type{border-top:0}
+  .lrow .de{font-size:1rem}
+  .lrow .spk{width:40px; height:40px}
+  .lrow .spk svg{width:18px; height:18px}
+  .lmeta{flex:1 1 auto; min-width:0}
+  .lmeta .ar{font-size:.9rem; color:#d9cec6; margin-top:0}
+  .lmeta .pron-line{font-size:.85rem; margin-top:0}
+
+  /* ---------- verbs ---------- */
+  .vcard{padding:14px; margin-bottom:12px; border-radius:18px; border:1px solid var(--stroke); background:var(--glass); backdrop-filter:blur(10px); direction:ltr; text-align:left}
+  .vhead{display:flex; align-items:center; gap:10px}
+  .vhead .de{font-size:1.15rem}
+  .vbody{direction:rtl; text-align:right}
+  .forms{margin-top:8px; font-size:.9rem; color:#cfc3ba; direction:rtl; text-align:right;
+    background:rgba(255,255,255,.04); border:1px solid rgba(255,255,255,.07); border-radius:10px; padding:8px 10px}
+  .forms .fv{direction:ltr; unicode-bidi:isolate; display:inline-block}
+  .forms b{color:var(--accent2); font-weight:600}
+  .exrow{margin-top:9px; display:flex; align-items:center; gap:10px; direction:ltr}
+  .ex{flex:1 1 auto; font-size:.96rem; color:#f3e9e1}
+  .extr{direction:rtl; text-align:right; font-size:.9rem; color:var(--muted); margin-top:2px}
+  .exrow .spk{width:40px; height:40px}
+  .exrow .spk svg{width:18px; height:18px}
+
+  /* ---------- grammar ---------- */
+  .gnote{padding:12px 14px; border-radius:14px; border:1px solid rgba(255,255,255,.1); background:rgba(255,255,255,.035);
+    color:#cfc3ba; font-size:.9rem; margin:0 0 14px}
+  .gtopic{padding:16px; margin-bottom:12px; border-radius:18px; border:1px solid var(--stroke); background:var(--glass); backdrop-filter:blur(10px)}
+  .gtop{display:flex; align-items:baseline; justify-content:space-between; gap:10px; flex-wrap:wrap; margin-bottom:6px}
+  .gtitle{font-size:1.02rem; font-weight:800; margin:0}
+  .glvl{font-size:.72rem; font-weight:800; color:#20110a; background:linear-gradient(135deg,var(--accent),#ffb066);
+    border-radius:999px; padding:2px 9px; direction:ltr}
+  .gsub{direction:ltr; text-align:left; font-size:.8rem; color:var(--accent2); margin-bottom:8px}
+  .gtext{font-size:.95rem; color:#e3d9d1; margin:0 0 10px}
+  .gex{padding:8px 10px; border-radius:11px; background:rgba(255,255,255,.04); border:1px solid rgba(255,255,255,.07); margin-top:7px}
+  .gex .de{direction:ltr; text-align:left; font-size:.95rem; color:#fdf6f0; font-weight:600}
+  .gex .tr{direction:rtl; text-align:right; font-size:.88rem; color:var(--muted); margin-top:2px}
+
+  /* ---------- quiz ---------- */
+  .quiz{padding:18px}
+  .qmeta{display:flex; justify-content:space-between; gap:10px; font-size:.82rem; color:var(--muted); margin-bottom:12px; flex-wrap:wrap}
+  .qprompt{font-size:clamp(1.4rem,6vw,2rem); font-weight:800; line-height:1.35; margin:6px 0 4px; word-break:break-word}
+  .qprompt.ltr{direction:ltr; text-align:left; color:#fff}
+  .qprompt.rtl{direction:rtl; text-align:right; color:#fff}
+  .qsub{font-size:.85rem; color:var(--muted); margin-bottom:6px}
+  .qspeak{margin:8px 0 4px}
+  .opt{display:block; width:100%; min-height:56px; margin-top:10px; padding:12px 14px; border-radius:14px;
+    border:1px solid var(--stroke); background:rgba(255,255,255,.045); color:var(--ink); font:inherit; font-size:1rem;
+    cursor:pointer; transition:border-color .15s ease, background-color .15s ease}
+  .opt.ltr{direction:ltr; text-align:left}
+  .opt.rtl{direction:rtl; text-align:right}
+  .opt:disabled{cursor:default}
+  .opt.correct{border-color:rgba(75,212,134,.75); background:rgba(75,212,134,.16)}
+  .opt.wrong{border-color:rgba(255,97,97,.75); background:rgba(255,97,97,.14)}
+  .qfeedback{margin-top:12px; font-size:.95rem; min-height:24px}
+  .qfeedback.ok{color:var(--ok)} .qfeedback.no{color:var(--bad)}
+  .qfoot{display:flex; gap:10px; margin-top:14px; flex-wrap:wrap}
+  .hidden{display:none !important}
+
+  /* ---------- weak ---------- */
+  .wrow{display:flex; align-items:center; gap:10px; padding:11px 12px; border-radius:14px; border:1px solid var(--stroke);
+    background:var(--glass); margin-bottom:8px; direction:ltr; text-align:left}
+  .wrow .de{font-size:1rem}
+  .wrow .wmeta{flex:1 1 auto; min-width:0; direction:rtl; text-align:right}
+  .wrow .ar{font-size:.9rem; color:#d9cec6; margin-top:0}
+  .cnt{font-size:.75rem; color:var(--muted); margin-top:2px}
+  .empty{color:var(--dim); font-size:.92rem; text-align:center; padding:22px 10px}
+  .danger{min-height:44px; padding:0 16px; border-radius:12px; border:1px solid rgba(255,97,97,.5);
+    background:rgba(255,97,97,.1); color:#ffb3b3; font:inherit; font-size:.86rem; cursor:pointer}
+  footer{color:var(--dim); font-size:.78rem; text-align:center; margin:34px 0 8px; line-height:1.8}
+
+  .steps{display:grid; gap:12px; grid-template-columns:1fr}
+  @media(min-width:700px){ .steps{grid-template-columns:repeat(3,1fr)} }
+  .step{position:relative; background:var(--glass); border:1px solid rgba(255,255,255,.08); border-radius:16px; padding:16px 16px 16px 18px}
+  .step .num{position:absolute; top:14px; left:16px; width:26px; height:26px; border-radius:50%; display:grid; place-items:center;
+    background:linear-gradient(135deg,var(--accent),#ff8f45); color:#20110a; font-weight:900; font-size:.8rem}
+  .step h3{margin:0 0 6px; font-size:1.02rem; text-align:right; padding-left:34px}
+  .step p{margin:0; color:#cfc3ba; font-size:.9rem; line-height:1.7}
+  .step a{color:var(--accent); font-weight:700; text-decoration:none; border-bottom:1px solid rgba(255,106,26,.4)}
+</style>
+</head>
+<body class="booting">
+
+<div class="topbar">
+  <div class="wrap inner">
+    <div class="brand"><b>Deutsch</b><span>· عربي</span></div>
+    <button class="pill" id="slow" aria-pressed="false" title="سرعة النطق">🐢 نطق بطيء</button>
+  </div>
+</div>
+
+<nav class="sectionnav" id="nav">
+  <div class="inner">
+    <a href="#/home" data-r="home" class="active">الرئيسية</a>
+    <a href="#/words" data-r="words">الكلمات</a>
+    <a href="#/alphabet" data-r="alphabet">الحروف</a>
+    <a href="#/verbs" data-r="verbs">الأفعال</a>
+    <a href="#/grammar" data-r="grammar">القواعد</a>
+    <a href="#/quiz" data-r="quiz">الاختبار</a>
+    <a href="#/progress" data-r="progress">تقدمي</a>
+  </div>
+</nav>
+
+<main>
+<div class="page on" data-route="home">
+<section id="hero">
+  <div class="wrap">
+    <span class="kicker rv" style="--i:0">A1 · كلمات من دفترك</span>
+    <h1 class="rv" style="--i:1">اتكلم ألماني<br><em>من أول كلمة</em></h1>
+    <p class="lede rv" style="--i:2">كل كلمة بمعناها العربي ونطقها مكتوب، ودوس عليها تسمعها بصوت ألماني. ومعاهم الحروف والأفعال اليومية واختبار بيحفظ اللي بتغلط فيه.</p>
+      <div class="cta rv" style="--i:3">
+      <a class="btn primary" href="#/quiz">ابدأ الاختبار</a>
+      <a class="btn" href="#/words">اتفرج على الكلمات</a>
+    </div>
+    <div class="strip">
+      <div class="rv" style="--i:4"><b id="stWords">0</b><span>كلمة من الدفتر</span></div>
+      <div class="rv" style="--i:5"><b id="stLetters">0</b><span>حرف بالأمثلة</span></div>
+      <div class="rv" style="--i:6"><b id="stVerbs">0</b><span>فعل يومي</span></div>
+    </div>
+  </div>
+</section>
+
+<section id="howto">
+  <div class="wrap">
+    <div class="shead"><h2>إزاي تستخدمه</h2><span class="shint">3 خطوات</span></div>
+    <div class="steps">
+      <div class="step rv"><span class="num">1</span><h3>اسمع</h3><p>دوس على أي كلمة تسمع نطقها. المتصفح بينطق بالألماني، فلو النطق طلع غريب شوف إن في صوت ألماني متسطب على جهازك.</p></div>
+      <div class="step rv"><span class="num">2</span><h3>اتمرّن</h3><p>افتح <a href="#/quiz">الاختبار</a>، 4 اختيارات في كل سؤال، عربي وألماني. غلط؟ بيقولك الصح على طول.</p></div>
+      <div class="step rv"><span class="num">3</span><h3>راجع</h3><p>الكلمات اللي بتغلط فيها بتتجمع لوحدها في <a href="#/progress">تقدمي</a>، والاختبار بيرجع لها أكتر من غيرها.</p></div>
+    </div>
+  </div>
+</section>
+</div>
+<div class="page" data-route="words">
+<section id="words">
+  <div class="wrap">
+    <div class="shead"><h2>الكلمات</h2><span class="shint" id="wordCount"></span></div>
+    <div class="tools">
+      <div class="searchbox">
+        <input id="q" type="search" autocomplete="off" placeholder="دوّر بالعربي أو بالألماني…" aria-label="بحث">
+        <span class="ico">⌕</span>
+        <button class="clr" id="clr" aria-label="مسح">✕</button>
+      </div>
+      <button class="pill" id="review" aria-pressed="false">وضع المراجعة</button>
+    </div>
+    <div class="chips" id="chips"></div>
+    <div id="wordlist"></div>
+  </div>
+</section>
+</div>
+<div class="page" data-route="alphabet">
+<section id="pron">
+  <div class="wrap">
+    <div class="shead"><h2>النطق والحروف</h2><span class="shint">حرف r + الأبجدية بالأمثلة</span></div>
+    <div id="notes"></div>
+    <div class="letters" id="alphabet"></div>
+  </div>
+</section>
+</div>
+<div class="page" data-route="verbs">
+<section id="verbs">
+  <div class="wrap">
+    <div class="shead"><h2>الأفعال اليومية</h2><span class="shint">مع المضارع ومثال</span></div>
+    <div id="verblist"></div>
+  </div>
+</section>
+</div>
+<div class="page" data-route="grammar">
+<section id="grammar">
+  <div class="wrap">
+    <div class="shead"><h2>القواعد</h2><span class="shint">A1 → B2</span></div>
+    <p class="gnote rv" style="--i:0">القواعد هنا من A1 لحد B2، مش كل حاجة لـ C2. كل موضوع في كارت لوحده: شرح قصير بالعربي وبعده أمثلة ألماني وترجمتها.</p>
+    <div class="chips" id="gchips"></div>
+    <div id="glist"></div>
+  </div>
+</section>
+</div>
+<div class="page" data-route="quiz">
+<section id="quiz">
+  <div class="wrap">
+    <div class="shead"><h2>الاختبار</h2><span class="shint">4 اختيارات · الاتجاهين</span></div>
+    <div class="quiz glass rv" style="--i:0">
+      <div class="qmeta">
+        <span>صح: <b id="qRight">0</b> من <b id="qTotal">0</b></span>
+        <span>دقة الجلسة: <b id="qAcc">—</b></span>
+        <span>متتالية: <b id="qStreak">0</b></span>
+      </div>
+      <div class="qsub" id="qSub"></div>
+      <div class="qprompt" id="qPrompt">…</div>
+      <div class="qspeak"><button class="spk hidden" id="qSpk" aria-label="اسمع الكلمة"></button></div>
+      <div id="qOpts"></div>
+      <div class="qfeedback" id="qFb"></div>
+      <div class="qfoot"><button class="btn primary hidden" id="qNext">السؤال اللي بعده</button></div>
+    </div>
+  </div>
+</section>
+</div>
+<div class="page" data-route="progress">
+<section id="overview">
+  <div class="wrap">
+    <div class="shead"><h2>نظرة عامة</h2><span class="shint">بيتحفظ على جهازك</span></div>
+    <div class="tiles">
+      <div class="tile rv" style="--i:0"><b id="ovAnswered">0</b><span>كلمة اتجاوبت</span></div>
+      <div class="tile rv" style="--i:1"><b id="ovAcc">—</b><span>الدقة</span></div>
+      <div class="tile rv" style="--i:2"><b id="ovWeak">0</b><span>كلمة محتاجة مراجعة</span></div>
+    </div>
+    <div class="barwrap rv" style="--i:3">
+      <div class="barrow"><span>غطيت كام من الكلمات</span><span id="covTxt">0%</span></div>
+      <div class="bar"><i id="covBar"></i></div>
+    </div>
+  </div>
+</section>
+<section id="weak">
+  <div class="wrap">
+    <div class="shead"><h2>كلمات محتاجة مراجعة</h2><span class="shint">من الاختبار</span></div>
+    <div id="weakList"></div>
+    <button class="danger" id="reset">امسح كل التقدم</button>
+  </div>
+</section>
+</div>
+</main>
+
+<footer>
+  الصوت من المتصفح على جهازك، مفيش ملفات صوت ولا طلبات نت.<br>
+  التقدم بيتحفظ في المتصفح ده بس.
+</footer>
+
+<script>
+const DATA = {"sections": [{"title": "Lec 1", "chip": "Lec 1", "sub": "تحيات وجمل أساسية", "tag": "Lec 1", "items": [{"de": "Lektion", "ar": "المحاضرة", "pron": "ليكسيون", "say": "Lektion"}, {"de": "Begrüßungen", "ar": "التحيات", "pron": "بيجروسيجن", "say": "Begrüßungen"}, {"de": "Hallo!", "ar": "مرحباً", "pron": "هالو", "say": "Hallo!"}, {"de": "Guten Tag", "ar": "نهارك سعيد (تحية بالنهار)", "pron": "جوتن تاج", "say": "Guten Tag"}, {"de": "Guten Morgen!", "ar": "صباح الخير", "pron": "جوتن مورجن", "say": "Guten Morgen!"}, {"de": "Guten Abend", "ar": "مساء الخير", "pron": "جوتن آبند", "say": "Guten Abend"}, {"de": "Guten Nacht", "ar": "تصبح على خير", "pron": "جوتن ناخت", "say": "Guten Nacht"}, {"de": "Danke!", "ar": "شكراً", "pron": "دانكه", "say": "Danke!"}, {"de": "Grüß Sie! (Formal)", "ar": "أهلاً", "pron": "جروس زي", "say": "Grüß Sie!"}, {"de": "Grüß dich!", "ar": "أهلاً صاحبي", "pron": "ديش", "say": "Grüß dich!"}, {"de": "Servus!", "ar": "أهلاً / سلام", "pron": "سيرفوس", "say": "Servus!"}, {"de": "Tschüs!", "ar": "سلام / باي", "pron": "تشوس", "say": "Tschüs!"}, {"de": "Auf Wiedersehen (Formal)", "ar": "إلى اللقاء (رسمي)", "pron": "أوف فيدرزين", "say": "Auf Wiedersehen"}, {"de": "Auf Wiederhören", "ar": "إلى اللقاء (في التليفون)", "pron": "أوف فيدرهورين", "say": "Auf Wiederhören"}, {"de": "Bis bald", "ar": "سلام (قريب)", "pron": "بس بالد", "say": "Bis bald"}, {"de": "Bis später", "ar": "سلام (بعدين)", "pron": "بس شبيتر", "say": "Bis später"}]}, {"title": "Lesson 1", "chip": "Lesson 1", "sub": "كلمات وجمل الدرس الأول", "tag": "Lesson 1", "items": [{"de": "Ja", "ar": "أيوه / نعم", "pron": "يا", "say": "Ja"}, {"de": "Nein", "ar": "لأ / لا", "pron": "ناين", "say": "Nein"}, {"de": "Vielleicht", "ar": "يمكن", "pron": "فيلايشت", "say": "Vielleicht"}, {"de": "der", "ar": "أداة تعريف للمذكر", "pron": "دير", "say": "der"}, {"de": "das", "ar": "أداة تعريف للمحايد", "pron": "داس", "say": "das"}, {"de": "die", "ar": "أداة تعريف للمؤنث", "pron": "دي", "say": "die"}, {"de": "das Auto", "ar": "عربية", "pron": "داس أوتو", "say": "das Auto"}, {"de": "wo", "ar": "أين", "pron": "فو", "say": "wo"}, {"de": "Wo ist das Auto?", "ar": "أين هي السيارة؟", "pron": "فو إست داس أوتو", "say": "Wo ist das Auto?"}, {"de": "ich", "ar": "أنا", "pron": "إيش", "say": "ich"}, {"de": "Ich lerne Deutsch (lernen)", "ar": "أنا أتعلم الألمانية", "pron": "إيش ليرنه دويتش", "say": "Ich lerne Deutsch"}, {"de": "der Mann", "ar": "رجل", "pron": "مان", "say": "der Mann"}, {"de": "die Frau", "ar": "امرأة", "pron": "فراو", "say": "die Frau"}, {"de": "im Auto (in dem)", "ar": "في السيارة", "pron": "إم أوتو", "say": "im Auto"}, {"de": "Deutsch ist eine Sprache", "ar": "الألمانية لغة", "pron": "دويتش إست آينه شبراخه", "say": "Deutsch ist eine Sprache"}, {"de": "Ich mag Deutsch", "ar": "أنا أحب الألماني", "pron": "إيش ماج دويتش", "say": "Ich mag Deutsch"}, {"de": "Ich spreche Deutsch", "ar": "أنا أتحدث الألمانية", "pron": "إيش شبريشه دويتش", "say": "Ich spreche Deutsch"}, {"de": "ein bisschen", "ar": "شوية / القليل", "pron": "آين بيسشن", "say": "ein bisschen"}, {"de": "In Deutschland spricht man Deutsch", "ar": "في ألمانيا يتحدثون الألمانية", "pron": "إن دويتشلاند شبريشت مان دويتش", "say": "In Deutschland spricht man Deutsch"}]}, {"title": "Wörter A–O", "chip": "A–O", "sub": "كلمات الحروف A–O", "tag": "Wörter A–O", "items": [{"de": "ich wohne in Berlin", "ar": "أنا أعيش في برلين", "pron": "إيش فونه إن برلين", "say": "ich wohne in Berlin"}, {"de": "der Apfel", "ar": "تفاحة", "pron": "دير أبفل", "say": "der Apfel"}, {"de": "die Banane", "ar": "موزة", "pron": "دي بانانه", "say": "die Banane"}, {"de": "das Buch", "ar": "كتاب", "pron": "داس بوخ", "say": "das Buch"}, {"de": "das Essen", "ar": "طعام / أكل", "pron": "داس إسن", "say": "das Essen"}, {"de": "das Fahrrad", "ar": "عجلة (دراجة)", "pron": "داس فاررات", "say": "das Fahrrad"}, {"de": "der Garten", "ar": "حديقة", "pron": "دير جارتن", "say": "der Garten"}, {"de": "das Haus", "ar": "بيت", "pron": "داس هاوس", "say": "das Haus"}, {"de": "die Insel", "ar": "جزيرة", "pron": "دي إنزل", "say": "die Insel"}, {"de": "die Jacke", "ar": "جاكيت", "pron": "دي ياكه", "say": "die Jacke"}, {"de": "das Kind", "ar": "طفل", "pron": "داس كيند", "say": "das Kind"}, {"de": "der Mund", "ar": "فم", "pron": "دير موند", "say": "der Mund"}, {"de": "die Oma", "ar": "الجدة", "pron": "دي أوما", "say": "die Oma"}, {"de": "der Opa", "ar": "الجد (جدو)", "pron": "دير أوبا", "say": "der Opa"}]}, {"title": "Lec 2", "chip": "Lec 2", "sub": "التعريف بالنفس", "tag": "Lec 2", "items": [{"de": "ich heiße", "ar": "أنا اسمي", "pron": "إيش هايسه", "say": "ich heiße"}, {"de": "Wie heißen Sie? (Formal)", "ar": "ما اسمك؟ (رسمي)", "pron": "في هايسن زي", "say": "Wie heißen Sie?"}, {"de": "Wie heißt du? (informal)", "ar": "ما اسمك؟ (غير رسمي)", "pron": "في هايست دو", "say": "Wie heißt du?"}, {"de": "ich bin", "ar": "أنا أكون / أنا", "pron": "إيش بين", "say": "ich bin"}, {"de": "Mein Name ist …", "ar": "اسمي …", "pron": "ماين نامه إست", "say": "Mein Name ist"}, {"de": "Und Sie? (Formal)", "ar": "وأنت؟ (رسمي)", "pron": "أوند زي", "say": "Und Sie?"}, {"de": "Und du? (informal)", "ar": "وأنت؟ (غير رسمي)", "pron": "أوند دو", "say": "Und du?"}, {"de": "Woher kommen Sie?", "ar": "من أين أنت؟ (رسمي)", "pron": "فوهير كومن زي", "say": "Woher kommen Sie?"}, {"de": "Kommst du? (Woher kommst du?)", "ar": "هل تأتي؟ / من أين أنت؟ (غير رسمي)", "pron": "كومست دو", "say": "Kommst du?"}, {"de": "ich komme aus …", "ar": "أنا من …", "pron": "إيش كومه أوس", "say": "ich komme aus"}, {"de": "Wo wohnen Sie?", "ar": "أين تسكن؟ (رسمي)", "pron": "فو فونن زي", "say": "Wo wohnen Sie?"}, {"de": "Wo wohnst du?", "ar": "أين تسكن؟ (غير رسمي)", "pron": "فو فونست دو", "say": "Wo wohnst du?"}]}, {"title": "Wörter P–W", "chip": "P–W", "sub": "كلمات الحروف P–W", "tag": "Wörter P–W", "items": [{"de": "die Polizei", "ar": "البوليس / الشرطة", "pron": "دي بوليتساي", "say": "die Polizei"}, {"de": "der Pullover", "ar": "البلوفر (السويتر)", "pron": "دير بولوفَر", "say": "der Pullover"}, {"de": "die Qualle", "ar": "قنديل البحر", "pron": "دي كفالّه", "say": "die Qualle"}, {"de": "das Quiz", "ar": "مسابقة / اختبار قصير", "pron": "داس كفيتس", "say": "das Quiz"}, {"de": "Das ist Quatsch.", "ar": "هذا كلام فارغ", "pron": "داس إست كفاتش", "say": "Das ist Quatsch"}, {"de": "der Rock", "ar": "جيبة", "pron": "دير روك", "say": "der Rock"}, {"de": "die Sonne", "ar": "الشمس", "pron": "دي زونّه", "say": "die Sonne"}, {"de": "der Tisch", "ar": "ترابيزة / طاولة", "pron": "دير تيش", "say": "der Tisch"}, {"de": "die Uhr", "ar": "ساعة", "pron": "دي أور", "say": "die Uhr"}, {"de": "der Vogel", "ar": "طائر / عصفور", "pron": "دير فوجل", "say": "der Vogel"}, {"de": "das Wort", "ar": "الكلمة", "pron": "داس فورت", "say": "das Wort"}]}, {"title": "Buchstaben y, z, ß", "chip": "y z ß", "sub": "آخر الحروف y z ß", "tag": "Buchstaben y, z, ß", "items": [{"de": "y (Ypsilon)", "ar": "حرف y", "pron": "إبسيلون", "say": "Ypsilon"}, {"de": "z (Zett)", "ar": "حرف z", "pron": "تسيت", "say": "Zett"}, {"de": "zwei", "ar": "اثنان", "pron": "تسفاي", "say": "zwei"}, {"de": "der Zahn", "ar": "سِنّة / ضرس", "pron": "دير تسان", "say": "der Zahn"}, {"de": "ß (Eszett)", "ar": "حرف ß (إس مضاعفة)", "pron": "إس تسيت", "say": "Eszett"}, {"de": "die Soße", "ar": "الصلصة", "pron": "دي زوسّه", "say": "die Soße"}, {"de": "die Straße", "ar": "الشارع", "pron": "دي شتراسّه", "say": "die Straße"}, {"de": "der Kuss", "ar": "القبلة", "pron": "دير كوس", "say": "der Kuss"}]}, {"title": "Lec 4 – der Buchstabe r", "chip": "حرف r", "sub": "الدرس الرابع: حرف r", "tag": "Lec 4", "items": [{"de": "die Äpfel", "ar": "تفاح (جمع)", "pron": "دي إبفل", "say": "die Äpfel"}, {"de": "das Rathaus", "ar": "مبنى البلدية", "pron": "داس راتهاوس", "say": "das Rathaus"}, {"de": "die Ratte", "ar": "جرذ / فأر كبير", "pron": "دي راتّه", "say": "die Ratte"}, {"de": "rechts", "ar": "يمين", "pron": "ريشتس", "say": "rechts"}, {"de": "rot", "ar": "أحمر", "pron": "روت", "say": "rot"}, {"de": "rennen", "ar": "يجري", "pron": "رينّن", "say": "rennen"}]}], "notes": ["١) في أول الكلمة أو أول المقطع: بيتنطق شبه غ خفيفة من الزور.", "مش راء عربية زي «ر». أمثلة: rot (روت) – rennen (رينّن).", "٢) بعد متحرك أو في آخر الكلمة: بيتحوّل لصوت خفيف زي «أ».", "أمثلة: der (دِيا) – Bier (بِيا) – Wetter (فِتّا) – Uhr (أُوَه).", "٣) في نهاية الكلمة بـ -er: «ـا» خفيفة: Politiker (بوليتيكا).", "٤) بعد ساكن (br, dr, gr, kr, pr): سريع: krank (كرانك).", "٥) الدرس بيرتّب الكلمات حسب مكان الـ r في الكلمة."], "alphabet": [{"l": "A", "name": "آه", "words": [{"de": "der Apfel", "ar": "تفاحة", "pron": "دير أبفل", "say": "der Apfel"}, {"de": "das Auto", "ar": "عربية", "pron": "داس أوتو", "say": "das Auto"}, {"de": "die Arbeit", "ar": "شغل", "pron": "دي أربايت", "say": "die Arbeit"}], "note": ""}, {"l": "B", "name": "بيه", "words": [{"de": "das Buch", "ar": "كتاب", "pron": "داس بوخ", "say": "das Buch"}, {"de": "der Ball", "ar": "كورة", "pron": "دير بال", "say": "der Ball"}, {"de": "die Banane", "ar": "موزة", "pron": "دي بانانه", "say": "die Banane"}], "note": ""}, {"l": "C", "name": "تسيه", "words": [{"de": "der Computer", "ar": "كمبيوتر", "pron": "دير كومبيوتر", "say": "der Computer"}, {"de": "das Café", "ar": "كافيه", "pron": "داس كافيه", "say": "das Café"}, {"de": "der Chef", "ar": "المدير / الشيف", "pron": "دير شيف", "say": "der Chef"}], "note": ""}, {"l": "D", "name": "ديه", "words": [{"de": "das Dorf", "ar": "قرية", "pron": "داس دورف", "say": "das Dorf"}, {"de": "die Dusche", "ar": "دش", "pron": "دي دوشه", "say": "die Dusche"}, {"de": "das Datum", "ar": "تاريخ", "pron": "داس داتوم", "say": "das Datum"}], "note": ""}, {"l": "E", "name": "إيه", "words": [{"de": "das Eis", "ar": "آيس كريم", "pron": "داس آيس", "say": "das Eis"}, {"de": "der Elefant", "ar": "فيل", "pron": "دير إلفانت", "say": "der Elefant"}, {"de": "die Ecke", "ar": "ركن", "pron": "دي إيكه", "say": "die Ecke"}], "note": ""}, {"l": "F", "name": "إف", "words": [{"de": "das Fenster", "ar": "شباك", "pron": "داس فينستر", "say": "das Fenster"}, {"de": "die Familie", "ar": "عيلة", "pron": "دي فاميليه", "say": "die Familie"}, {"de": "der Fisch", "ar": "سمكة", "pron": "دير فيش", "say": "der Fisch"}], "note": ""}, {"l": "G", "name": "جيه", "words": [{"de": "das Geld", "ar": "فلوس", "pron": "داس جيلت", "say": "das Geld"}, {"de": "der Garten", "ar": "حديقة", "pron": "دير جارتن", "say": "der Garten"}, {"de": "das Glas", "ar": "كوباية", "pron": "داس جلاس", "say": "das Glas"}], "note": ""}, {"l": "H", "name": "ها", "words": [{"de": "das Haus", "ar": "بيت", "pron": "داس هاوس", "say": "das Haus"}, {"de": "der Hund", "ar": "كلب", "pron": "دير هوند", "say": "der Hund"}, {"de": "die Hand", "ar": "إيد", "pron": "دي هاند", "say": "die Hand"}], "note": ""}, {"l": "I", "name": "إيه", "words": [{"de": "die Insel", "ar": "جزيرة", "pron": "دي إنزل", "say": "die Insel"}, {"de": "die Information", "ar": "معلومة", "pron": "دي إنفورماتسيون", "say": "die Information"}, {"de": "der Igel", "ar": "قنفذ", "pron": "دير إيجل", "say": "der Igel"}], "note": ""}, {"l": "J", "name": "يوت", "words": [{"de": "das Jahr", "ar": "سنة", "pron": "داس يار", "say": "das Jahr"}, {"de": "die Jacke", "ar": "جاكيت", "pron": "دي ياكه", "say": "die Jacke"}, {"de": "der Junge", "ar": "ولد", "pron": "دير يونجه", "say": "der Junge"}], "note": ""}, {"l": "K", "name": "كا", "words": [{"de": "das Kind", "ar": "طفل", "pron": "داس كيند", "say": "das Kind"}, {"de": "der Kaffee", "ar": "قهوة", "pron": "دير كافيه", "say": "der Kaffee"}, {"de": "die Katze", "ar": "قطة", "pron": "دي كاتسه", "say": "die Katze"}], "note": ""}, {"l": "L", "name": "إل", "words": [{"de": "das Licht", "ar": "نور", "pron": "داس ليشت", "say": "das Licht"}, {"de": "der Lehrer", "ar": "مدرس", "pron": "دير ليرر", "say": "der Lehrer"}, {"de": "die Lampe", "ar": "لمبة", "pron": "دي لامبه", "say": "die Lampe"}], "note": ""}, {"l": "M", "name": "إم", "words": [{"de": "der Mann", "ar": "راجل", "pron": "دير مان", "say": "der Mann"}, {"de": "die Milch", "ar": "لبن", "pron": "دي ميلش", "say": "die Milch"}, {"de": "das Meer", "ar": "بحر", "pron": "داس ميا", "say": "das Meer"}], "note": ""}, {"l": "N", "name": "إن", "words": [{"de": "die Nacht", "ar": "ليل", "pron": "دي ناخت", "say": "die Nacht"}, {"de": "die Nase", "ar": "مناخير", "pron": "دي نازه", "say": "die Nase"}, {"de": "der Name", "ar": "اسم", "pron": "دير نامه", "say": "der Name"}], "note": ""}, {"l": "O", "name": "أو", "words": [{"de": "die Oma", "ar": "جدة", "pron": "دي أوما", "say": "die Oma"}, {"de": "der Opa", "ar": "جد", "pron": "دير أوبا", "say": "der Opa"}, {"de": "das Obst", "ar": "فاكهة", "pron": "داس أوبست", "say": "das Obst"}], "note": ""}, {"l": "P", "name": "بيه", "words": [{"de": "die Pizza", "ar": "بيتزا", "pron": "دي بيتسا", "say": "die Pizza"}, {"de": "das Papier", "ar": "ورق", "pron": "داس بابير", "say": "das Papier"}, {"de": "der Pullover", "ar": "بلوفر", "pron": "دير بولوفَر", "say": "der Pullover"}], "note": ""}, {"l": "Q", "name": "كو", "words": [{"de": "die Quelle", "ar": "نبع / مصدر", "pron": "دي كفيله", "say": "die Quelle"}, {"de": "das Quiz", "ar": "مسابقة", "pron": "داس كفيتس", "say": "das Quiz"}, {"de": "der Quatsch", "ar": "كلام فارغ", "pron": "دير كفاتش", "say": "der Quatsch"}], "note": ""}, {"l": "R", "name": "إر", "words": [{"de": "das Rad", "ar": "عجلة", "pron": "داس رات", "say": "das Rad"}, {"de": "der Rock", "ar": "جيبة", "pron": "دير روك", "say": "der Rock"}, {"de": "die Rechnung", "ar": "فاتورة", "pron": "دي ريشنونج", "say": "die Rechnung"}], "note": ""}, {"l": "S", "name": "إس", "words": [{"de": "die Schule", "ar": "مدرسة", "pron": "دي شوله", "say": "die Schule"}, {"de": "die Sonne", "ar": "شمس", "pron": "دي زونه", "say": "die Sonne"}, {"de": "der Sohn", "ar": "ابن", "pron": "دير زون", "say": "der Sohn"}], "note": ""}, {"l": "T", "name": "تيه", "words": [{"de": "der Tisch", "ar": "ترابيزة", "pron": "دير تيش", "say": "der Tisch"}, {"de": "die Tasche", "ar": "شنطة", "pron": "دي تاشه", "say": "die Tasche"}, {"de": "der Tee", "ar": "شاي", "pron": "دير تيه", "say": "der Tee"}], "note": ""}, {"l": "U", "name": "أو", "words": [{"de": "die Uhr", "ar": "ساعة", "pron": "دي أور", "say": "die Uhr"}, {"de": "die U-Bahn", "ar": "مترو", "pron": "دي أو-بان", "say": "die U-Bahn"}, {"de": "der Unterricht", "ar": "حصة درس", "pron": "دير أونترريشت", "say": "der Unterricht"}], "note": ""}, {"l": "V", "name": "فاو", "words": [{"de": "der Vater", "ar": "بابا", "pron": "دير فاتر", "say": "der Vater"}, {"de": "der Vogel", "ar": "عصفور", "pron": "دير فوجل", "say": "der Vogel"}, {"de": "der Verkäufer", "ar": "البياع", "pron": "دير فيركويفر", "say": "der Verkäufer"}], "note": ""}, {"l": "W", "name": "فيه", "words": [{"de": "das Wasser", "ar": "مياه", "pron": "داس فاسر", "say": "das Wasser"}, {"de": "die Woche", "ar": "أسبوع", "pron": "دي فوخه", "say": "die Woche"}, {"de": "das Wetter", "ar": "جو", "pron": "داس فيتر", "say": "das Wetter"}], "note": ""}, {"l": "X", "name": "إكس", "words": [{"de": "das Xylophon", "ar": "زيلوفون (آلة موسيقية)", "pron": "داس كسيلوفون", "say": "das Xylophon"}], "note": "حرف نادر في الألماني، وأشهر كلمة بتبدأ بيه هي دي."}, {"l": "Y", "name": "إبسيلون", "words": [{"de": "das Yoga", "ar": "يوجا", "pron": "داس يوجا", "say": "das Yoga"}, {"de": "das Ypsilon", "ar": "حرف y", "pron": "داس إبسيلون", "say": "das Ypsilon"}], "note": "حرف قليل، أغلب الكلمات الأجنبية اللي بتبدأ بيه."}, {"l": "Z", "name": "تسيت", "words": [{"de": "der Zug", "ar": "قطار", "pron": "دير تسوج", "say": "der Zug"}, {"de": "die Zeit", "ar": "وقت", "pron": "دي تسايت", "say": "die Zeit"}, {"de": "der Zahn", "ar": "سِنّة / ضرس", "pron": "دير تسان", "say": "der Zahn"}], "note": ""}, {"l": "Ä", "name": "آه أوملاوت", "words": [{"de": "die Äpfel", "ar": "تفاح (جمع)", "pron": "دي إبفل", "say": "die Äpfel"}, {"de": "die Ärztin", "ar": "طبيبة", "pron": "دي إرتستين", "say": "die Ärztin"}, {"de": "ähnlich", "ar": "مشابه", "pron": "إهنليش", "say": "ähnlich"}], "note": ""}, {"l": "Ö", "name": "أوه أوملاوت", "words": [{"de": "das Öl", "ar": "زيت", "pron": "داس أول", "say": "das Öl"}, {"de": "Österreich", "ar": "النمسا", "pron": "أوستَرايش", "say": "Österreich"}, {"de": "öffnen", "ar": "يفتح", "pron": "أوفنن", "say": "öffnen"}], "note": ""}, {"l": "Ü", "name": "أُو أوملاوت", "words": [{"de": "die Übung", "ar": "تمرين", "pron": "دي أوبونج", "say": "die Übung"}, {"de": "über", "ar": "فوق / عن", "pron": "أوبَر", "say": "über"}, {"de": "übersetzen", "ar": "يترجم", "pron": "أوبَرزيتسن", "say": "übersetzen"}], "note": ""}, {"l": "ß", "name": "إس تسيت", "words": [{"de": "die Straße", "ar": "الشارع", "pron": "دي شتراسه", "say": "die Straße"}, {"de": "die Soße", "ar": "الصلصة", "pron": "دي زوسّه", "say": "die Soße"}, {"de": "der Fuß", "ar": "القدم", "pron": "دير فوس", "say": "der Fuß"}, {"de": "groß", "ar": "كبير", "pron": "جروس", "say": "groß"}], "note": "مفيش كلمة ألماني بتبدأ بـ ß، فدي أشهر كلمات فيها الحرف."}], "verbs": [{"inf": "sein", "ar": "يكون", "pron": "زاين", "forms": "ich bin · du bist · er/sie/es ist", "ex": "Ich bin müde.", "exar": "أنا تعبان."}, {"inf": "haben", "ar": "عنده / يملك", "pron": "هابن", "forms": "ich habe · du hast · er/sie/es hat", "ex": "Ich habe ein Auto.", "exar": "عندي عربية."}, {"inf": "gehen", "ar": "يمشي / يروح", "pron": "جيهن", "forms": "ich gehe · du gehst · er/sie/es geht", "ex": "Ich gehe zur Schule.", "exar": "أنا رايح المدرسة."}, {"inf": "kommen", "ar": "يجي", "pron": "كومن", "forms": "ich komme · du kommst · er/sie/es kommt", "ex": "Ich komme aus Ägypten.", "exar": "أنا من مصر."}, {"inf": "machen", "ar": "يعمل", "pron": "ماخن", "forms": "ich mache · du machst · er/sie/es macht", "ex": "Ich mache die Hausaufgaben.", "exar": "أنا بعمل الواجب."}, {"inf": "essen", "ar": "ياكل", "pron": "إسن", "forms": "ich esse · du isst · er/sie/es isst", "ex": "Ich esse einen Apfel.", "exar": "أنا باكل تفاحة."}, {"inf": "trinken", "ar": "يشرب", "pron": "ترينكن", "forms": "ich trinke · du trinkst · er/sie/es trinkt", "ex": "Er trinkt Kaffee.", "exar": "هو بيشرب قهوة."}, {"inf": "sprechen", "ar": "يتكلم", "pron": "شبريشن", "forms": "ich spreche · du sprichst · er/sie/es spricht", "ex": "Ich spreche ein bisschen Deutsch.", "exar": "أنا بتكلم ألماني شوية."}, {"inf": "arbeiten", "ar": "يشتغل", "pron": "أربايتن", "forms": "ich arbeite · du arbeitest · er/sie/es arbeitet", "ex": "Ich arbeite in Kairo.", "exar": "أنا بشتغل في القاهرة."}, {"inf": "wohnen", "ar": "يسكن", "pron": "فونن", "forms": "ich wohne · du wohnst · er/sie/es wohnt", "ex": "Ich wohne in Berlin.", "exar": "أنا ساكن في برلين."}, {"inf": "kaufen", "ar": "يشتري", "pron": "كاوفن", "forms": "ich kaufe · du kaufst · er/sie/es kauft", "ex": "Ich kaufe Brot.", "exar": "أنا بشتري عيش."}, {"inf": "fahren", "ar": "يسوق / يروح بمواصلة", "pron": "فارن", "forms": "ich fahre · du fährst · er/sie/es fährt", "ex": "Ich fahre mit dem Bus.", "exar": "أنا بروح بالأتوبيس."}, {"inf": "lesen", "ar": "يقرا", "pron": "ليزن", "forms": "ich lese · du liest · er/sie/es liest", "ex": "Er liest ein Buch.", "exar": "هو بيقرا كتاب."}, {"inf": "schreiben", "ar": "يكتب", "pron": "شرايبن", "forms": "ich schreibe · du schreibst · er/sie/es schreibt", "ex": "Ich schreibe eine E-Mail.", "exar": "أنا بكتب إيميل."}, {"inf": "lernen", "ar": "يتعلم / يذاكر", "pron": "ليرنن", "forms": "ich lerne · du lernst · er/sie/es lernt", "ex": "Ich lerne Deutsch.", "exar": "أنا بتعلم ألماني."}, {"inf": "verstehen", "ar": "يفهم", "pron": "فيرشتيهن", "forms": "ich verstehe · du verstehst · er/sie/es versteht", "ex": "Ich verstehe dich nicht.", "exar": "أنا مش فاهمك."}, {"inf": "sehen", "ar": "يشوف", "pron": "زيهن", "forms": "ich sehe · du siehst · er/sie/es sieht", "ex": "Ich sehe den Bus.", "exar": "أنا شايف الأتوبيس."}, {"inf": "schlafen", "ar": "ينام", "pron": "شلافن", "forms": "ich schlafe · du schläfst · er/sie/es schläft", "ex": "Er schläft acht Stunden.", "exar": "هو بينام ٨ ساعات."}, {"inf": "aufstehen", "ar": "يقوم من النوم", "pron": "أوفشتيهن", "forms": "ich stehe auf · du stehst auf · er/sie/es steht auf", "ex": "Ich stehe um sieben Uhr auf.", "exar": "أنا بصحى الساعة ٧."}, {"inf": "spielen", "ar": "يلعب", "pron": "شبيلن", "forms": "ich spiele · du spielst · er/sie/es spielt", "ex": "Er spielt Fußball.", "exar": "هو بيلعب كورة."}, {"inf": "brauchen", "ar": "يحتاج", "pron": "براوخن", "forms": "ich brauche · du brauchst · er/sie/es braucht", "ex": "Ich brauche Hilfe.", "exar": "أنا محتاج مساعدة."}, {"inf": "geben", "ar": "يدي", "pron": "جيهبن", "forms": "ich gebe · du gibst · er/sie/es gibt", "ex": "Er gibt mir das Buch.", "exar": "هو بيديني الكتاب."}, {"inf": "nehmen", "ar": "ياخد", "pron": "نيهمن", "forms": "ich nehme · du nimmst · er/sie/es nimmt", "ex": "Ich nehme den Bus.", "exar": "أنا باخد الأتوبيس."}, {"inf": "helfen", "ar": "يساعد", "pron": "هيلفن", "forms": "ich helfe · du hilfst · er/sie/es hilft", "ex": "Kannst du mir helfen?", "exar": "تقدر تساعدني؟"}, {"inf": "fragen", "ar": "يسأل", "pron": "فراجن", "forms": "ich frage · du fragst · er/sie/es fragt", "ex": "Ich frage den Lehrer.", "exar": "أنا بسأل المدرس."}, {"inf": "bezahlen", "ar": "يدفع", "pron": "بيتسالن", "forms": "ich bezahle · du bezahlst · er/sie/es bezahlt", "ex": "Ich bezahle mit Karte.", "exar": "أنا بدفع بالكارت."}], "grammar": [{"level": "A1", "title": "أدوات التعريف", "sub": "der / die / das", "text": "كل اسم في الألماني معاه أداة: der للمذكر، die للمؤنث، das للمحايد. الأداة جزء من الكلمة، فالأحسن تحفظها معاها من أول يوم.", "ex": [{"de": "Der Tisch ist neu.", "ar": "الترابيزة جديدة."}, {"de": "Die Frau ist Lehrerin.", "ar": "الست مدرسة."}, {"de": "Das Kind spielt.", "ar": "الطفل بيلعب."}]}, {"level": "A1", "title": "التنكير", "sub": "ein / eine", "text": "ein للمذكر والمحايد، eine للمؤنث. بنستخدمها لما بنتكلم عن حاجة أول مرة أو مش محددة. وفي النفي بتبقى kein / keine.", "ex": [{"de": "Das ist ein Auto.", "ar": "دي عربية."}, {"de": "Ich habe eine Frage.", "ar": "عندي سؤال."}, {"de": "Er ist ein guter Lehrer.", "ar": "هو مدرس شاطر."}]}, {"level": "A1", "title": "الجمع", "sub": "Plural", "text": "الجمع بياخد die دايمًا. أشهر النهايات: -e و -er و -n/-en و -s، وساعات مفيش نهاية خالص مع تغيير الحرف لـ Umlaut.", "ex": [{"de": "das Buch → die Bücher", "ar": "الكتاب → الكتب"}, {"de": "die Frau → die Frauen", "ar": "الست → الستات"}, {"de": "das Auto → die Autos", "ar": "العربية → العربيات"}]}, {"level": "A1", "title": "تصريف المضارع", "sub": "Präsens", "text": "بنشيل -en من المصدر ونحط النهاية: ich -e، du -st، er/sie/es -t، wir -en، ihr -t، sie/Sie -en. فيه أفعال بتغيّر الحرف مع du و er (sprichst، fährt).", "ex": [{"de": "Ich lerne Deutsch.", "ar": "أنا بتعلم ألماني."}, {"de": "Du sprichst gut.", "ar": "أنت بتتكلم كويس."}, {"de": "Er fährt nach Berlin.", "ar": "هو رايح برلين."}]}, {"level": "A1", "title": "ترتيب الجملة", "sub": "Verbzweitstellung", "text": "في الجملة الخبرية الفعل بييجي في المكان التاني دايمًا. لو بدأت بظرف زمن، الفاعل بييجي بعد الفعل مش قبله.", "ex": [{"de": "Ich gehe heute ins Kino.", "ar": "أنا رايح السينما النهارده."}, {"de": "Heute gehe ich ins Kino.", "ar": "النهارده أنا رايح السينما."}, {"de": "Am Montag arbeitet er.", "ar": "يوم الاتنين هو بيشتغل."}]}, {"level": "A1", "title": "النفي", "sub": "nicht / kein", "text": "nicht بتنفي الفعل أو الصفة أو الجملة كلها، و kein / keine بتنفي الاسم اللي كان هياخد ein.", "ex": [{"de": "Ich arbeite nicht.", "ar": "أنا مش بشتغل."}, {"de": "Das ist nicht mein Buch.", "ar": "ده مش كتابي."}, {"de": "Ich habe kein Geld.", "ar": "معنديش فلوس."}]}, {"level": "A1", "title": "السؤال", "sub": "W-Fragen / Ja-Nein-Fragen", "text": "سؤال بـ نعم أو لا: الفعل بييجي الأول. سؤال W: كلمة السؤال الأول وبعدها الفعل على طول.", "ex": [{"de": "Kommst du heute?", "ar": "هتيجي النهارده؟"}, {"de": "Wo wohnst du?", "ar": "أنت ساكن فين؟"}, {"de": "Warum lernst du Deutsch?", "ar": "بتتعلم ألماني ليه؟"}]}, {"level": "A2", "title": "الماضي التام", "sub": "Perfekt", "text": "haben أو sein + التصريف التالت (Partizip II). أفعال الحركة والتغيير بتاخد sein، والباقي haben. ده الزمن اللي بتستخدمه في الكلام.", "ex": [{"de": "Ich habe gegessen.", "ar": "أنا أكلت."}, {"de": "Er ist nach Kairo gefahren.", "ar": "هو راح القاهرة."}, {"de": "Wir haben das Buch gelesen.", "ar": "إحنا قرينا الكتاب."}]}, {"level": "A2", "title": "الأفعال المنفصلة", "sub": "trennbare Verben", "text": "السابقة (auf-, an-, ein-, mit-...) بتفصل وتروح آخر الجملة في المضارع والماضي البسيط، لكن بتفضل ملزوقة في الماضي التام.", "ex": [{"de": "Ich stehe um sieben auf.", "ar": "أنا بصحى الساعة ٧."}, {"de": "Er ruft mich morgen an.", "ar": "هو هيكلمني بكرة."}, {"de": "Ich habe um sieben aufgestanden.", "ar": "أنا صحيت الساعة ٧."}]}, {"level": "A2", "title": "الأفعال المساعدة", "sub": "Modalverben", "text": "können و müssen و wollen و dürfen و sollen و mögen. الفعل التاني بيروح آخر الجملة في صيغة المصدر.", "ex": [{"de": "Ich kann gut kochen.", "ar": "أنا بعرف أطبخ كويس."}, {"de": "Du musst jetzt gehen.", "ar": "لازم تمشي دلوقتي."}, {"de": "Darf ich hier rauchen?", "ar": "ينفع أدخن هنا؟"}]}, {"level": "A2", "title": "حالة الجر", "sub": "Dativ", "text": "الحالة التالتة للمفعول غير المباشر. الأدوات: dem، der، dem، den + n للجمع. والضمائر: mir، dir، ihm، ihr، uns، euch، ihnen.", "ex": [{"de": "Ich gebe dem Mann das Buch.", "ar": "أنا بدي الكتاب للراجل."}, {"de": "Sie hilft ihrer Mutter.", "ar": "هي بتساعد مامتها."}, {"de": "Kannst du mir helfen?", "ar": "تقدر تساعدني؟"}]}, {"level": "A2", "title": "حروف الجر المكانية", "sub": "Wechselpräpositionen", "text": "in، an، auf، über، unter، vor، hinter، neben، zwischen. سؤال wo (فين) → Dativ، سؤال wohin (لفين) → Akkusativ.", "ex": [{"de": "Das Buch liegt auf dem Tisch.", "ar": "الكتاب على الترابيزة."}, {"de": "Ich lege das Buch auf den Tisch.", "ar": "أنا بحط الكتاب على الترابيزة."}, {"de": "Wir wohnen in der Stadt.", "ar": "إحنا ساكنين في المدينة."}]}, {"level": "A2", "title": "الجملة الثانوية", "sub": "weil / dass", "text": "weil و dass بيبعتوا الفعل لآخر الجملة. نفس الحكاية مع wenn و obwohl.", "ex": [{"de": "Ich lerne Deutsch, weil ich in Berlin arbeite.", "ar": "بتعلم ألماني عشان بشتغل في برلين."}, {"de": "Ich weiß, dass er krank ist.", "ar": "أنا عارف إنه تعبان."}, {"de": "Sie kommt nicht, weil sie keine Zeit hat.", "ar": "هي مش جاية عشان معندهاش وقت."}]}, {"level": "A2", "title": "المقارنة والتفضيل", "sub": "Komparativ / Superlativ", "text": "المقارنة: الصفة + er + als. التفضيل: am + sten أو der/die/das + ste. وفيه شواذ: gut → besser → am besten.", "ex": [{"de": "Ali ist größer als Omar.", "ar": "علي أطول من عمر."}, {"de": "Das ist das beste Restaurant.", "ar": "ده أحسن مطعم."}, {"de": "Sie läuft schneller als ich.", "ar": "هي بتجري أسرع مني."}]}, {"level": "B1", "title": "الماضي البسيط", "sub": "Präteritum", "text": "أكتر في الكتابة والحكي الرسمي. sein و haben و المودال بيتستخدموا في الكلام العادي كمان.", "ex": [{"de": "Ich war gestern zu Hause.", "ar": "أنا كنت في البيت امبارح."}, {"de": "Er hatte keine Zeit.", "ar": "هو مكانش عنده وقت."}, {"de": "Wir mussten lange warten.", "ar": "كان لازم نستنى كتير."}]}, {"level": "B1", "title": "المبني للمجهول", "sub": "Passiv", "text": "werden + Partizip II. المهم هو اللي بيحصل مش مين عمله.", "ex": [{"de": "Das Haus wird gebaut.", "ar": "البيت بيتبني."}, {"de": "Die Tür wurde geöffnet.", "ar": "الباب اتفتح."}, {"de": "Hier wird Deutsch gesprochen.", "ar": "هنا بيتكلموا ألماني."}]}, {"level": "B1", "title": "الجمل الوصلية", "sub": "Relativsätze", "text": "der / die / das + نهاية حسب الجنس والحالة، والفعل بيروح آخر الجملة.", "ex": [{"de": "Der Mann, der dort steht, ist mein Vater.", "ar": "الراجل اللي واقف هناك ده بابا."}, {"de": "Das Buch, das ich lese, ist gut.", "ar": "الكتاب اللي بقراه حلو."}, {"de": "Die Frau, die ich kenne, wohnt hier.", "ar": "الست اللي أعرفها ساكنة هنا."}]}, {"level": "B1", "title": "الأفعال الانعكاسية", "sub": "Reflexive Verben", "text": "sich + الضمير الانعكاسي (mich، dich، sich...). الفعل بيرجع على الفاعل نفسه.", "ex": [{"de": "Ich freue mich.", "ar": "أنا مبسوط."}, {"de": "Er interessiert sich für Musik.", "ar": "هو مهتم بالمزيكا."}, {"de": "Wir treffen uns um acht.", "ar": "إحنا هنتقابل الساعة ٨."}]}, {"level": "B1", "title": "نهايات الصفة", "sub": "Adjektivdeklination", "text": "الصفة قبل الاسم بتاخد نهاية حسب أداة التعريف والحالة. بعد ein/kein و من غير أداة النهاية بتتغير.", "ex": [{"de": "Das ist ein guter Wein.", "ar": "ده نبيت حلو."}, {"de": "Ich sehe den alten Mann.", "ar": "أنا شايف الراجل العجوز."}, {"de": "Sie hat ein neues Auto.", "ar": "عندها عربية جديدة."}]}, {"level": "B1", "title": "حروف الجر مع الجر", "sub": "Genitiv-Präpositionen", "text": "wegen، trotz، während، statt + اسم في حالة الجر (des / der).", "ex": [{"de": "Wegen des Wetters bleiben wir zu Hause.", "ar": "بسبب الجو هنقعد في البيت."}, {"de": "Trotz der Kälte gehen wir spazieren.", "ar": "رغم البرد هنتمشى."}, {"de": "Während des Unterrichts telefoniert man nicht.", "ar": "أثناء الحصة محدش بيتكلم في التليفون."}]}, {"level": "B1", "title": "المستقبل", "sub": "Futur I", "text": "werden + المصدر. وفي الكلام العادي كتير بنستخدم المضارع مع ظرف زمن.", "ex": [{"de": "Ich werde morgen kommen.", "ar": "هاجي بكرة."}, {"de": "Es wird bald regnen.", "ar": "هتمطر قريب."}, {"de": "Wir werden das schaffen.", "ar": "هنعملها."}]}, {"level": "B1", "title": "صيغة الأمر", "sub": "Imperativ", "text": "مع du بنشيل -st، مع ihr بنشيل -en، ومع Sie الفعل + Sie. الأفعال اللي بتغيّر الحرف (a → ä) بترجع لأصلها.", "ex": [{"de": "Komm her!", "ar": "تعال هنا!"}, {"de": "Macht die Bücher auf!", "ar": "افتحوا الكتب!"}, {"de": "Fahren Sie bitte langsam!", "ar": "لو سمحت سوق بالراحة!"}]}, {"level": "B2", "title": "الشرط والتمني", "sub": "Konjunktiv II", "text": "hätte و wäre و würde + المصدر. للطلبات المهذبة والافتراض والتمني.", "ex": [{"de": "Ich hätte gern einen Kaffee.", "ar": "عايز قهوة لو سمحت."}, {"de": "Wenn ich Zeit hätte, würde ich kommen.", "ar": "لو كان عندي وقت كنت جيت."}, {"de": "Wäre das möglich?", "ar": "ده ممكن؟"}]}, {"level": "B2", "title": "المبني للمجهول المتقدم", "sub": "Passiv mit Modalverben", "text": "مع المودال: muss + Partizip II + werden. وفي الماضي التام: ist gebaut worden.", "ex": [{"de": "Das Problem muss gelöst werden.", "ar": "المشكلة لازم تتحل."}, {"de": "Das Haus ist 1990 gebaut worden.", "ar": "البيت اتبني سنة ١٩٩٠."}, {"de": "Die Arbeit kann morgen gemacht werden.", "ar": "الشغل ينفع يتعمل بكرة."}]}, {"level": "B2", "title": "الجمل الوصلية مع حروف الجر", "sub": "Relativsätze mit Präpositionen", "text": "حرف الجر بييجي قبل الـ der / die / das: mit dem، über das، in der.", "ex": [{"de": "Der Freund, mit dem ich arbeite, ist nett.", "ar": "الصاحب اللي بشتغل معاه لطيف."}, {"de": "Das Thema, über das wir sprechen, ist wichtig.", "ar": "الموضوع اللي بنتكلم فيه مهم."}, {"de": "Die Stadt, in der ich wohne, ist klein.", "ar": "المدينة اللي ساكن فيها صغيرة."}]}, {"level": "B2", "title": "الكلمات الرابطة", "sub": "deshalb / trotzdem / dennoch", "text": "بتبدأ الجملة والفعل بييجي بعدها على طول، وبتوصل سبب أو نتيجة أو تناقض.", "ex": [{"de": "Es regnet, deshalb bleiben wir zu Hause.", "ar": "بتمطر، عشان كده هنقعد في البيت."}, {"de": "Er ist müde, trotzdem arbeitet er weiter.", "ar": "هو تعبان، ومع كده بيكمل شغل."}, {"de": "Ich habe wenig Zeit, dennoch helfe ich dir.", "ar": "وقتي قليل، ومع ذلك هساعدك."}]}, {"level": "B2", "title": "المصدر مع zu", "sub": "Infinitiv mit zu", "text": "um ... zu للهدف، و zu بعد أفعال زي versuchen و vergessen، وبعد الصفات.", "ex": [{"de": "Ich lerne Deutsch, um in Deutschland zu studieren.", "ar": "بتعلم ألماني عشان أدرس في ألمانيا."}, {"de": "Ich versuche, früher zu schlafen.", "ar": "بحاول أنام بدري."}, {"de": "Es ist wichtig, jeden Tag zu üben.", "ar": "مهم تتمرن كل يوم."}]}, {"level": "B2", "title": "اسمية الأفعال", "sub": "Nominalisierung", "text": "المصدر بيتحول لاسم (das Lesen) وده بيسهل الجملة الرسمية، وكمان الصفة بتتحول لاسم (die Freiheit).", "ex": [{"de": "Das Lesen macht Spaß.", "ar": "القراية ممتعة."}, {"de": "Nach dem Essen gehen wir spazieren.", "ar": "بعد الأكل هنتمشى."}, {"de": "Die Vorbereitung dauert lange.", "ar": "التحضير بياخد وقت طويل."}]}, {"level": "B2", "title": "الكلام غير المباشر", "sub": "Konjunktiv I", "text": "في نقل كلام حد رسميًا: er sei، er habe، er komme. أكتر في الأخبار والتقارير.", "ex": [{"de": "Er sagt, er sei krank.", "ar": "هو بيقول إنه تعبان."}, {"de": "Sie sagt, sie habe keine Zeit.", "ar": "هي بتقول إن معندهاش وقت."}, {"de": "Der Lehrer sagt, wir sollten mehr lesen.", "ar": "المدرس بيقول إننا لازم نقرا أكتر."}]}], "stats": {"words": 86, "letters": 30, "verbs": 26, "alphabetWords": 88, "grammar": 29}};
+const $ = s => document.querySelector(s);
+const el = (t, c, txt) => { const n = document.createElement(t); if (c) n.className = c; if (txt != null) n.textContent = txt; return n; };
+
+/* ---------------- storage ---------------- */
+const LS = 'deutsch_progress_v1';
+let store = { stats: {}, session: { a: 0, r: 0 }, streak: 0, best: 0 };
+try { const raw = localStorage.getItem(LS); if (raw) store = Object.assign(store, JSON.parse(raw)); } catch (e) {}
+function save(){ try { localStorage.setItem(LS, JSON.stringify(store)); } catch (e) {} }
+
+/* ---------------- speech ---------------- */
+const hasSpeech = 'speechSynthesis' in window && typeof SpeechSynthesisUtterance === 'function';
+let voices = [];
+const state = { slow: false };
+function loadVoices(){ try { voices = hasSpeech ? speechSynthesis.getVoices() : []; } catch (e) { voices = []; } }
+function deVoice(){
+  const de = voices.filter(v => /^de([-_]|$)/i.test(v.lang || ''));
+  return de.length ? (de.find(v => /de[-_]DE/i.test(v.lang)) || de[0]) : null;
+}
+function speak(text, node){
+  if (!hasSpeech) return;
+  try {
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = 'de-DE'; u.rate = state.slow ? 0.7 : 0.95;
+    const v = deVoice(); if (v) { u.voice = v; u.lang = v.lang || 'de-DE'; }
+    if (node) { u.onstart = () => node.classList.add('speaking'); u.onend = u.onerror = () => node.classList.remove('speaking'); }
+    speechSynthesis.speak(u);
+  } catch (e) { if (node) node.classList.remove('speaking'); }
+}
+if (hasSpeech) { loadVoices(); speechSynthesis.addEventListener('voiceschanged', loadVoices); }
+
+const SPK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4zm12.5 3a4.5 4.5 0 0 0-2.5-4.03v8.06A4.5 4.5 0 0 0 16.5 12zM14 3.23v2.06a6.5 6.5 0 0 1 0 13.42v2.06A8.5 8.5 0 0 0 14 3.23z"/></svg>';
+function spkBtn(label, fn, cls){
+  const b = el('button', 'spk' + (cls ? ' ' + cls : ''));
+  b.type = 'button'; b.innerHTML = SPK; b.setAttribute('aria-label', label);
+  b.addEventListener('click', ev => { ev.stopPropagation(); fn(); });
+  return b;
+}
+
+/* ---------------- text utils ---------------- */
+function norm(s){
+  return (s || '').toString().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    .replace(/ß/g, 'ss').replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه')
+    .replace(/[\u064B-\u0652\u0670]/g, '').replace(/\s+/g, ' ').trim();
+}
+
+/* ---------------- words ---------------- */
+const wordlist = $('#wordlist'), chipsEl = $('#chips');
+const stateWords = { q: '', sec: 'all' };
+
+function wordCard(it){
+  const c = el('div', 'wcard rv');
+  c.dataset.s = norm(it.de + ' ' + it.ar + ' ' + it.pron);
+  const top = el('div', 'wtop');
+  const de = el('div', 'de', it.de); de.dir = 'ltr'; de.lang = 'de';
+  top.appendChild(de);
+  top.appendChild(spkBtn('اسمع ' + it.de, () => speak(it.say, c)));
+  c.appendChild(top);
+  if (it.pron) {
+    const l = el('div', 'pron-line');
+    l.appendChild(el('span', 'lab', 'النطق'));
+    l.appendChild(document.createTextNode(it.pron));
+    c.appendChild(l);
+  }
+  if (it.ar) c.appendChild(el('div', 'ar', it.ar));
+  const rv = el('button', 'reveal', 'اكشف المعنى');
+  rv.type = 'button';
+  rv.addEventListener('click', ev => { ev.stopPropagation(); c.classList.add('open'); });
+  c.appendChild(rv);
+  c.addEventListener('click', () => speak(it.say, c));
+  return c;
+}
+
+function renderWords(){
+  wordlist.innerHTML = '';
+  DATA.sections.forEach((s, si) => {
+    const g = el('div', 'group'); g.dataset.sec = String(si);
+    const head = el('div', 'ghead');
+    head.appendChild(el('h3', null, s.sub || s.title));
+    if (s.tag) { const t = el('span', 'tag', s.tag); t.dir = 'ltr'; head.appendChild(t); }
+    g.appendChild(head);
+    s.items.forEach((it, i) => { const c = wordCard(it); c.style.setProperty('--i', i % 12); g.appendChild(c); });
+    wordlist.appendChild(g);
+  });
+}
+
+function buildChips(){
+  const mk = (id, label) => {
+    const b = el('button', 'chip', label); b.type = 'button'; b.dataset.sec = id;
+    b.setAttribute('aria-pressed', String(stateWords.sec === id));
+    b.addEventListener('click', () => {
+      stateWords.sec = id;
+      [...chipsEl.children].forEach(c => c.setAttribute('aria-pressed', String(c.dataset.sec === id)));
+      applyFilter();
+    });
+    return b;
+  };
+  chipsEl.appendChild(mk('all', 'الكل'));
+  DATA.sections.forEach((s, i) => chipsEl.appendChild(mk(String(i), s.chip)));
+}
+
+/* ---------------- alphabet + verbs ---------------- */
+function renderAlphabet(){
+  const box = $('#alphabet'); box.innerHTML = '';
+  DATA.alphabet.forEach((g, gi) => {
+    const card = el('div', 'lcard rv'); card.style.setProperty('--i', gi % 10);
+    const head = el('div', 'lhead');
+    head.appendChild(el('div', 'lgl', g.l));
+    const nm = el('div', 'lname', g.name); nm.dir = 'rtl'; head.appendChild(nm);
+    card.appendChild(head);
+    if (g.note) { const n = el('p', 'lnote', g.note); n.dir = 'rtl'; n.style.textAlign = 'right'; card.appendChild(n); }
+    g.words.forEach(w => {
+      const row = el('div', 'lrow');
+      row.dataset.s = norm(w.de + ' ' + w.ar + ' ' + w.pron);
+      row.appendChild(spkBtn('اسمع ' + w.de, () => speak(w.say, row)));
+      const meta = el('div', 'lmeta');
+      const de = el('div', 'de', w.de); de.dir = 'ltr'; meta.appendChild(de);
+      const pr = el('div', 'pron-line', w.pron); meta.appendChild(pr);
+      const ar = el('div', 'ar', w.ar); meta.appendChild(ar);
+      row.appendChild(meta);
+      row.addEventListener('click', () => speak(w.say, row));
+      card.appendChild(row);
+    });
+    box.appendChild(card);
+  });
+}
+
+function renderVerbs(){
+  const box = $('#verblist'); box.innerHTML = '';
+  DATA.verbs.forEach((v, i) => {
+    const card = el('div', 'vcard rv'); card.style.setProperty('--i', i % 10);
+    card.dataset.s = norm(v.inf + ' ' + v.ar + ' ' + v.pron + ' ' + v.ex);
+    const head = el('div', 'vhead');
+    const de = el('div', 'de', v.inf); de.dir = 'ltr';
+    head.appendChild(de);
+    head.appendChild(spkBtn('اسمع ' + v.inf, () => speak(v.inf, card)));
+    card.appendChild(head);
+    const body = el('div', 'vbody');
+    const pr = el('div', 'pron-line', v.pron); body.appendChild(pr);
+    body.appendChild(el('div', 'ar', v.ar));
+    card.appendChild(body);
+    const forms = el('div', 'forms');
+    forms.innerHTML = '<b>المضارع:</b> <span class="fv" dir="ltr">' + v.forms + '</span>';
+    card.appendChild(forms);
+    const ex = el('div', 'exrow');
+    ex.appendChild(spkBtn('اسمع المثال', () => speak(v.ex, card)));
+    const exw = el('div', 'ex', v.ex); exw.dir = 'ltr';
+    ex.appendChild(exw);
+    card.appendChild(ex);
+    const ext = el('div', 'extr', v.exar); card.appendChild(ext);
+    card.addEventListener('click', () => speak(v.inf, card));
+    box.appendChild(card);
+  });
+}
+
+/* ---------------- grammar ---------------- */
+const stateG = { lvl: 'all' };
+function renderGrammarChips(){
+  const box = $('#gchips'); box.innerHTML = '';
+  const mk = (id, label) => {
+    const b = el('button', 'chip', label); b.type = 'button'; b.dataset.lvl = id;
+    b.setAttribute('aria-pressed', String(stateG.lvl === id));
+    b.addEventListener('click', () => {
+      stateG.lvl = id;
+      [...box.children].forEach(c => c.setAttribute('aria-pressed', String(c.dataset.lvl === id)));
+      applyGrammar();
+    });
+    box.appendChild(b);
+  };
+  mk('all', 'الكل');
+  ['A1', 'A2', 'B1', 'B2'].forEach(l => mk(l, l));
+}
+function renderGrammar(){
+  const box = $('#glist'); box.innerHTML = '';
+  DATA.grammar.forEach((t, i) => {
+    const c = el('div', 'gtopic rv'); c.dataset.lvl = t.level; c.style.setProperty('--i', i % 8);
+    const top = el('div', 'gtop');
+    top.appendChild(el('h3', 'gtitle', t.title));
+    top.appendChild(el('span', 'glvl', t.level));
+    c.appendChild(top);
+    if (t.sub) { const s = el('div', 'gsub', t.sub); s.dir = 'ltr'; c.appendChild(s); }
+    const p = el('p', 'gtext', t.text); c.appendChild(p);
+    t.ex.forEach(e => {
+      const g = el('div', 'gex');
+      const de = el('div', 'de', e.de); de.dir = 'ltr'; de.lang = 'de';
+      const tr = el('div', 'tr', e.ar);
+      g.appendChild(de); g.appendChild(tr);
+      c.appendChild(g);
+    });
+    box.appendChild(c);
+  });
+  applyGrammar();
+}
+function applyGrammar(){
+  [...document.querySelectorAll('#glist .gtopic')].forEach(c =>
+    c.classList.toggle('hidden', stateG.lvl !== 'all' && c.dataset.lvl !== stateG.lvl));
+}
+
+function renderNotes(){
+  const box = $('#notes'); box.innerHTML = '';
+  DATA.notes.forEach((n, i) => { const d = el('div', 'note rv', n); d.style.setProperty('--i', i); box.appendChild(d); });
+}
+
+/* ---------------- filtering ---------------- */
+function applyFilter(){
+  const q = norm(stateWords.q);
+  let shown = 0;
+  [...wordlist.children].forEach(g => {
+    const secOk = stateWords.sec === 'all' || stateWords.sec === g.dataset.sec;
+    let vis = 0;
+    [...g.querySelectorAll('.wcard')].forEach(c => {
+      const ok = secOk && (!q || c.dataset.s.includes(q));
+      c.classList.toggle('hidden', !ok);
+      if (ok) vis++;
+    });
+    g.classList.toggle('hidden', vis === 0);
+    shown += vis;
+  });
+  // same query filters the alphabet and the verbs
+  [...document.querySelectorAll('#alphabet .lcard')].forEach(card => {
+    let vis = 0;
+    [...card.querySelectorAll('.lrow')].forEach(r => {
+      const ok = !q || r.dataset.s.includes(q);
+      r.classList.toggle('hidden', !ok);
+      if (ok) vis++;
+    });
+    card.classList.toggle('hidden', vis === 0);
+  });
+  [...document.querySelectorAll('#verblist .vcard')].forEach(c => c.classList.toggle('hidden', !!q && !c.dataset.s.includes(q)));
+  $('#wordCount').textContent = (q || stateWords.sec !== 'all') ? shown + ' من ' + DATA.stats.words + ' كلمة' : DATA.stats.words + ' كلمة';
+}
+
+/* ---------------- quiz ---------------- */
+const pool = [];
+function addPool(k, de, ar, say){ if (!pool.some(p => p.k === k)) pool.push({ k, de, ar, say }); }
+DATA.sections.forEach(s => s.items.forEach(i => addPool(i.de, i.de, i.ar, i.say)));
+DATA.alphabet.forEach(g => g.words.forEach(w => addPool(w.de, w.de, w.ar, w.say)));
+DATA.verbs.forEach(v => addPool(v.inf, v.inf, v.ar, v.inf));
+
+const quiz = { cur: null, lastKey: null, answered: false };
+function stat(k){ return store.stats[k] || { r: 0, w: 0 }; }
+function weight(it){ const s = stat(it.k); return Math.max(0.6, 1 + 3 * (s.w || 0) - Math.min(s.r || 0, 5) * 0.8 + (s.r || s.w ? 0 : 1.6)); }
+function pick(){
+  const total = pool.reduce((a, it) => a + weight(it), 0);
+  let x = Math.random() * total, chosen = pool[0];
+  for (const it of pool) { x -= weight(it); if (x <= 0) { chosen = it; break; } }
+  if (chosen.k === quiz.lastKey && pool.length > 1) return pick();
+  return chosen;
+}
+function shuffle(a){ for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+
+function newQuestion(){
+  quiz.answered = false;
+  const target = pick();
+  quiz.cur = target; quiz.lastKey = target.k;
+  const dir = Math.random() < 0.5 ? 'de2ar' : 'ar2de';
+  const key = dir === 'de2ar' ? 'ar' : 'de';
+  const opts = [target];
+  const used = new Set([target[key]]);
+  let guard = 0;
+  while (opts.length < 4 && guard++ < 400) {
+    const c = pool[Math.floor(Math.random() * pool.length)];
+    if (used.has(c[key]) || c.k === target.k) continue;
+    used.add(c[key]); opts.push(c);
+  }
+  shuffle(opts);
+  quiz.dir = dir; quiz.opts = opts;
+  renderQuestion();
+}
+
+function renderQuestion(){
+  const t = quiz.cur;
+  $('#qSub').textContent = quiz.dir === 'de2ar' ? 'اختار المعنى العربي' : 'اختار الكلمة الألماني';
+  const p = $('#qPrompt');
+  p.textContent = quiz.dir === 'de2ar' ? t.de : t.ar;
+  p.className = 'qprompt ' + (quiz.dir === 'de2ar' ? 'ltr' : 'rtl');
+  p.lang = quiz.dir === 'de2ar' ? 'de' : 'ar';
+  const sb = $('#qSpk');
+  sb.classList.toggle('hidden', quiz.dir !== 'de2ar');
+  sb.innerHTML = SPK;
+  sb.onclick = () => speak(t.say);
+  const box = $('#qOpts'); box.innerHTML = '';
+  quiz.opts.forEach(o => {
+    const b = el('button', 'opt ' + (quiz.dir === 'de2ar' ? 'rtl' : 'ltr'), quiz.dir === 'de2ar' ? o.ar : o.de);
+    b.type = 'button'; b.dataset.k = o.k;
+    b.addEventListener('click', () => answer(b, o.k === t.k));
+    box.appendChild(b);
+  });
+  $('#qFb').textContent = ''; $('#qFb').className = 'qfeedback';
+  $('#qNext').classList.add('hidden');
+  renderQuizMeta();
+}
+
+function answer(btn, right){
+  if (quiz.answered) return;
+  quiz.answered = true;
+  const t = quiz.cur;
+  const s = store.stats[t.k] || { r: 0, w: 0 };
+  if (right) { s.r++; store.streak++; store.best = Math.max(store.best || 0, store.streak); }
+  else { s.w++; store.streak = 0; }
+  store.stats[t.k] = s;
+  store.session.a++; if (right) store.session.r++;
+  save();
+  [...document.querySelectorAll('#qOpts .opt')].forEach(b => {
+    b.disabled = true;
+    if (b.dataset.k === t.k) b.classList.add('correct');
+    else if (b === btn) b.classList.add('wrong');
+  });
+  const fb = $('#qFb');
+  fb.textContent = right ? 'صح ✅' : 'غلط — الصح: ' + (quiz.dir === 'de2ar' ? t.ar : t.de);
+  fb.className = 'qfeedback ' + (right ? 'ok' : 'no');
+  $('#qNext').classList.remove('hidden');
+  renderQuizMeta(); renderOverview(); renderWeak();
+}
+
+function renderQuizMeta(){
+  $('#qRight').textContent = store.session.r;
+  $('#qTotal').textContent = store.session.a;
+  $('#qAcc').textContent = store.session.a ? Math.round(store.session.r / store.session.a * 100) + '%' : '—';
+  $('#qStreak').textContent = store.streak || 0;
+}
+
+/* ---------------- progress ---------------- */
+function totals(){
+  let a = 0, r = 0, w = 0, weak = 0;
+  Object.keys(store.stats).forEach(k => {
+    const s = store.stats[k]; const tr = s.r || 0, tw = s.w || 0;
+    a += tr + tw; r += tr; w += tw;
+    if (tw > 0 && tr <= tw) weak++;
+  });
+  return { answered: a, right: r, wrong: w, weak: weak };
+}
+function renderOverview(){
+  const t = totals();
+  $('#ovAnswered').textContent = Object.keys(store.stats).length;
+  $('#ovAcc').textContent = (t.right + t.wrong) ? Math.round(t.right / (t.right + t.wrong) * 100) + '%' : '—';
+  $('#ovWeak').textContent = t.weak;
+  const cov = Math.min(100, Math.round(Object.keys(store.stats).length / pool.length * 100));
+  $('#covBar').style.width = cov + '%';
+  $('#covTxt').textContent = cov + '%';
+}
+function renderWeak(){
+  const box = $('#weakList'); box.innerHTML = '';
+  const rows = Object.keys(store.stats).map(k => ({ k, s: store.stats[k] }))
+    .filter(x => (x.s.w || 0) > 0)
+    .sort((a, b) => ((b.s.w - b.s.r) - (a.s.w - a.s.r)));
+  if (!rows.length) { box.appendChild(el('div', 'empty', 'لسه مفيش كلمات غلط. اعمل الاختبار وأنا هجمعلك اللي محتاج مراجعة هنا.')); return; }
+  rows.slice(0, 40).forEach(({ k, s }) => {
+    const it = pool.find(p => p.k === k) || { de: k, ar: '', say: k };
+    const row = el('div', 'wrow');
+    row.appendChild(spkBtn('اسمع ' + it.de, () => speak(it.say, row)));
+    const meta = el('div', 'wmeta');
+    const de = el('div', 'de', it.de); de.dir = 'ltr'; meta.appendChild(de);
+    if (it.ar) meta.appendChild(el('div', 'ar', it.ar));
+    meta.appendChild(el('div', 'cnt', 'غلط ' + (s.w || 0) + ' · صح ' + (s.r || 0)));
+    row.appendChild(meta);
+    row.addEventListener('click', () => speak(it.say, row));
+    box.appendChild(row);
+  });
+}
+
+/* ---------------- wiring ---------------- */
+$('#slow').addEventListener('click', e => {
+  state.slow = !state.slow;
+  e.currentTarget.setAttribute('aria-pressed', String(state.slow));
+});
+$('#review').addEventListener('click', e => {
+  document.body.classList.toggle('review');
+  e.currentTarget.setAttribute('aria-pressed', String(document.body.classList.contains('review')));
+});
+$('#q').addEventListener('input', e => {
+  stateWords.q = e.target.value.trim();
+  $('#clr').classList.toggle('on', stateWords.q.length > 0);
+  applyFilter();
+});
+$('#clr').addEventListener('click', () => {
+  $('#q').value = ''; stateWords.q = ''; $('#clr').classList.remove('on'); applyFilter();
+});
+$('#qNext').addEventListener('click', newQuestion);
+$('#reset').addEventListener('click', () => {
+  if (!confirm('هتمسح كل التقدم والكلمات اللي غلطت فيها. متأكد؟')) return;
+  store = { stats: {}, session: { a: 0, r: 0 }, streak: 0, best: 0 };
+  save(); renderOverview(); renderWeak(); renderQuizMeta();
+});
+
+const ROUTES = ['home', 'words', 'alphabet', 'verbs', 'grammar', 'quiz', 'progress'];
+const pages = [...document.querySelectorAll('.page')];
+const navLinks = [...document.querySelectorAll('#nav a')];
+function route(){
+  let r = (location.hash || '').replace(/^#\/?/, '').trim();
+  if (!ROUTES.includes(r)) r = 'home';
+  pages.forEach(p => p.classList.toggle('on', p.dataset.route === r));
+  navLinks.forEach(a => a.classList.toggle('active', a.dataset.r === r));
+  window.scrollTo(0, 0);
+  if (r === 'quiz' && !quiz.cur) newQuestion();
+}
+window.addEventListener('hashchange', route);
+
+/* ---------------- boot ---------------- */
+$('#stWords').textContent = DATA.stats.words;
+$('#stLetters').textContent = DATA.stats.letters;
+$('#stVerbs').textContent = DATA.stats.verbs;
+renderWords(); buildChips(); renderAlphabet(); renderVerbs(); renderNotes(); renderGrammarChips(); renderGrammar();
+applyFilter(); renderOverview(); renderWeak(); renderQuizMeta(); newQuestion(); route();
+requestAnimationFrame(() => setTimeout(() => document.body.classList.remove('booting'), 90));
+setTimeout(() => document.body.classList.remove('booting'), 1200);
+
+/* tiny hook used by the build check; harmless in the browser */
+window.__DQ = { newQuestion, answer, pool, store: () => store, speak };
+</script>
+</body>
+</html>
