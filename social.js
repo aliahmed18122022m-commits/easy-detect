@@ -1001,7 +1001,7 @@
       '.ptab[aria-pressed=true]{background:rgba(255,106,26,.16);border-color:var(--accent,#ff6a1a);color:#ffb083;font-weight:700}',
       '.ptab .cnt{display:inline-block;margin-inline-start:6px;background:#ff2d55;color:#fff;border-radius:9px;padding:0 6px;font-size:11px}',
       '.ppanes{flex:1;min-height:0;display:flex;flex-direction:column}',
-      '.ppane{flex:1;min-height:0;display:none;flex-direction:column;padding:10px 12px 12px}',
+      '.ppane{flex:1;min-height:0;display:none;flex-direction:column;padding:10px 12px 12px;overflow:hidden}',
       '.ppane.on{display:flex}',
       '.dmfriend{display:flex;align-items:center;gap:10px;padding:10px;border-radius:14px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.06);cursor:pointer;margin-bottom:8px}',
       '.dmfriend .who{flex:1;min-width:0}',
@@ -1015,7 +1015,7 @@
       '.dmb.them{background:rgba(255,255,255,.06);color:#eee;align-self:flex-start;border-bottom-right-radius:4px}',
       '.dmb.me{background:linear-gradient(180deg,#ff8a3d,#ff6a1a);color:#1a0d05;align-self:flex-end;border-bottom-left-radius:4px}',
       '.dmb time{display:block;font-size:10px;opacity:.65;margin-top:3px}',
-      '.dmcompose{display:flex;gap:8px;padding-top:8px;border-top:1px solid rgba(255,255,255,.08)}',
+      '.dmcompose{display:flex;gap:8px;padding-top:8px;border-top:1px solid rgba(255,255,255,.08);flex:0 0 auto;position:relative;z-index:3;background:#141110}',
       '.dmcompose textarea{flex:1;font:inherit;font-size:14px;padding:10px;border-radius:12px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);color:#fff;resize:none;max-height:110px}',
       '.dmcompose button{font:inherit;font-weight:700;padding:0 16px;border-radius:12px;border:none;background:var(--accent,#ff6a1a);color:#1a0d05;cursor:pointer}',
       '#paneGlobal #chatBox{border:none;background:transparent;padding:0;height:100%;display:flex;flex-direction:column;min-height:0}',
@@ -2308,6 +2308,10 @@
     cam.type = 'button'; cam.id = 'rrCam'; cam.title = 'الكاميرا';
     cam.innerHTML = rrIcon('cam');
     cam.addEventListener('click', function () { vToggleCam(); });
+    var mir = el('button', 'rrbtn' + (RR.mirror ? ' on' : ''), '\u21c4');
+    mir.type = 'button'; mir.id = 'rrMirror'; mir.title = I18N.lang === 'en' ? 'Mirror my video' : 'مرايا';
+    mir.setAttribute('data-noi18n', '1');
+    mir.addEventListener('click', function (ev) { ev.preventDefault(); ev.stopPropagation(); vMirrorToggle(); });
     var sh = el('button', 'rrbtn');
     sh.type = 'button'; sh.id = 'rrShare'; sh.title = 'مشاركة الشاشة';
     sh.innerHTML = rrIcon('share');
@@ -2316,7 +2320,8 @@
     lv.type = 'button'; lv.id = 'rrLeave'; lv.title = 'خروج';
     lv.innerHTML = rrIcon('leave');
     lv.addEventListener('click', function () { lv.disabled = true; roomPageLeave(); });
-    bar.appendChild(mic); bar.appendChild(cam); bar.appendChild(sh); bar.appendChild(lv);
+    bar.appendChild(mic); bar.appendChild(cam);
+    bar.appendChild(mir); bar.appendChild(sh); bar.appendChild(lv);
 
     var meta = el('div', 'rrmeta');
     var nm = el('div', 'rrname'); nm.id = 'rrName'; meta.appendChild(nm);
@@ -2527,6 +2532,7 @@
           big.appendChild(v);
         }
         v.muted = !!isMeActive;
+        try { v.classList.toggle('mirror', !!RR.mirror && !!isMeActive); } catch (e) {}
         if (RR.vidFor !== active) { try { v.srcObject = stream; } catch (e) {} RR.vidFor = active; }
         var _fab = document.getElementById('circleBtn');
         if (_fab) _fab.style.display = fsOn ? 'none' : '';
@@ -2537,15 +2543,18 @@
             if (V.shareOn) { vToggleShare(); } else if (V.camOn) { vToggleCam(); }
           });
           big.appendChild(fx);
-          if (RR.camCount > 1 && !document.getElementById('rrFlip')) {
-            var fb = el('button', 'rrflip', '\u21c4');
+          var fb = document.getElementById('rrFlip');
+          if (!fb) {
+            fb = el('button', 'rrflip' + (RR.mirror ? ' on' : ''), '\u21c4');
             fb.type = 'button'; fb.id = 'rrFlip';
-            fb.title = I18N.lang === 'en' ? 'Switch camera' : 'بدّل الكاميرا';
+            fb.title = I18N.lang === 'en' ? 'Mirror my video' : 'مرايا';
+            fb.setAttribute('aria-label', 'mirror');
             fb.setAttribute('data-noi18n', '1');
-            fb.addEventListener('click', function (ev) { ev.preventDefault(); ev.stopPropagation(); vFlipCam(); });
+            fb.addEventListener('click', function (ev) { ev.preventDefault(); ev.stopPropagation(); vMirrorToggle(); });
             big.appendChild(fb);
-          } else if (RR.camCount <= 1 && document.getElementById('rrFlip')) {
-            document.getElementById('rrFlip').remove();
+          } else {
+            fb.className = 'rrflip' + (RR.mirror ? ' on' : '');
+            fb.setAttribute('aria-pressed', RR.mirror ? 'true' : 'false');
           }
         } else if (!fsOn && document.getElementById('rrFsClose')) {
           document.getElementById('rrFsClose').remove();
@@ -2711,42 +2720,18 @@
   }
 
 
-  async function vFlipCam() {
-    if (!V.camOn || !V.cam) return;
-    var cur = V.cam.getVideoTracks()[0];
-    var st = cur && cur.getSettings ? cur.getSettings() : {};
-    var devs = [];
-    try { devs = (await navigator.mediaDevices.enumerateDevices()).filter(function (d) { return d.kind === 'videoinput'; }); } catch (e) {}
-    var opts;
-    if (devs.length > 1) {
-      var idx = -1;
-      for (var i = 0; i < devs.length; i++) if (devs[i].deviceId === st.deviceId) { idx = i; break; }
-      var next = devs[(idx + 1) % devs.length];
-      opts = { video: { deviceId: { exact: next.deviceId }, width: 640, height: 480 } };
-    } else {
-      var fm = st.facingMode === 'environment' ? 'user' : 'environment';
-      opts = { video: { facingMode: { ideal: fm }, width: 640, height: 480 } };
-    }
-    var ns = null;
-    try { ns = await navigator.mediaDevices.getUserMedia(opts); }
-    catch (e) { V.camErr = I18N.lang === 'en' ? 'Could not switch camera.' : 'مش قادر أبدّل الكاميرا.'; roomPageRender(); return; }
-    var nt = ns.getVideoTracks()[0];
-    if (!nt) { try { ns.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {} return; }
-    Object.keys(V.pcs || {}).forEach(function (id) {
-      try {
-        V.pcs[id].getSenders().forEach(function (sn) {
-          if (sn.track && sn.track.kind === 'video') { try { sn.replaceTrack(nt); } catch (e) {} }
-        });
-      } catch (e) {}
-    });
-    var oldStream = V.cam;
-    V.cam = ns;
-    nt.onended = function () { vStopCam(); roomPageRender(); };
-    try { oldStream.getTracks().forEach(function (t) { try { t.stop(); } catch (e) {} }); } catch (e) {}
-    RR.vidFor = null;
+  function vMirrorToggle() {
+    RR.mirror = !RR.mirror;
+    try { roomPageRender(); } catch (e) {}
     try { vMediaState(); } catch (e) {}
-    try { vRefreshCamCount(); } catch (e) {}
-    roomPageRender();
+    try {
+      var mb = document.getElementById('rrMirror');
+      if (mb) { mb.className = 'rrbtn' + (RR.mirror ? ' on' : ''); mb.setAttribute('aria-pressed', RR.mirror ? 'true' : 'false'); }
+      var fb = document.getElementById('rrFlip');
+      if (fb) { fb.className = 'rrflip' + (RR.mirror ? ' on' : ''); fb.setAttribute('aria-pressed', RR.mirror ? 'true' : 'false'); }
+      var v = document.getElementById('rrVid');
+      if (v) v.classList.toggle('mirror', !!RR.mirror);
+    } catch (e) {}
   }
   async function vToggleCam() {
     if (!V.room) return;
@@ -2984,6 +2969,8 @@
       '.rrfsx:active{transform:scale(.95)}',
       '.rrflip{position:fixed;top:18px;left:88px;z-index:130;width:58px;height:58px;border-radius:50%;border:2px solid rgba(255,255,255,.35);background:rgba(0,0,0,.72);color:#fff;font-size:30px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 20px rgba(0,0,0,.45)}',
       '.rrflip:active{transform:scale(.95)}',
+      '.rrflip.on{background:rgba(255,106,26,.85);border-color:#ffb083;color:#fff}',
+      '#rrVid.mirror{transform:scaleX(-1)}',
       '.rrtextnote{background:rgba(255,106,26,.10);border:1px solid rgba(255,106,26,.35);border-radius:14px;padding:14px 16px;margin:0 auto 12px;max-width:520px;text-align:center}',
       '.rrtexttitle{font-weight:700;color:#ffb27a;margin-bottom:6px}',
       '.rrtextsub{font-size:13px;color:#b9b9b9;line-height:1.7}',
