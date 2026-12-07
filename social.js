@@ -1007,11 +1007,11 @@
     fab.addEventListener('click', function () { panelOpen('global'); });
     t1.addEventListener('click', function () { panelTab('global'); });
     t2.addEventListener('click', function () { panelTab('dms'); });
-    t3.addEventListener('click', function () { panelTab('rooms'); });
+    t3.addEventListener('click', function () { panelClose(); location.hash = '#/rooms'; });
   }
 
   function panelTab(which) {
-    var map = { global: ['tabGlobal', 'paneGlobal'], dms: ['tabDMs', 'paneDMs'], rooms: ['tabRooms', 'paneRooms'] };
+    var map = { global: ['tabGlobal', 'paneGlobal'], dms: ['tabDMs', 'paneDMs'] };
     var keys = Object.keys(map);
     keys.forEach(function (k) {
       var t = document.getElementById(map[k][0]), p = document.getElementById(map[k][1]);
@@ -1019,9 +1019,7 @@
       t.setAttribute('aria-pressed', String(k === which));
       p.classList.toggle('on', k === which);
     });
-    if (which === 'dms') { dmLoad(); dmSubscribe(); }
-    if (which === 'rooms') { roomsLoad(); }
-    if (which !== 'rooms') { roomUnsubscribe(); }
+    if (which === 'dms') { dmLoad(); dmSubscribe(); } else { roomUnsubscribe(); }
   }
 
   function panelOpen(which) {
@@ -1235,17 +1233,20 @@
   var _socBoot = socialBoot;
   socialBoot = function () { _socBoot(); panelBoot(); };
   var _socPaint = socialPaint;
-  socialPaint = function () { _socPaint(); panelPaint(); };
+  socialPaint = function () { _socPaint(); panelPaint(); try { roomsRoute(); } catch (e) {} };
 
   /* ---------------- rooms (stage 3c) ---------------- */
-  var ROOM = { list: [], mine: {}, open: null, msgs: [], names: {}, pending: {}, chan: null, busy: false, form: false };
+  var ROOM = { list: [], mine: {}, open: null, msgs: [], names: {}, pending: {}, chan: null, busy: false, form: false, page: false };
   var RLEVELS = [['any', 'الكل'], ['beginner', 'مبتدئ'], ['intermediate', 'متوسط'], ['advanced', 'متقدم']];
 
   function roomLevelLabel(k) {
     for (var i = 0; i < RLEVELS.length; i++) if (RLEVELS[i][0] === k) return RLEVELS[i][1];
     return k || '';
   }
-  function roomPane() { return document.getElementById('paneRooms'); }
+  function roomPane() {
+    if (ROOM.page) return document.getElementById('roomsPageBody');
+    return document.getElementById('paneRooms');
+  }
   function roomNote(msg) { return el('div', 'pnote', msg); }
   function roomWho(id) {
     var n = ROOM.names[id];
@@ -1879,6 +1880,95 @@
     if (!room) { if (V.room) vStop(); return; }
     if (room.kind === 'voice') { if (V.room !== room.id) vStart(room.id); }
     else if (V.room) vStop();
+  }
+
+  /* ---------------- rooms page + form contrast ---------------- */
+  function formFixCss() {
+    if (document.getElementById('formFix')) return;
+    var css = [
+      'html{color-scheme:dark}',
+      'select,input:not([type=checkbox]):not([type=radio]):not([type=file]),textarea{background-color:#1d1815 !important;color:#f5efe9 !important;-webkit-text-fill-color:#f5efe9;border:1px solid rgba(255,255,255,.16) !important;border-radius:12px}',
+      'select option,select optgroup{background-color:#1d1815 !important;color:#f5efe9 !important}',
+      'select:focus,input:focus,textarea:focus{outline:none !important;border-color:#ff6a1a !important;box-shadow:0 0 0 2px rgba(255,106,26,.25)}',
+      'input::placeholder,textarea::placeholder{color:rgba(245,239,233,.45) !important}',
+      'input[type=file]{color:#f5efe9}',
+      '.roomsbody{min-height:320px}',
+      '.rpagehead{display:flex;align-items:center;gap:10px;flex-wrap:wrap}',
+      '.rpagehead h2{margin:0;font-size:22px}',
+      '.rlead{color:var(--muted,#9a9a9a);font-size:13px;line-height:1.7;margin:8px 0 16px}',
+      '.roomsbody .rlist{max-height:none}'
+    ].join('\n');
+    var st = document.createElement('style');
+    st.id = 'formFix';
+    st.textContent = css;
+    document.head.appendChild(st);
+  }
+
+  function roomsMount() {
+    formFixCss();
+    if (!window.__roomsHook) {
+      window.__roomsHook = 1;
+      window.addEventListener('hashchange', function () { setTimeout(roomsRoute, 30); });
+      setTimeout(roomsRoute, 120);
+    }
+    var nav = document.querySelector('#nav .inner');
+    if (nav && !nav.querySelector('a[data-r="rooms"]')) {
+      var a = document.createElement('a');
+      a.href = '#/rooms';
+      a.setAttribute('data-r', 'rooms');
+      a.textContent = 'الغرف';
+      var admin = document.getElementById('navAdmin');
+      if (admin) nav.insertBefore(a, admin); else nav.appendChild(a);
+    }
+    if (!document.getElementById('pageRooms')) {
+      var main = document.querySelector('main');
+      if (!main) return;
+      var page = document.createElement('div');
+      page.className = 'page';
+      page.setAttribute('data-route', 'rooms');
+      page.id = 'pageRooms';
+      var sec = document.createElement('section');
+      var wrap = el('div', 'wrap');
+      wrap.style.padding = '26px 16px 70px';
+      var head = el('div', 'rpagehead');
+      head.appendChild(el('h2', null, 'غرف الكلام'));
+      wrap.appendChild(head);
+      wrap.appendChild(el('p', 'rlead', 'غرف نصية وصوتية بالألماني. اختار اللغة والمستوى وعدد الأماكن وادخل اتكلم. الغرف الصوتية لحد 6 أشخاص.'));
+      var body = el('div', 'roomsbody');
+      body.id = 'roomsPageBody';
+      wrap.appendChild(body);
+      sec.appendChild(wrap);
+      page.appendChild(sec);
+      main.appendChild(page);
+    }
+  }
+
+  function roomsRoute() {
+    roomsMount();
+    var on = routeName() === 'rooms';
+    var pg = document.getElementById('pageRooms');
+    if (pg) pg.classList.toggle('on', on);
+    if (on) {
+      var others = document.querySelectorAll('.page[data-route]');
+      for (var i = 0; i < others.length; i++) {
+        if (others[i].id !== 'pageRooms') others[i].classList.remove('on');
+      }
+    }
+    var fab = document.getElementById('circleBtn');
+    if (fab) fab.style.display = on ? 'none' : '';
+    var myLink = document.querySelector('#nav .inner a[data-r="rooms"]');
+    if (myLink) {
+      if (on) {
+        var links = document.querySelectorAll('#nav .inner a');
+        for (var j = 0; j < links.length; j++) links[j].classList.remove('active');
+        myLink.classList.add('active');
+      } else {
+        myLink.classList.remove('active');
+      }
+    }
+    ROOM.page = on;
+    if (on) { panelCss(); roomsLoad(); }
+    else if (V.room) { vStop(); }
   }
 
   /* ---------------- boot ---------------- */
