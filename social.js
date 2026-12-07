@@ -3484,7 +3484,7 @@
 
   function homeApplySoon() {
     [0, 80, 250].forEach(function (ms) {
-      setTimeout(function () { try { homeTag(); homeApply(); homeStatsApply(); } catch (e) {} }, ms);
+      setTimeout(function () { try { homeTag(); homeApply(); homeStatsApply(); grammarApply(); } catch (e) {} }, ms);
     });
   }
 
@@ -3510,6 +3510,49 @@
         else if (f && f.stats && f.stats.letters) lb.textContent = f.stats.letters;
       }
     } catch (e) {}
+  }
+
+  var GEX_NODES = [];
+
+  function grammarApply() {
+    var f = B_FILE || null;
+    if (!f) return;
+    var en = I18N.lang === 'en';
+    var i, j;
+    if (f.grammar && f.grammar.length) {
+      for (i = 0; i < f.grammar.length; i++) {
+        var b = f.grammar[i];
+        var node = null;
+        try { node = document.querySelector(String(b.k).replace(/^grammar\./, '')); } catch (e) { node = null; }
+        if (!node) continue;
+        var txt = (en && b.en) ? b.en : b.ar;
+        if (!txt) continue;
+        var tn = null;
+        for (j = 0; j < node.childNodes.length; j++) { if (node.childNodes[j].nodeType === 3) { tn = node.childNodes[j]; break; } }
+        if (tn) { tn.nodeValue = txt; if (en && b.en) { try { I18N_ORIG.set(tn, b.ar); } catch (e) {} } }
+        else node.textContent = txt;
+      }
+    }
+    if (!f.gex || !f.gex.length) {
+      for (i = 0; i < GEX_NODES.length; i++) {
+        var rn = GEX_NODES[i];
+        if (rn.__gexOrig !== undefined) rn.textContent = rn.__gexOrig;
+      }
+    }
+    if (f.gex && f.gex.length) {
+      for (i = 0; i < f.gex.length; i++) {
+        var g = f.gex[i];
+        var tr = null;
+        try { tr = document.querySelector(String(g.k).replace(/^grammar\./, '')); } catch (e) { tr = null; }
+        if (!tr || !tr.parentNode) continue;
+        var de = tr.parentNode.querySelector('.de');
+        if (!de || !g.latin) continue;
+        if (de.__gexOrig === undefined) { de.__gexOrig = de.textContent; GEX_NODES.push(de); }
+        de.textContent = g.latin;
+        de.dir = 'ltr';
+        de.lang = (f.lang || 'fr');
+      }
+    }
   }
 
   function homeApply() {
