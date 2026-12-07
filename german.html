@@ -293,6 +293,60 @@
   #basics .ctag{display:inline-block; direction:ltr; unicode-bidi:isolate; font-size:.66rem; font-weight:800;
     letter-spacing:.4px; color:var(--accent2); border:1px solid rgba(255,176,102,.4); background:rgba(255,176,102,.12);
     border-radius:999px; padding:1px 7px; margin-inline-start:6px; vertical-align:1px; line-height:1.5}
+
+  [hidden]{display:none !important}
+  /* ---------- community / auth ---------- */
+  .authcard{padding:18px; margin-bottom:14px}
+  .authcard h3{margin:0 0 4px; font-size:1.08rem; font-weight:800}
+  .authcard .sub{margin:0 0 14px; color:var(--muted); font-size:.9rem}
+  .seg{display:flex; gap:6px; background:rgba(255,255,255,.05); border:1px solid var(--stroke); border-radius:999px; padding:4px; margin-bottom:14px}
+  .seg button{flex:1 1 0; min-height:40px; border:0; border-radius:999px; background:transparent; color:#d6ccc4; font:inherit; font-size:.88rem; cursor:pointer}
+  .seg button[aria-pressed="true"]{background:linear-gradient(135deg,var(--accent),#ff8f45); color:#20110a; font-weight:800}
+  .field{display:block; margin-bottom:10px}
+  .field > span{display:block; font-size:.78rem; color:var(--muted); margin-bottom:6px}
+  .field input,.field textarea{width:100%; border-radius:14px; border:1px solid var(--stroke); background:rgba(255,255,255,.05);
+    color:var(--ink); padding:12px 14px; font:inherit; font-size:.98rem; font-family:inherit}
+  .field input:focus,.field textarea:focus,.composer textarea:focus{outline:2px solid rgba(255,106,26,.6); outline-offset:1px}
+  .field textarea{min-height:96px; resize:vertical; line-height:1.7}
+  .authrow{display:flex; gap:10px; flex-wrap:wrap; align-items:center}
+  .authrow .btn{flex:1 1 auto; justify-content:center}
+  .divider{display:flex; align-items:center; gap:10px; color:var(--dim); font-size:.78rem; margin:14px 0}
+  .divider::before,.divider::after{content:""; flex:1 1 auto; height:1px; background:rgba(255,255,255,.1)}
+  .gbtn{width:100%; justify-content:center; min-height:48px; font-weight:700}
+  .gbtn .gicon{width:20px; height:20px; border-radius:50%; background:#fff; color:#20110a; display:inline-flex;
+    align-items:center; justify-content:center; font-weight:900; font-size:.8rem}
+  .status{font-size:.86rem; margin-top:10px; min-height:20px; color:var(--muted); line-height:1.6}
+  .status.ok{color:var(--ok)}
+  .status.no{color:var(--bad)}
+  .chatbox{padding:14px; margin-bottom:14px}
+  .chatlist{max-height:min(58vh,520px); overflow-y:auto; display:flex; flex-direction:column; gap:8px; padding:2px; scrollbar-width:thin}
+  .msg{padding:9px 12px; border-radius:14px; background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.08);
+    max-width:90%; align-self:flex-start}
+  .msg .who{font-size:.72rem; color:var(--accent2); font-weight:700; display:flex; gap:8px; align-items:baseline; margin-bottom:2px}
+  .msg .who time{color:var(--dim); font-weight:400; direction:ltr; font-size:.68rem}
+  .msg .txt{font-size:.95rem; color:#f2eae3; white-space:pre-wrap; word-break:break-word; line-height:1.65}
+  .msg.mine{align-self:flex-end; background:rgba(255,106,26,.14); border-color:rgba(255,106,26,.42)}
+  .msg.mine .who{color:#ffd2ae}
+  .chatempty{color:var(--dim); text-align:center; padding:26px 10px; font-size:.9rem}
+  .composer{display:flex; gap:8px; margin-top:12px; align-items:flex-end}
+  .composer textarea{flex:1 1 auto; min-height:50px; max-height:130px; border-radius:14px; border:1px solid var(--stroke);
+    background:rgba(255,255,255,.05); color:var(--ink); padding:13px 14px; font:inherit; font-size:.96rem; resize:none; line-height:1.6}
+  .composer button{min-height:50px; padding:0 18px; border-radius:14px; border:0; background:linear-gradient(135deg,var(--accent),#ff8f45);
+    color:#20110a; font:inherit; font-weight:800; cursor:pointer}
+  .composer button:disabled{opacity:.55; cursor:default}
+  .dmgate{color:var(--muted); font-size:.92rem; line-height:1.7}
+  .dmgate a{color:var(--accent2); font-weight:700; text-decoration:none; border-bottom:1px solid rgba(255,176,102,.4); cursor:pointer}
+  .admtop{display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:10px; flex-wrap:wrap}
+  .pillbtn{min-height:38px; padding:0 14px; border-radius:999px; border:1px solid var(--stroke); background:rgba(255,255,255,.05);
+    color:var(--ink); font:inherit; font-size:.8rem; cursor:pointer}
+  .admrow{padding:12px; border-radius:14px; border:1px solid var(--stroke); background:rgba(255,255,255,.045); margin-bottom:8px}
+  .admrow.unread{border-color:rgba(255,106,26,.45); background:rgba(255,106,26,.08)}
+  .admrow .who{display:flex; align-items:center; gap:8px; flex-wrap:wrap; font-size:.78rem; color:var(--accent2); font-weight:700; margin-bottom:4px}
+  .admrow .who .em{direction:ltr; unicode-bidi:isolate; color:#e7ddd5; font-weight:600}
+  .admrow .who time{color:var(--dim); font-weight:400; direction:ltr}
+  .admrow .txt{font-size:.94rem; color:#f2eae3; white-space:pre-wrap; word-break:break-word; line-height:1.7}
+  .admrow .foot{margin-top:8px; display:flex; gap:8px; flex-wrap:wrap}
+  .admrow .done{font-size:.74rem; color:var(--ok)}
 </style>
 </head>
 <body class="booting">
@@ -300,7 +354,10 @@
 <div class="topbar">
   <div class="wrap inner">
     <div class="brand"><b>Deutsch</b><span>· عربي</span></div>
-    <button class="pill" id="slow" aria-pressed="false" title="سرعة النطق">🐢 نطق بطيء</button>
+    <div class="topactions" style="display:flex; gap:8px; align-items:center">
+      <button class="pill" id="slow" aria-pressed="false" title="سرعة النطق">🐢 نطق بطيء</button>
+      <button class="pill" id="authBtn" type="button" title="حسابك">دخول</button>
+    </div>
   </div>
 </div>
 
@@ -315,6 +372,8 @@
     <a href="#/grammar" data-r="grammar">القواعد</a>
     <a href="#/quiz" data-r="quiz">الاختبار</a>
     <a href="#/progress" data-r="progress">تقدمي</a>
+    <a href="#/community" data-r="community">المجتمع</a>
+    <a href="#/admin" data-r="admin" id="navAdmin" hidden>الأدمن</a>
   </div>
 </nav>
 
@@ -537,10 +596,90 @@
   </div>
 </section>
 </div>
+
+<div class="page" data-route="community">
+<section>
+  <div class="wrap">
+    <div class="shead"><h2>المجتمع</h2><span class="shint">شات مباشر</span></div>
+
+    <div class="glass authcard" id="authCard">
+      <h3 id="authTitle">ادخل عشان تشارك</h3>
+      <p class="sub">سجّل دخولك وهتلاقي الشات شغال، وتقدر تكلم الأدمن.</p>
+      <div class="seg" role="group" aria-label="نوع الدخول">
+        <button type="button" id="tabSignin" aria-pressed="true">دخول</button>
+        <button type="button" id="tabSignup" aria-pressed="false">حساب جديد</button>
+      </div>
+      <form id="authForm" novalidate>
+        <label class="field" id="nameField" hidden><span>اسمك</span>
+          <input id="authName" type="text" placeholder="الاسم اللي هيظهر في الشات" autocomplete="name" maxlength="40">
+        </label>
+        <label class="field"><span>الإيميل</span>
+          <input id="authEmail" type="email" placeholder="you@example.com" autocomplete="email" dir="ltr">
+        </label>
+        <label class="field"><span>الباسورد</span>
+          <input id="authPass" type="password" placeholder="••••••••" autocomplete="current-password" dir="ltr">
+        </label>
+        <div class="authrow">
+          <button class="btn primary" type="submit" id="authSubmit">دخول</button>
+        </div>
+      </form>
+      <div class="divider"><span>أو</span></div>
+      <button class="btn gbtn" type="button" id="googleBtn"><span class="gicon">G</span> كمّل بحساب جوجل</button>
+      <div class="status" id="authStatus"></div>
+    </div>
+
+    <div class="glass chatbox" id="chatBox" hidden>
+      <div class="chatlist" id="chatList"><div class="chatempty">بنجهّز الشات…</div></div>
+      <form class="composer" id="chatForm">
+        <textarea id="chatInput" placeholder="اكتب رسالتك…" maxlength="2000" rows="1"></textarea>
+        <button type="submit" id="chatSend">ابعت</button>
+      </form>
+      <div class="status" id="chatStatus"></div>
+    </div>
+
+    <div class="glass authcard" id="dmCard">
+      <h3>كلم الأدمن</h3>
+      <p class="sub">رسالتك بتوصل لصاحب الموقع على طول، ومحدش غيرك بيشوفها.</p>
+      <form id="dmForm">
+        <label class="field"><span>رسالتك</span>
+          <textarea id="dmBody" maxlength="4000" placeholder="اكتب اللي عايز تقوله…"></textarea>
+        </label>
+        <div class="authrow">
+          <button class="btn primary" type="submit" id="dmSend">ابعت للأدمن</button>
+        </div>
+      </form>
+      <div class="dmgate" id="dmGate" hidden>عشان تبعت للأدمن لازم تدخل الأول. <a id="dmGateLink">ادخل من هنا</a></div>
+      <div class="status" id="dmStatus"></div>
+    </div>
+  </div>
+</section>
+</div>
+
+<div class="page" data-route="admin">
+<section>
+  <div class="wrap">
+    <div class="shead"><h2>صندوق الأدمن</h2><span class="shint">رسايل المستخدمين</span></div>
+    <div class="glass authcard" id="adminGate">
+      <h3>الصفحة دي للمشرف بس</h3>
+      <p class="sub">مفيش حاجة تتعرض هنا لو حسابك مش أدمن.</p>
+    </div>
+    <div class="glass chatbox" id="adminInbox" hidden>
+      <div class="admtop">
+        <span class="shint" id="adminCount"></span>
+        <button class="pillbtn" type="button" id="adminRefresh">تحديث</button>
+      </div>
+      <div id="adminList"></div>
+      <div class="status" id="adminStatus"></div>
+    </div>
+  </div>
+</section>
+</div>
+
 </main>
 
 <footer>
-  الصوت من المتصفح على جهازك، مفيش ملفات صوت ولا طلبات نت.<br>
+  الصوت من المتصفح على جهازك، وكل صفحات التعلم شغالة أوفلاين.<br>
+  المجتمع والشات بس هما اللي بيحتاجوا نت.<br>
   التقدم بيتحفظ في المتصفح ده بس.
 </footer>
 
@@ -1004,7 +1143,7 @@ $('#reset').addEventListener('click', () => {
   save(); renderOverview(); renderWeak(); renderQuizMeta();
 });
 
-const ROUTES = ['home', 'words', 'topics', 'basics', 'alphabet', 'verbs', 'grammar', 'quiz', 'progress'];
+const ROUTES = ['home', 'words', 'topics', 'basics', 'alphabet', 'verbs', 'grammar', 'quiz', 'progress', 'community', 'admin'];
 const pages = [...document.querySelectorAll('.page')];
 const navLinks = [...document.querySelectorAll('#nav a')];
 function route(){
@@ -1028,6 +1167,384 @@ setTimeout(() => document.body.classList.remove('booting'), 1200);
 
 /* tiny hook used by the build check; harmless in the browser */
 window.__DQ = { newQuestion, answer, pool, store: () => store, speak };
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+/* ============ community / auth layer (stage 1) ============ */
+(function () {
+  'use strict';
+  var SUPABASE_URL = 'https://eovyffjaeckqjcgiraks.supabase.co';
+  var SUPABASE_KEY = 'sb_publishable_5CVQ5s80wC-1vA7YxIswaQ_9HgswYFF';
+
+  var q = function (sel) { return document.querySelector(sel); };
+  var el = function (tag, cls, txt) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (txt != null) n.textContent = txt;
+    return n;
+  };
+
+  var state = { session: null, me: null, channel: null, chatLoaded: false, seen: {} };
+  var sb = null;
+
+  function routeName() {
+    return (location.hash || '').replace(/^#\/?/, '').trim() || 'home';
+  }
+  function displayName() {
+    if (state.me && state.me.display_name) return state.me.display_name;
+    var e = state.session && state.session.user && state.session.user.email;
+    return e ? e.split('@')[0] : 'مستخدم';
+  }
+  function setStatus(node, msg, kind) {
+    if (!node) return;
+    node.textContent = msg || '';
+    node.className = 'status' + (kind ? ' ' + kind : '');
+  }
+  function fmtTime(iso) {
+    try {
+      return new Date(iso).toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' });
+    } catch (e) { return ''; }
+  }
+
+  /* ---------------- auth state ---------------- */
+  async function loadMe() {
+    state.me = null;
+    if (!state.session) return;
+    try {
+      var res = await sb.from('profiles')
+        .select('id,email,display_name,is_admin')
+        .eq('id', state.session.user.id)
+        .maybeSingle();
+      if (res.data) { state.me = res.data; return; }
+      if (res.error) return;
+      var email = state.session.user.email || null;
+      var meta = (state.session.user.user_metadata || {});
+      var ins = await sb.from('profiles').insert({
+        id: state.session.user.id,
+        email: email,
+        display_name: meta.full_name || meta.name || (email ? email.split('@')[0] : 'مستخدم'),
+        is_admin: false
+      }).select('id,email,display_name,is_admin').maybeSingle();
+      if (ins.data) state.me = ins.data;
+    } catch (e) { /* keep going: chat still works */ }
+  }
+
+  function paint() {
+    var on = !!state.session;
+    var admin = !!(state.me && state.me.is_admin);
+
+    var authCard = q('#authCard');
+    if (authCard) authCard.hidden = on;
+    var chatBox = q('#chatBox');
+    if (chatBox) chatBox.hidden = !on;
+    var dmForm = q('#dmForm');
+    if (dmForm) dmForm.hidden = !on;
+    var dmGate = q('#dmGate');
+    if (dmGate) dmGate.hidden = on;
+
+    var btn = q('#authBtn');
+    if (btn) btn.textContent = on ? displayName() : 'دخول';
+    var navAdmin = q('#navAdmin');
+    if (navAdmin) navAdmin.hidden = !admin;
+
+    var gate = q('#adminGate');
+    if (gate) gate.hidden = admin;
+    var inbox = q('#adminInbox');
+    if (inbox) inbox.hidden = !admin;
+  }
+
+  /* ---------------- chat ---------------- */
+  function appendMsg(row, live) {
+    var list = q('#chatList');
+    if (!list) return;
+    if (!row || row.id == null) return;
+    var key = 'm' + row.id;
+    if (state.seen[key]) return;
+    state.seen[key] = 1;
+    var empty = list.querySelector('.chatempty');
+    if (empty) empty.remove();
+
+    var mine = !!(state.session && row.user_id === state.session.user.id);
+    var wrap = el('div', 'msg' + (mine ? ' mine' : ''));
+    var who = el('div', 'who');
+    who.appendChild(el('b', null, mine ? displayName() : (row.display_name || 'مستخدم')));
+    who.appendChild(el('time', null, fmtTime(row.created_at)));
+    wrap.appendChild(who);
+    wrap.appendChild(el('div', 'txt', row.body));
+    list.appendChild(wrap);
+    if (live) list.scrollTop = list.scrollHeight;
+  }
+
+  async function loadChat() {
+    if (!state.session) return;
+    var res = await sb.from('chat_messages')
+      .select('id,user_id,display_name,body,created_at')
+      .order('created_at', { ascending: true })
+      .limit(80);
+    var list = q('#chatList');
+    if (!list) return;
+    if (res.error) {
+      list.innerHTML = '';
+      list.appendChild(el('div', 'chatempty', 'مش قادر يجيب الرسايل دلوقتي. جرّب تحديث الصفحة.'));
+      setStatus(q('#chatStatus'), res.error.message, 'no');
+      return;
+    }
+    list.innerHTML = '';
+    state.seen = {};
+    if (!res.data.length) {
+      list.appendChild(el('div', 'chatempty', 'لسه مفيش رسايل. ابدأ انت الكلام.'));
+    } else {
+      res.data.forEach(function (r) { appendMsg(r, false); });
+    }
+    list.scrollTop = list.scrollHeight;
+    state.chatLoaded = true;
+  }
+
+  function subscribeChat() {
+    if (state.channel || !state.session) return;
+    try {
+      state.channel = sb.channel('chat_messages_live')
+        .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'chat_messages' }, function (p) {
+          appendMsg(p.new, true);
+        })
+        .subscribe();
+    } catch (e) { /* realtime is a bonus; the send still works */ }
+  }
+
+  function unsubscribeChat() {
+    if (!state.channel) return;
+    try { sb.removeChannel(state.channel); } catch (e) {}
+    state.channel = null;
+    state.chatLoaded = false;
+    state.seen = {};
+  }
+
+  /* ---------------- admin inbox ---------------- */
+  async function loadAdmin() {
+    var list = q('#adminList');
+    if (!list) return;
+    if (!state.session) { list.innerHTML = ''; return; }
+    if (!state.me) { try { await loadMe(); } catch (e) {} }
+    if (!(state.me && state.me.is_admin)) { list.innerHTML = ''; return; }
+    setStatus(q('#adminStatus'), 'بنجيب الرسايل…');
+    var res = await sb.from('admin_messages')
+      .select('id,user_id,email,body,created_at,is_read')
+      .order('created_at', { ascending: false })
+      .limit(100);
+    if (res.error) {
+      setStatus(q('#adminStatus'), res.error.message, 'no');
+      return;
+    }
+    list.innerHTML = '';
+    var unread = 0;
+    res.data.forEach(function (m) { if (!m.is_read) unread++; });
+    var cnt = q('#adminCount');
+    if (cnt) cnt.textContent = res.data.length ? (res.data.length + ' رسالة · ' + unread + ' جديدة') : '';
+    if (!res.data.length) {
+      list.appendChild(el('div', 'chatempty', 'مفيش رسايل لسه.'));
+      setStatus(q('#adminStatus'), '');
+      return;
+    }
+    res.data.forEach(function (m) {
+      var row = el('div', 'admrow' + (m.is_read ? '' : ' unread'));
+      var who = el('div', 'who');
+      who.appendChild(el('span', 'em', m.email || 'مستخدم'));
+      who.appendChild(el('time', null, fmtTime(m.created_at)));
+      row.appendChild(who);
+      row.appendChild(el('div', 'txt', m.body));
+      var foot = el('div', 'foot');
+      if (m.is_read) {
+        foot.appendChild(el('span', 'done', '✓ مقروءة'));
+      } else {
+        var b = el('button', 'pillbtn', 'علّم كمقروءة');
+        b.type = 'button';
+        b.addEventListener('click', async function () {
+          b.disabled = true;
+          var up = await sb.from('admin_messages').update({ is_read: true }).eq('id', m.id);
+          if (up.error) {
+            setStatus(q('#adminStatus'), up.error.message, 'no');
+            b.disabled = false;
+            return;
+          }
+          setStatus(q('#adminStatus'), 'اتعلّمت كمقروءة.', 'ok');
+          loadAdmin();
+        });
+        foot.appendChild(b);
+      }
+      row.appendChild(foot);
+      list.appendChild(row);
+    });
+    setStatus(q('#adminStatus'), '');
+  }
+
+  /* ---------------- page hooks ---------------- */
+  window.addEventListener('hashchange', function () { onRoute(); });
+  window.addEventListener('popstate', function () { onRoute(); });
+  function onRoute() {
+    var r = routeName();
+    if (r === 'community') {
+      paint();
+      if (state.session) { loadChat(); subscribeChat(); }
+    } else if (r === 'admin') {
+      paint();
+      loadAdmin();
+    }
+  }
+
+  /* ---------------- wire the auth card ---------------- */
+  function wire() {
+    var mode = 'signin';
+
+    function setMode(next) {
+      mode = next;
+      var si = q('#tabSignin'), su = q('#tabSignup');
+      if (si) si.setAttribute('aria-pressed', String(mode === 'signin'));
+      if (su) su.setAttribute('aria-pressed', String(mode === 'signup'));
+      var nf = q('#nameField');
+      if (nf) nf.hidden = mode !== 'signup';
+      var sub = q('#authSubmit');
+      if (sub) sub.textContent = mode === 'signin' ? 'دخول' : 'اعمل حساب';
+      var title = q('#authTitle');
+      if (title) title.textContent = mode === 'signin' ? 'ادخل عشان تشارك' : 'اعمل حساب جديد';
+      var pass = q('#authPass');
+      if (pass) pass.setAttribute('autocomplete', mode === 'signin' ? 'current-password' : 'new-password');
+      setStatus(q('#authStatus'), '');
+    }
+
+    if (q('#tabSignin')) q('#tabSignin').addEventListener('click', function () { setMode('signin'); });
+    if (q('#tabSignup')) q('#tabSignup').addEventListener('click', function () { setMode('signup'); });
+
+    var form = q('#authForm');
+    if (form) form.addEventListener('submit', async function (ev) {
+      ev.preventDefault();
+      var email = (q('#authEmail').value || '').trim();
+      var pass = q('#authPass').value || '';
+      var name = (q('#authName').value || '').trim();
+      var out = q('#authStatus');
+      if (!email || !pass) { setStatus(out, 'اكتب الإيميل والباسورد.', 'no'); return; }
+      var btn = q('#authSubmit');
+      btn.disabled = true;
+      setStatus(out, mode === 'signin' ? 'بندخل…' : 'بنعمل الحساب…');
+      try {
+        if (mode === 'signin') {
+          var r = await sb.auth.signInWithPassword({ email: email, password: pass });
+          if (r.error) { setStatus(out, r.error.message, 'no'); }
+          else { setStatus(out, 'أهلاً بيك.', 'ok'); q('#authPass').value = ''; }
+        } else {
+          var s = await sb.auth.signUp({
+            email: email,
+            password: pass,
+            options: { data: { full_name: name || email.split('@')[0] } }
+          });
+          if (s.error) { setStatus(out, s.error.message, 'no'); }
+          else if (!s.data.session) { setStatus(out, 'بعتنالك إيميل تأكيد. افتحه واضغط اللينك وبعدين ادخل.', 'ok'); }
+          else { setStatus(out, 'الحساب جاهز، أهلاً بيك.', 'ok'); }
+        }
+      } catch (e) {
+        setStatus(out, 'حصلت مشكلة في الاتصال. جرّب تاني.', 'no');
+      }
+      btn.disabled = false;
+    });
+
+    var g = q('#googleBtn');
+    if (g) g.addEventListener('click', function () {
+      setStatus(q('#authStatus'), 'الدخول بحساب جوجل لسه مش متفعّل. استخدم الإيميل والباسورد دلوقتي.', '');
+    });
+
+    var cf = q('#chatForm');
+    if (cf) cf.addEventListener('submit', async function (ev) {
+      ev.preventDefault();
+      var input = q('#chatInput');
+      var body = (input.value || '').trim();
+      var out = q('#chatStatus');
+      if (!body) return;
+      if (!state.session) { setStatus(out, 'ادخل الأول عشان تبعت.', 'no'); return; }
+      var btn = q('#chatSend');
+      btn.disabled = true;
+      var res = await sb.from('chat_messages').insert({
+        user_id: state.session.user.id,
+        display_name: displayName(),
+        body: body
+      }).select('id,user_id,display_name,body,created_at').maybeSingle();
+      btn.disabled = false;
+      if (res.error) { setStatus(out, res.error.message, 'no'); return; }
+      input.value = '';
+      input.style.height = '';
+      if (res.data) { appendMsg(res.data, true); }
+      setStatus(out, '');
+    });
+
+    var df = q('#dmForm');
+    if (df) df.addEventListener('submit', async function (ev) {
+      ev.preventDefault();
+      var body = (q('#dmBody').value || '').trim();
+      var out = q('#dmStatus');
+      if (!body) { setStatus(out, 'اكتب رسالتك الأول.', 'no'); return; }
+      if (!state.session) { setStatus(out, 'ادخل الأول عشان تبعت.', 'no'); return; }
+      var btn = q('#dmSend');
+      btn.disabled = true;
+      setStatus(out, 'بنبعت…');
+      var res = await sb.from('admin_messages').insert({
+        user_id: state.session.user.id,
+        email: state.session.user.email || null,
+        body: body
+      });
+      btn.disabled = false;
+      if (res.error) { setStatus(out, res.error.message, 'no'); return; }
+      q('#dmBody').value = '';
+      setStatus(out, 'وصلت للأدمن. شكراً!', 'ok');
+    });
+
+    var gl = q('#dmGateLink');
+    if (gl) gl.addEventListener('click', function () { location.hash = '#/community'; q('#authEmail') && q('#authEmail').focus(); });
+    var ab = q('#authBtn');
+    if (ab) ab.addEventListener('click', function () {
+      if (!state.session) { location.hash = '#/community'; }
+      else { location.hash = (state.me && state.me.is_admin) ? '#/admin' : '#/community'; }
+    });
+    var ar = q('#adminRefresh');
+    if (ar) ar.addEventListener('click', loadAdmin);
+
+    var ci = q('#chatInput');
+    if (ci) ci.addEventListener('input', function () {
+      ci.style.height = 'auto';
+      ci.style.height = Math.min(130, ci.scrollHeight) + 'px';
+    });
+  }
+
+  /* ---------------- boot ---------------- */
+  async function boot() {
+    wire();
+    paint();
+    onRoute();
+    if (!window.supabase || typeof window.supabase.createClient !== 'function') {
+      setStatus(q('#authStatus'), 'مكتبة الاتصال مش محمّلة. اتأكد من النت وجرّب تحديث الصفحة.', 'no');
+      return;
+    }
+    sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
+      auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
+    });
+    try {
+      var got = await sb.auth.getSession();
+      state.session = (got.data && got.data.session) || null;
+    } catch (e) { state.session = null; }
+    await loadMe();
+    paint();
+    onRoute();
+
+    sb.auth.onAuthStateChange(async function (evt, s) {
+      state.session = s || null;
+      if (!state.session) { unsubscribeChat(); state.me = null; }
+      else { await loadMe(); subscribeChat(); }
+      paint();
+      onRoute();
+    });
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+})();
 </script>
 </body>
 </html>
