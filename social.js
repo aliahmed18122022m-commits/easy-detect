@@ -3261,7 +3261,7 @@
     B_LOADING = true;
     var url = (LANG_FILES[SITE_LANG] || 'de.json');
     fetch(url, { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
-      B_FILE = j; B_LOADING = false; try { homeTag(); } catch (e) {}; try { homeApply(); } catch (e) {};
+      B_FILE = j; B_LOADING = false; try { homeTag(); } catch (e) {}; try { homeApply(); } catch (e) {}; try { if (typeof assistantApply === 'function') assistantApply(); } catch (e) {}
       try {
         (j.home || []).forEach(function (b2) { if (b2 && b2.ar && b2.en) I18N.dict[b2.ar] = b2.en; });
         if (I18N.lang === 'en') { try { i18nEl(document.body); } catch (e) {} }
@@ -3693,6 +3693,13 @@
     var en = I18N.lang === 'en';
     line.textContent = en ? (ASST_LINE_EN[asstCourse()] || ASST_LINE_EN.de) : (ASST_LINE[asstCourse()] || ASST_LINE.de);
   }
+  try { window.dgAssistantApply = assistantApply; } catch (e) {}
+  try {
+    window.addEventListener('hashchange', function () {
+      try { assistantApply(); } catch (e) {}
+      setTimeout(function () { try { assistantApply(); } catch (e) {} }, 150);
+    });
+  } catch (e) {}
   function asstSend() {
     if (ASST.busy) return;
     var inp = document.getElementById('asstIn');

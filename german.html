@@ -1216,6 +1216,7 @@ function route(){
   navLinks.forEach(a => a.classList.toggle('active', a.dataset.r === r));
   window.scrollTo(0, 0);
   if (r === 'quiz' && !quiz.cur) newQuestion();
+  if (r === 'assistant' && window.dgAssistantApply) { try { window.dgAssistantApply(); } catch (e) {} }
 }
 window.addEventListener('hashchange', route);
 
@@ -1233,6 +1234,6 @@ window.__DQ = { newQuestion, answer, pool, store: () => store, speak };
 </script>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script>window.DG_BUILD='a8d78d9257dcb23ed808548393242b7e';document.write('<scr' + 'ipt src="social.js?v=' + (window.DG_BUILD==='__BUILD__'?Date.now():window.DG_BUILD) + '"><\/scr' + 'ipt>');</script>
+<script>window.DG_BUILD='3f4794b9686b5d331c56dd6044bcf64a';document.write('<scr' + 'ipt src="social.js?v=' + (window.DG_BUILD==='__BUILD__'?Date.now():window.DG_BUILD) + '"><\/scr' + 'ipt>');</script>
 </body>
   </html>
