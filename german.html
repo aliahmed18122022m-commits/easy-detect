@@ -197,6 +197,8 @@
   .qprompt.rtl{direction:rtl; text-align:right; color:#fff}
   .qsub{font-size:.85rem; color:var(--muted); margin-bottom:6px}
   .qspeak{margin:8px 0 4px}
+  .spknote{position:fixed;left:50%;bottom:22px;transform:translate(-50%,12px);max-width:min(92vw,520px);background:rgba(28,15,8,.94);color:#ffe6d2;border:1px solid rgba(255,138,58,.45);border-radius:12px;padding:9px 14px;font-size:.84rem;line-height:1.5;text-align:center;opacity:0;pointer-events:none;transition:opacity .18s ease,transform .18s ease;z-index:9999}
+  .spknote.on{opacity:1;transform:translate(-50%,0)}
   .opt{display:block; width:100%; min-height:56px; margin-top:10px; padding:12px 14px; border-radius:14px;
     border:1px solid var(--stroke); background:rgba(255,255,255,.045); color:var(--ink); font:inherit; font-size:1rem;
     cursor:pointer; transition:border-color .15s ease, background-color .15s ease}
@@ -738,20 +740,86 @@ const hasSpeech = 'speechSynthesis' in window && typeof SpeechSynthesisUtterance
 let voices = [];
 const state = { slow: false };
 function loadVoices(){ try { voices = hasSpeech ? speechSynthesis.getVoices() : []; } catch (e) { voices = []; } }
-function deVoice(){
-  const de = voices.filter(v => /^de([-_]|$)/i.test(v.lang || ''));
-  return de.length ? (de.find(v => /de[-_]DE/i.test(v.lang)) || de[0]) : null;
+const SPEECH_LANG = { de: 'de-DE', fr: 'fr-FR', es: 'es-ES', en: 'en-US' };
+const SPEECH_RATE = { 'de-DE': 0.95, 'fr-FR': 0.92, 'es-ES': 0.94, 'en-US': 0.98 };
+const SPEECH_NAME = { de: 'الألماني', fr: 'الفرنساوي', es: 'الإسباني', en: 'الإنجليزي' };
+const SPEECH_NAME_EN = { de: 'German', fr: 'French', es: 'Spanish', en: 'English' };
+function courseKey(){
+  try {
+    if (typeof window.dgCourseLang === 'function') {
+      const k = String(window.dgCourseLang() || '').slice(0, 2).toLowerCase();
+      if (SPEECH_LANG[k]) return k;
+    }
+  } catch (e) {}
+  return 'de';
+}
+function courseLang(){ return SPEECH_LANG[courseKey()] || 'de-DE'; }
+function vlang(v){ return String((v && v.lang) || '').toLowerCase().replace('_', '-'); }
+function pickVoice(lang){
+  const want = String(lang || '').toLowerCase();
+  const base = want.split('-')[0];
+  const exact = voices.filter(v => vlang(v) === want);
+  if (exact.length) return { voice: exact[0], exact: true };
+  const same = voices.filter(v => vlang(v).indexOf(base) === 0);
+  if (same.length) return { voice: same[0], exact: false };
+  return { voice: null, exact: false };
+}
+function spkNote(msg){
+  let n = document.getElementById('spkNote');
+  if (!n) { n = document.createElement('div'); n.id = 'spkNote'; n.className = 'spknote'; document.body.appendChild(n); }
+  n.textContent = msg;
+  n.classList.add('on');
+  clearTimeout(n._t);
+  n._t = setTimeout(() => n.classList.remove('on'), 3400);
+}
+function whenVoices(cb){
+  loadVoices();
+  if (voices.length) { cb(); return; }
+  let fired = false;
+  const go = () => { if (fired) return; fired = true; loadVoices(); cb(); };
+  try { speechSynthesis.addEventListener('voiceschanged', go); } catch (e) {}
+  setTimeout(go, 1200);
+}
+function liveSay(node, text){
+  if (!node) return text;
+  let el = null;
+  try {
+    if (node.classList && node.classList.contains('de')) el = node;
+    if (!el && node.querySelector) el = node.querySelector('.wtop .de') || node.querySelector('.de');
+    if (!el && node.parentNode && node.parentNode.querySelector) el = node.parentNode.querySelector('.de');
+  } catch (e) {}
+  if (!el) return text;
+  let lg = '';
+  try { lg = el.getAttribute('lang') || ''; } catch (e) {}
+  const cur = (el.textContent || '').trim();
+  if (!cur || !lg || lg === 'de') return text;
+  return cur;
 }
 function speak(text, node){
-  if (!hasSpeech) return;
-  try {
-    speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(text);
-    u.lang = 'de-DE'; u.rate = state.slow ? 0.7 : 0.95;
-    const v = deVoice(); if (v) { u.voice = v; u.lang = v.lang || 'de-DE'; }
-    if (node) { u.onstart = () => node.classList.add('speaking'); u.onend = u.onerror = () => node.classList.remove('speaking'); }
-    speechSynthesis.speak(u);
-  } catch (e) { if (node) node.classList.remove('speaking'); }
+  if (!hasSpeech || !text) return;
+  text = liveSay(node, text);
+  const key = courseKey();
+  const lang = SPEECH_LANG[key] || 'de-DE';
+  whenVoices(() => {
+    try {
+      const pick = pickVoice(lang);
+      const en = !!(window.I18N && window.I18N.lang === 'en');
+      const name = en ? (SPEECH_NAME_EN[key] || key) : (SPEECH_NAME[key] || key);
+      speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = lang;
+      const base = SPEECH_RATE[lang] || 0.94;
+      u.rate = state.slow ? Math.max(0.35, base * 0.6) : base;
+      if (pick.voice) { u.voice = pick.voice; u.lang = pick.voice.lang || lang; }
+      if (!pick.voice) {
+        spkNote(en ? ('No ' + name + ' voice on this device - using the closest voice') : ('مفيش صوت ' + name + ' على الجهاز، شغال بأقرب صوت متاح'));
+      } else if (!pick.exact) {
+        spkNote(en ? ('No exact ' + name + ' voice on this device - using the closest one') : ('مفيش صوت ' + name + ' مطابق على الجهاز، شغال بأقرب صوت'));
+      }
+      if (node) { u.onstart = () => node.classList.add('speaking'); u.onend = u.onerror = () => node.classList.remove('speaking'); }
+      speechSynthesis.speak(u);
+    } catch (e) { if (node) node.classList.remove('speaking'); }
+  });
 }
 if (hasSpeech) { loadVoices(); speechSynthesis.addEventListener('voiceschanged', loadVoices); }
 
@@ -1234,6 +1302,6 @@ window.__DQ = { newQuestion, answer, pool, store: () => store, speak };
 </script>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script>window.DG_BUILD='3f4794b9686b5d331c56dd6044bcf64a';document.write('<scr' + 'ipt src="social.js?v=' + (window.DG_BUILD==='__BUILD__'?Date.now():window.DG_BUILD) + '"><\/scr' + 'ipt>');</script>
+<script>window.DG_BUILD='5e21a0f4c8d37b96ae10c5d2f7b48e93';document.write('<scr' + 'ipt src="social.js?v=' + (window.DG_BUILD==='__BUILD__'?Date.now():window.DG_BUILD) + '"><\/scr' + 'ipt>');</script>
 </body>
   </html>
