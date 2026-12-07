@@ -1032,7 +1032,8 @@
       '.rform{display:flex;flex-direction:column;gap:8px;padding:10px;border-radius:14px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07);margin-bottom:10px}',
       '.rform input,.rform select{width:100%;font:inherit;font-size:14px;padding:9px 11px;border-radius:11px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);color:#fff}',
       '.rform label{font-size:12px;color:var(--muted,#9a9a9a)}',
-      '.rform .row2{display:flex;gap:8px}',
+      '.rform .row2{display:flex;gap:8px;flex-wrap:wrap}',
+      '.rform .row2>div{flex:1 1 140px;min-width:0}',
       '.rform .row2>div{flex:1;min-width:0}',
       '.rmeta{font-size:12px;color:var(--muted,#9a9a9a);margin-bottom:6px;line-height:1.5}',
       '.dmb .rmeta{margin:0 0 2px;font-size:11px;opacity:.75}',
@@ -1473,11 +1474,17 @@
     LANGS.forEach(function (x) { lg.appendChild(new Option(x, x)); });
     lg.value = LANG_NAMES[SITE_LANG] || 'Deutsch';
     c2.appendChild(lg);
+    var lg2 = document.createElement('select'); lg2.id = 'roomLang2';
+    lg2.appendChild(new Option('بدون لغة تانية', ''));
+    LANGS.forEach(function (x) { lg2.appendChild(new Option(x, x)); });
+    var c2b = el('div');
+    c2b.appendChild(el('label', null, 'لغة تانية (اختياري)'));
+    c2b.appendChild(lg2);
     c3.appendChild(el('label', null, 'المستوى'));
     var lv = document.createElement('select'); lv.id = 'roomLevel';
     RLEVELS.forEach(function (x) { lv.appendChild(new Option(x[1], x[0])); });
     c3.appendChild(lv);
-    row.appendChild(c1); row.appendChild(c2); row.appendChild(c3);
+    row.appendChild(c1); row.appendChild(c2); row.appendChild(c2b); row.appendChild(c3);
     f.appendChild(row);
     var row2 = el('div', 'row2');
     var c4 = el('div');
@@ -1500,7 +1507,7 @@
     go.id = 'roomCreateBtn';
     go.addEventListener('click', async function () {
       go.disabled = true;
-      var res = await roomCreate(ti.value, lg.value, lv.value, cp.value, kd.value);
+      var res = await roomCreate(ti.value, lg.value, lv.value, cp.value, kd.value, lg2.value);
       go.disabled = false;
       if (res.error) { setStatus(q('#roomStatus'), res.error, 'no'); }
     });
@@ -1585,13 +1592,13 @@
     box.appendChild(bar);
 
     var list = ROOM.list.filter(function (r) {
-      if (ROOM.lang && (r.language || 'أخرى') !== ROOM.lang) return false;
+      if (ROOM.lang && roomLangPrimary(r.language) !== ROOM.lang) return false;
       if (ROOM.onlyFree && (r.members || 0) >= r.capacity) return false;
       return true;
     });
     if (!ROOM.sortNew) {
       list = list.slice().sort(function (a, b) {
-        var la = a.language || '', lb = b.language || '';
+        var la = roomLangPrimary(a.language), lb = roomLangPrimary(b.language);
         if (la !== lb) return la < lb ? -1 : 1;
         return Date.parse(b.created_at) - Date.parse(a.created_at);
       });
@@ -1613,12 +1620,28 @@
     return 'فاضية · هتتشال بعد ' + mins + ' دقايق لو محدش دخل';
   }
 
+  function roomLangDisplay(v) {
+    var raw = (v || '').trim();
+    if (!raw) return 'أخرى';
+    var parts = raw.split(/\s*[·,|]\s*|\s+\+\s+/).filter(Boolean);
+    if (!parts.length) return 'أخرى';
+    if (parts.length === 1) return parts[0];
+    return parts[0] + ' + ' + parts[1];
+  }
+
+  function roomLangPrimary(v) {
+    var raw = (v || '').trim();
+    if (!raw) return 'أخرى';
+    var parts = raw.split(/\s*[·,|]\s*|\s+\+\s+/).filter(Boolean);
+    return parts[0] || 'أخرى';
+  }
+
   function roomCard(r) {
     var card = el('div', 'rcard');
     card.setAttribute('data-room', String(r.id));
     var top = el('div', 'rctop');
     var lang = el('div', 'rclang');
-    lang.appendChild(el('span', 'rclangname', r.language || 'أخرى'));
+    lang.appendChild(el('span', 'rclangname', roomLangDisplay(r.language)));
     lang.appendChild(el('span', 'rclevel', roomLevelLabel(r.level)));
     lang.appendChild(el('span', r.kind === 'voice' ? 'rckind' : 'rckind off', r.kind === 'voice' ? '🎙 صوتية' : 'نصية'));
     top.appendChild(lang);
@@ -1815,7 +1838,7 @@
     });
     head.appendChild(lv);
     box.appendChild(head);
-    if (room) box.appendChild(el('div', 'rmeta', [(room.kind === 'voice' ? 'صوتية' : 'نصية'), room.language, roomLevelLabel(room.level), room.members + '/' + room.capacity].join(' · ')));
+    if (room) box.appendChild(el('div', 'rmeta', [(room.kind === 'voice' ? 'صوتية' : 'نصية'), roomLangDisplay(room.language), roomLevelLabel(room.level), room.members + '/' + room.capacity].join(' · ')));
     if (room && room.kind === 'voice') box.appendChild(voicePanel());
 
     var msgs = el('div', 'dmmsgs');
@@ -1876,13 +1899,17 @@
     return {};
   }
 
-  async function roomCreate(title, lang, level, cap, kind) {
+  async function roomCreate(title, lang, level, cap, kind, lang2) {
     if (!state.session) return { error: 'ادخل بحسابك الأول' };
     var uid = state.session.user.id;
     var tt = (title || '').trim();
     if (tt.length < 2) return { error: 'اكتب اسم للغرفة (حرفين على الأقل).' };
+    var l1 = (lang || '').trim();
+    var l2 = (lang2 || '').trim();
+    if (l2 && l2 === l1) l2 = '';
+    var langVal = l2 ? (l1 + ' + ' + l2) : l1;
     var r = await sb.from('rooms')
-      .insert({ owner_id: uid, title: tt, language: lang, level: level, capacity: Number(cap), kind: kind === 'voice' ? 'voice' : 'text' })
+      .insert({ owner_id: uid, title: tt, language: langVal, level: level, capacity: Number(cap), kind: kind === 'voice' ? 'voice' : 'text' })
       .select('id');
     if (r.error) return { error: r.error.message };
     var id = r.data && r.data[0] && r.data[0].id;
@@ -2472,7 +2499,7 @@
     var sub = document.getElementById('rrSub');
     var liveN = room ? (ROOM.members[room.id] || []).length : 0;
     if (RR.presOk) liveN = Math.max(1, rrPresenceIds().length);
-    if (sub) sub.textContent = room ? [voice ? 'صوتية' : 'نصية', room.language || '', roomLevelLabel(room.level), liveN + '/' + (room.capacity || 0)].filter(Boolean).join(' · ') : '';
+    if (sub) sub.textContent = room ? [voice ? 'صوتية' : 'نصية', roomLangDisplay(room.language), roomLevelLabel(room.level), liveN + '/' + (room.capacity || 0)].filter(Boolean).join(' · ') : '';
     var tm = document.getElementById('rrTimer');
     if (tm) tm.textContent = rrFmt(ROOM.enteredAt ? Date.now() - ROOM.enteredAt : 0);
 
