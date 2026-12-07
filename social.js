@@ -3484,7 +3484,7 @@
 
   function homeApplySoon() {
     [0, 80, 250].forEach(function (ms) {
-      setTimeout(function () { try { homeTag(); homeApply(); homeStatsApply(); grammarApply(); topicsApply(); wordsApply(); alphaApply(); } catch (e) {} }, ms);
+      setTimeout(function () { try { homeTag(); homeApply(); homeStatsApply(); grammarApply(); topicsApply(); wordsApply(); alphaApply(); labelsApply(); } catch (e) {} }, ms);
     });
   }
 
@@ -3560,6 +3560,26 @@
     }
     var pr = document.querySelectorAll('#words .pron-line, #wordlist .pron-line');
     for (i = 0; i < pr.length; i++) pr[i].style.display = (f.lang === 'de') ? '' : 'none';
+    var wc = f.wch || [];
+    if (f.lang === 'de' || !wc.length) { wchRestore(); }
+    else {
+      for (i = 0; i < wc.length; i++) {
+        var c = wc[i];
+        var cn = null;
+        try { cn = document.querySelector(String(c.k).replace(/^words\./, '')); } catch (e) { cn = null; }
+        if (!cn || !c.t) continue;
+        if (cn.__wchOrig === undefined) { cn.__wchOrig = cn.textContent; WCH_NODES.push(cn); }
+        cn.textContent = c.t;
+      }
+    }
+  }
+
+  var WCH_NODES = [];
+  function wchRestore() {
+    for (var i = 0; i < WCH_NODES.length; i++) {
+      var n = WCH_NODES[i];
+      if (n.__wchOrig !== undefined) n.textContent = n.__wchOrig;
+    }
   }
 
   function alphaApply() {
@@ -3594,6 +3614,22 @@
     }
     var pr = document.querySelectorAll('#alphabet .pron-line');
     for (i = 0; i < pr.length; i++) pr[i].style.display = (f.lang === 'de') ? '' : 'none';
+    var cards = document.querySelectorAll('#alphabet .lcard');
+    for (i = 0; i < cards.length; i++) {
+      var gl = cards[i].querySelector('.lgl');
+      var nm = cards[i].querySelector('.lname');
+      if (!gl || !nm) continue;
+      if (gl.__glOrig === undefined) gl.__glOrig = gl.textContent;
+      if (f.lang === 'de') { gl.textContent = gl.__glOrig; }
+      else if (nm.textContent.trim()) { gl.textContent = nm.textContent.trim(); }
+    }
+  }
+
+  function labelsApply() {
+    var f = B_FILE || null;
+    var de = !f || f.lang === 'de';
+    var ts = document.querySelectorAll('#topics .ttitle');
+    for (var i = 0; i < ts.length; i++) ts[i].style.display = de ? '' : 'none';
   }
 
   var GEX_NODES = [];
@@ -3624,7 +3660,28 @@
       }
     }
     var subs = document.querySelectorAll('#glist .gsub');
-    for (i = 0; i < subs.length; i++) subs[i].style.display = (f.lang === 'de') ? '' : 'none';
+    for (i = 0; i < subs.length; i++) {
+      var sb = subs[i];
+      if (sb.__gsubOrig === undefined) sb.__gsubOrig = sb.textContent;
+      if (f.lang === 'de') { sb.textContent = sb.__gsubOrig; sb.style.display = ''; }
+      else { sb.style.display = 'none'; }
+    }
+    var gh = f.ghint || [];
+    if (f.lang !== 'de' && gh.length) {
+      for (i = 0; i < gh.length; i++) {
+        var he = gh[i];
+        var hn = null;
+        try { hn = document.querySelector(String(he.k).replace(/^grammar\./, '')); } catch (e) { hn = null; }
+        if (!hn || !he.t) continue;
+        var card = hn.parentNode ? hn.parentNode.parentNode : null;
+        var gs = card ? card.querySelector('.gsub') : null;
+        if (!gs) continue;
+        gs.textContent = he.t;
+        gs.style.display = '';
+        gs.dir = 'ltr';
+        gs.lang = (f.lang || 'fr');
+      }
+    }
     if (f.gex && f.gex.length) {
       for (i = 0; i < f.gex.length; i++) {
         var g = f.gex[i];
