@@ -3484,7 +3484,7 @@
 
   function homeApplySoon() {
     [0, 80, 250].forEach(function (ms) {
-      setTimeout(function () { try { homeTag(); homeApply(); homeStatsApply(); grammarApply(); topicsApply(); wordsApply(); alphaApply(); labelsApply(); } catch (e) {} }, ms);
+      setTimeout(function () { try { homeTag(); homeApply(); homeStatsApply(); grammarApply(); topicsApply(); wordsApply(); alphaApply(); labelsApply(); if (window.dgQuizSetPool) window.dgQuizSetPool(B_FILE); } catch (e) {} }, ms);
     });
   }
 
