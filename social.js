@@ -1469,7 +1469,7 @@
     c2.appendChild(el('label', null, 'اللغة'));
     var lg = document.createElement('select'); lg.id = 'roomLang';
     LANGS.forEach(function (x) { lg.appendChild(new Option(x, x)); });
-    lg.value = 'Deutsch';
+    lg.value = LANG_NAMES[SITE_LANG] || 'Deutsch';
     c2.appendChild(lg);
     c3.appendChild(el('label', null, 'المستوى'));
     var lv = document.createElement('select'); lv.id = 'roomLevel';
@@ -2533,6 +2533,16 @@
             if (V.shareOn) { vToggleShare(); } else if (V.camOn) { vToggleCam(); }
           });
           big.appendChild(fx);
+          if (RR.camCount > 1 && !document.getElementById('rrFlip')) {
+            var fb = el('button', 'rrflip', '\u21c4');
+            fb.type = 'button'; fb.id = 'rrFlip';
+            fb.title = I18N.lang === 'en' ? 'Switch camera' : 'بدّل الكاميرا';
+            fb.setAttribute('data-noi18n', '1');
+            fb.addEventListener('click', function (ev) { ev.preventDefault(); ev.stopPropagation(); vFlipCam(); });
+            big.appendChild(fb);
+          } else if (RR.camCount <= 1 && document.getElementById('rrFlip')) {
+            document.getElementById('rrFlip').remove();
+          }
         } else if (!fsOn && document.getElementById('rrFsClose')) {
           document.getElementById('rrFsClose').remove();
         }
@@ -2687,6 +2697,43 @@
     RR.vidFor = null;
   }
 
+
+  async function vFlipCam() {
+    if (!V.camOn || !V.cam) return;
+    var cur = V.cam.getVideoTracks()[0];
+    var st = cur && cur.getSettings ? cur.getSettings() : {};
+    var devs = [];
+    try { devs = (await navigator.mediaDevices.enumerateDevices()).filter(function (d) { return d.kind === 'videoinput'; }); } catch (e) {}
+    var opts;
+    if (devs.length > 1) {
+      var idx = -1;
+      for (var i = 0; i < devs.length; i++) if (devs[i].deviceId === st.deviceId) { idx = i; break; }
+      var next = devs[(idx + 1) % devs.length];
+      opts = { video: { deviceId: { exact: next.deviceId }, width: 640, height: 480 } };
+    } else {
+      var fm = st.facingMode === 'environment' ? 'user' : 'environment';
+      opts = { video: { facingMode: { ideal: fm }, width: 640, height: 480 } };
+    }
+    var ns = null;
+    try { ns = await navigator.mediaDevices.getUserMedia(opts); }
+    catch (e) { V.camErr = I18N.lang === 'en' ? 'Could not switch camera.' : 'مش قادر أبدّل الكاميرا.'; roomPageRender(); return; }
+    var nt = ns.getVideoTracks()[0];
+    if (!nt) { try { ns.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {} return; }
+    Object.keys(V.pcs || {}).forEach(function (id) {
+      try {
+        V.pcs[id].getSenders().forEach(function (sn) {
+          if (sn.track && sn.track.kind === 'video') { try { sn.replaceTrack(nt); } catch (e) {} }
+        });
+      } catch (e) {}
+    });
+    var oldStream = V.cam;
+    V.cam = ns;
+    nt.onended = function () { vStopCam(); roomPageRender(); };
+    try { oldStream.getTracks().forEach(function (t) { try { t.stop(); } catch (e) {} }); } catch (e) {}
+    RR.vidFor = null;
+    try { vMediaState(); } catch (e) {}
+    roomPageRender();
+  }
   async function vToggleCam() {
     if (!V.room) return;
     if (V.camOn) { vStopCam(); vMediaState(); return; }
@@ -2701,6 +2748,10 @@
     V.camOn = true;
     var t = V.cam.getVideoTracks()[0];
     if (t) t.onended = function () { vStopCam(); roomPageRender(); };
+    try {
+      var ds = await navigator.mediaDevices.enumerateDevices();
+      RR.camCount = ds.filter(function (d) { return d.kind === 'videoinput'; }).length;
+    } catch (e) { RR.camCount = 0; }
     await vAttachVideo(t, V.cam);
     vMediaState();
   }
@@ -2915,6 +2966,7 @@
       '.rrbig.fs video{width:100%;height:100%;object-fit:contain;border-radius:0}',
       '.rrbar{position:relative;z-index:135}',
       '.rrfsx{position:fixed;top:14px;left:14px;z-index:130;width:40px;height:40px;border-radius:50%;border:0;background:rgba(0,0,0,.6);color:#fff;font-size:18px;cursor:pointer}',
+      '.rrflip{position:fixed;top:14px;left:62px;z-index:130;width:40px;height:40px;border-radius:50%;border:0;background:rgba(0,0,0,.6);color:#fff;font-size:17px;cursor:pointer}',
       '.rrtextnote{background:rgba(255,106,26,.10);border:1px solid rgba(255,106,26,.35);border-radius:14px;padding:14px 16px;margin:0 auto 12px;max-width:520px;text-align:center}',
       '.rrtexttitle{font-weight:700;color:#ffb27a;margin-bottom:6px}',
       '.rrtextsub{font-size:13px;color:#b9b9b9;line-height:1.7}',
@@ -3014,7 +3066,9 @@
 
   /* ---- language content files: (language, block id) keyed rendering ---- */
   var LANG_FILES = { de: 'de.json', fr: 'fr.json', es: 'es.json' };
+  var LANG_NAMES = { de: 'Deutsch', fr: 'Français', es: 'Español' };
   var SITE_LANG = 'de';
+  try { var _sl = localStorage.getItem('dg_learn'); if (_sl && LANG_FILES[_sl]) SITE_LANG = _sl; } catch (e) {}
   var B_FILE = null, B_LOADING = false, B_AR = null;
   function bLoc(o) {
     if (o == null) return '';
@@ -3132,17 +3186,44 @@
     ].join('');
     document.head.appendChild(st);
   }
+
+  function verbsRender() {
+    var box = document.getElementById('verblist');
+    if (!box || !B_FILE || !B_FILE.verbs) return;
+    var lab = I18N.lang === 'en' ? 'Present:' : 'المضارع:';
+    var h = '';
+    for (var i = 0; i < B_FILE.verbs.length; i++) {
+      var v = B_FILE.verbs[i];
+      var inf = v.inf || '';
+      var mean = v[I18N.lang === 'en' ? 'en' : 'ar'] || v.ar || '';
+      var exm = v[I18N.lang === 'en' ? 'exen' : 'exar'] || v.exar || '';
+      h += '<div class="vcard rv" data-s="' + bEsc((inf + ' ' + (v.ar || '') + ' ' + (v.en || '') + ' ' + (v.ex || '')).toLowerCase()) + '">';
+      h += '<div class="vhead"><div class="de" dir="ltr">' + bEsc(inf) + '</div>' + bSpk(inf) + '</div>';
+      h += '<div class="vbody">';
+      if (v.pron && I18N.lang !== 'en') h += '<div class="pron-line">' + bEsc(v.pron) + '</div>';
+      h += '<div class="ar">' + bEsc(mean) + '</div></div>';
+      h += '<div class="forms"><b>' + bEsc(lab) + '</b> <span class="fv" dir="ltr">' + bEsc(v.forms || '') + '</span></div>';
+      if (v.ex) {
+        h += '<div class="exrow">' + bSpk(v.ex) + '<div><div class="de" dir="ltr">' + bEsc(v.ex) + '</div>' +
+          (exm ? '<div class="extr">' + bEsc(exm) + '</div>' : '') + '</div></div>';
+      }
+      h += '</div>';
+    }
+    box.innerHTML = h;
+    var sh = document.querySelector('#verbs .shint');
+    if (sh) sh.textContent = (I18N.lang === 'en' ? B_FILE.verbs.length + ' verbs' : B_FILE.verbs.length + ' فعل');
+  }
+
   function basicsRender(lang) {
     var wrap = document.querySelector('#basics .wrap');
     if (!wrap) return;
     if (B_AR == null) B_AR = wrap.innerHTML;
-    if (lang !== 'en') { if (wrap.getAttribute('data-rendered') === '1') { wrap.innerHTML = B_AR; wrap.removeAttribute('data-rendered'); } return; }
-    if (B_FILE) { paintBasics(wrap); return; }
+    if (B_FILE) { paintBasics(wrap); try { verbsRender(); } catch (e) {} return; }
     if (B_LOADING) return;
     B_LOADING = true;
     var url = (LANG_FILES[SITE_LANG] || 'de.json');
     fetch(url, { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
-      B_FILE = j; B_LOADING = false; paintBasics(wrap);
+      B_FILE = j; B_LOADING = false; paintBasics(wrap); try { verbsRender(); } catch (e) {}
     }).catch(function (e) { B_LOADING = false; });
   }
   function paintBasics(wrap) {
@@ -3264,6 +3345,66 @@
     });
     I18N.obs.observe(document.body, { childList: true, subtree: true, characterData: true });
   }
+
+  function learnSet(lang) {
+    if (!LANG_FILES[lang] || lang === SITE_LANG) { learnPaint(); return; }
+    SITE_LANG = lang;
+    try { localStorage.setItem('dg_learn', lang); } catch (e) {}
+    B_FILE = null;
+    B_AR = null;
+    var wrap = document.querySelector('#basics .wrap');
+    if (wrap) wrap.removeAttribute('data-rendered');
+    learnPaint();
+    try { basicsRender(I18N.lang); } catch (e) {}
+    try { paint(); } catch (e) {}
+    try { i18nEl(document.body); } catch (e) {}
+  }
+  function learnPaint() {
+    var bs = document.querySelectorAll('[data-learnbtn]');
+    for (var i = 0; i < bs.length; i++) {
+      bs[i].classList.toggle('on', bs[i].getAttribute('data-learnbtn') === SITE_LANG);
+    }
+  }
+  function learnPicker() {
+    var wrap = document.createElement('div');
+    wrap.className = 'learnpick';
+    wrap.id = 'learnPick';
+    wrap.setAttribute('data-noi18n', '1');
+    ['de', 'fr', 'es'].forEach(function (k) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'learnbtn';
+      b.setAttribute('data-learnbtn', k);
+      b.textContent = LANG_NAMES[k];
+      b.title = I18N.lang === 'en' ? 'Learning language' : 'لغة التعلّم';
+      b.addEventListener('click', function () { learnSet(k); });
+      wrap.appendChild(b);
+    });
+    return wrap;
+  }
+  function learnInit() {
+    if (document.getElementById('learnPick')) { learnPaint(); return; }
+    var host = document.querySelector('.topbar');
+    var p = learnPicker();
+    if (host && host.parentNode) host.insertBefore(p, host.firstChild);
+    else {
+      p.style.position = 'fixed'; p.style.top = '10px'; p.style.left = '70px'; p.style.zIndex = 90;
+      document.body.appendChild(p);
+    }
+    learnPaint();
+  }
+  function learnStyle() {
+    if (document.getElementById('learnCss')) return;
+    var st = document.createElement('style');
+    st.id = 'learnCss';
+    st.textContent = [
+      '.learnpick{display:flex;gap:4px;align-items:center;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:999px;padding:3px;margin-inline-end:8px}',
+      '.learnbtn{font:inherit;font-size:.82rem;font-weight:700;color:#e9dcd2;background:transparent;border:0;border-radius:999px;padding:5px 11px;cursor:pointer;line-height:1.1}',
+      '.learnbtn.on{background:linear-gradient(135deg,var(--accent),#ffb066);color:#1c0f08}',
+      '@media(max-width:520px){.learnbtn{font-size:.74rem;padding:4px 8px}}'
+    ].join('');
+    document.head.appendChild(st);
+  }
   function langButton() {
     var b = document.createElement('button');
     b.type = 'button';
@@ -3286,6 +3427,7 @@
       if (host.classList && host.classList.contains('topbar')) host.insertBefore(b, host.firstChild);
       else { b.style.position = 'fixed'; b.style.top = '10px'; b.style.left = '10px'; b.style.zIndex = 90; document.body.appendChild(b); }
     }
+    try { learnStyle(); learnInit(); } catch (e) {}
   }
 
   /* ---------------- boot ---------------- */
