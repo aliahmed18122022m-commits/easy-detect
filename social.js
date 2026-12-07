@@ -3539,6 +3539,8 @@
         if (rn.__gexOrig !== undefined) rn.textContent = rn.__gexOrig;
       }
     }
+    var subs = document.querySelectorAll('#glist .gsub');
+    for (i = 0; i < subs.length; i++) subs[i].style.display = (f.lang === 'de') ? '' : 'none';
     if (f.gex && f.gex.length) {
       for (i = 0; i < f.gex.length; i++) {
         var g = f.gex[i];
