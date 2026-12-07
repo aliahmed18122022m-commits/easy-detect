@@ -948,7 +948,19 @@
       '.rform .row2{display:flex;gap:8px}',
       '.rform .row2>div{flex:1;min-width:0}',
       '.rmeta{font-size:12px;color:var(--muted,#9a9a9a);margin-bottom:6px;line-height:1.5}',
-      '.dmb .rmeta{margin:0 0 2px;font-size:11px;opacity:.75}'
+      '.dmb .rmeta{margin:0 0 2px;font-size:11px;opacity:.75}',
+      '.voice{margin:6px 0 10px}',
+      '.vwarn{font-size:12px;line-height:1.6;color:#ffd9b8;background:rgba(255,106,26,.12);border:1px solid rgba(255,106,26,.28);border-radius:12px;padding:8px 10px;margin-bottom:8px}',
+      '.verr{font-size:12px;line-height:1.6;color:#ffb4b4;background:rgba(255,45,85,.12);border:1px solid rgba(255,45,85,.3);border-radius:12px;padding:8px 10px;margin-bottom:8px}',
+      '.vtiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}',
+      '.vtile{position:relative;padding:8px;border-radius:14px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);text-align:center;transition:border-color .15s,box-shadow .15s}',
+      '.vtile.speak{border-color:var(--accent,#ff6a1a);box-shadow:0 0 0 2px rgba(255,106,26,.35)}',
+      '.vtile .vnm{font-size:12px;font-weight:700;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
+      '.vtile .vst{font-size:10px;margin-top:3px;color:var(--muted,#9a9a9a)}',
+      '.vtile .vst-connected{color:#7ee2a8}',
+      '.vtile .vst-failed{color:#ff8f8f}',
+      '.vtile .vmut{font-size:10px;margin-top:3px;color:#ffb4b4}',
+      '.vctl{display:flex;gap:8px;margin-top:8px}'
     ].join('\n');
     var st = document.createElement('style');
     st.id = 'panelCss';
@@ -1303,30 +1315,46 @@
     f.appendChild(ti);
     var row = el('div', 'row2');
     var c1 = el('div'), c2 = el('div'), c3 = el('div');
-    c1.appendChild(el('label', null, 'اللغة'));
+    c1.appendChild(el('label', null, 'نوع الغرفة'));
+    var kd = document.createElement('select'); kd.id = 'roomKind';
+    kd.appendChild(new Option('نصية', 'text'));
+    kd.appendChild(new Option('صوتية', 'voice'));
+    c1.appendChild(kd);
+    c2.appendChild(el('label', null, 'اللغة'));
     var lg = document.createElement('select'); lg.id = 'roomLang';
     LANGS.forEach(function (x) { lg.appendChild(new Option(x, x)); });
     lg.value = 'Deutsch';
-    c1.appendChild(lg);
-    c2.appendChild(el('label', null, 'المستوى'));
+    c2.appendChild(lg);
+    c3.appendChild(el('label', null, 'المستوى'));
     var lv = document.createElement('select'); lv.id = 'roomLevel';
     RLEVELS.forEach(function (x) { lv.appendChild(new Option(x[1], x[0])); });
-    c2.appendChild(lv);
-    c3.appendChild(el('label', null, 'عدد الأماكن'));
-    var cp = document.createElement('select'); cp.id = 'roomCap';
-    [2, 3, 4, 5, 6, 8, 10].forEach(function (n) { cp.appendChild(new Option(String(n), String(n))); });
-    cp.value = '4';
-    c3.appendChild(cp);
+    c3.appendChild(lv);
     row.appendChild(c1); row.appendChild(c2); row.appendChild(c3);
     f.appendChild(row);
+    var row2 = el('div', 'row2');
+    var c4 = el('div');
+    c4.appendChild(el('label', null, 'عدد الأماكن'));
+    var cp = document.createElement('select'); cp.id = 'roomCap';
+    function fillCap() {
+      var opts = kd.value === 'voice' ? [2, 3, 4, 5, 6] : [2, 3, 4, 5, 6, 8, 10];
+      cp.innerHTML = '';
+      opts.forEach(function (n) { cp.appendChild(new Option(String(n), String(n))); });
+      cp.value = '4';
+    }
+    fillCap();
+    kd.addEventListener('change', fillCap);
+    c4.appendChild(cp);
+    row2.appendChild(c4);
+    f.appendChild(row2);
+    f.appendChild(el('div', 'pnote', 'الغرف الصوتية لحد 6 أشخاص. أول ما تدخل غرفة صوتية المتصفح هيسألك تسمح بالمايك.'));
     var go = el('button', 'btn primary', 'اعمل الغرفة');
     go.type = 'button';
     go.id = 'roomCreateBtn';
     go.addEventListener('click', async function () {
       go.disabled = true;
-      var res = await roomCreate(ti.value, lg.value, lv.value, cp.value);
+      var res = await roomCreate(ti.value, lg.value, lv.value, cp.value, kd.value);
       go.disabled = false;
-      if (res.error) { setStatus(q('#roomStatus'), res.error, 'no'); return; }
+      if (res.error) { setStatus(q('#roomStatus'), res.error, 'no'); }
     });
     f.appendChild(go);
     var st = el('div', 'status');
@@ -1339,7 +1367,7 @@
     var row = el('div', 'rrow');
     var who = el('div', 'who');
     who.appendChild(el('div', 'nm', r.title));
-    var bits = [r.language, roomLevelLabel(r.level), r.members + '/' + r.capacity + ' موجودين'];
+    var bits = [r.kind === 'voice' ? 'صوتية' : 'نصية', r.language, roomLevelLabel(r.level), r.members + '/' + r.capacity + ' موجودين'];
     if (r.owner_name) bits.push('صاحبها ' + r.owner_name);
     who.appendChild(el('div', 'meta', bits.join(' · ')));
     row.appendChild(who);
@@ -1451,6 +1479,7 @@
     back.type = 'button';
     back.id = 'roomBack';
     back.addEventListener('click', function () {
+      vStop();
       ROOM.open = null; ROOM.msgs = []; roomUnsubscribe(); roomsLoad();
     });
     head.appendChild(back);
@@ -1461,12 +1490,14 @@
     lv.id = 'roomLeave';
     lv.addEventListener('click', async function () {
       lv.disabled = true;
+      await vStop();
       await sb.from('room_members').delete().eq('room_id', ROOM.open).eq('user_id', uid);
       ROOM.open = null; ROOM.msgs = []; roomUnsubscribe(); roomsLoad();
     });
     head.appendChild(lv);
     box.appendChild(head);
-    if (room) box.appendChild(el('div', 'rmeta', [room.language, roomLevelLabel(room.level), room.members + '/' + room.capacity].join(' · ')));
+    if (room) box.appendChild(el('div', 'rmeta', [(room.kind === 'voice' ? 'صوتية' : 'نصية'), room.language, roomLevelLabel(room.level), room.members + '/' + room.capacity].join(' · ')));
+    if (room && room.kind === 'voice') box.appendChild(voicePanel());
 
     var msgs = el('div', 'dmmsgs');
     msgs.id = 'roomMsgs';
@@ -1506,6 +1537,7 @@
     st2.id = 'roomStatus2';
     box.appendChild(st2);
     roomFillNames();
+    vMaybeStart();
     setTimeout(function () { var m = document.getElementById('roomMsgs'); if (m) m.scrollTop = m.scrollHeight; }, 30);
   }
 
@@ -1525,13 +1557,13 @@
     return {};
   }
 
-  async function roomCreate(title, lang, level, cap) {
+  async function roomCreate(title, lang, level, cap, kind) {
     if (!state.session) return { error: 'ادخل بحسابك الأول' };
     var uid = state.session.user.id;
     var tt = (title || '').trim();
     if (tt.length < 2) return { error: 'اكتب اسم للغرفة (حرفين على الأقل).' };
     var r = await sb.from('rooms')
-      .insert({ owner_id: uid, title: tt, language: lang, level: level, capacity: Number(cap), kind: 'text' })
+      .insert({ owner_id: uid, title: tt, language: lang, level: level, capacity: Number(cap), kind: kind === 'voice' ? 'voice' : 'text' })
       .select('id');
     if (r.error) return { error: r.error.message };
     var id = r.data && r.data[0] && r.data[0].id;
@@ -1545,6 +1577,308 @@
     await roomMsgs(id);
     roomSubscribe();
     return {};
+  }
+
+  /* ---------------- voice rooms (stage 3d) ---------------- */
+  var ICE = [
+    { urls: 'stun:stun.l.google.com:19302' },
+    { urls: 'turn:openrelay.metered.ca:80', username: 'openrelayproject', credential: 'openrelayproject' },
+    { urls: 'turn:openrelay.metered.ca:443', username: 'openrelayproject', credential: 'openrelayproject' },
+    { urls: 'turn:openrelay.metered.ca:443?transport=tcp', username: 'openrelayproject', credential: 'openrelayproject' }
+  ];
+  var V = { room: null, local: null, pcs: {}, streams: {}, peers: [], sig: null, hb: null, tick: null, muted: false, ctx: null, level: {}, speak: {}, warned: false, err: '', iceq: {} };
+
+  function vFirstTime() {
+    try { return !localStorage.getItem('dg_voice_warned'); } catch (e) { return true; }
+  }
+
+  async function vStart(roomId) {
+    if (!state.session || V.room === roomId) return;
+    await vStop();
+    V.room = roomId; V.err = ''; V.speak = {}; V.muted = false; V.needAllow = false;
+    if (vFirstTime()) { V.needAllow = true; roomsRender(); return; }
+    await vGo();
+  }
+
+  async function vGo() {
+    if (!V.room) return;
+    V.needAllow = false;
+    V.err = '';
+    try {
+      V.local = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true }, video: false });
+    } catch (e) {
+      V.local = null;
+      V.err = 'المتصفح مش سامح بالمايك. اسمح بالمايك من إعدادات الموقع وجرب تاني. دلوقتي تقدر تسمع بس.';
+    }
+    if (V.local) { try { localStorage.setItem('dg_voice_warned', '1'); } catch (e) {} }
+    if (V.local) vLevel(state.session.user.id, V.local);
+    await vPublish();
+    await vLoadPeers();
+    vSubscribe();
+    V.hb = setInterval(vHeartbeat, 10000);
+    V.tick = setInterval(vTick, 700);
+    roomsRender();
+  }
+
+  async function vStop() {
+    if (V.hb) { clearInterval(V.hb); V.hb = null; }
+    if (V.tick) { clearInterval(V.tick); V.tick = null; }
+    vUnsubscribe();
+    Object.keys(V.pcs).forEach(function (k) { try { V.pcs[k].close(); } catch (e) {} });
+    V.pcs = {}; V.streams = {}; V.peers = []; V.level = {}; V.speak = {}; V.iceq = {};
+    if (V.local) { V.local.getTracks().forEach(function (t) { try { t.stop(); } catch (e) {} }); V.local = null; }
+    if (V.ctx) { try { V.ctx.close(); } catch (e) {} V.ctx = null; }
+    var room = V.room; V.room = null;
+    if (room && state.session) {
+      try { await sb.from('room_voice').delete().eq('room_id', room).eq('user_id', state.session.user.id); } catch (e) {}
+    }
+    var box = document.getElementById('voiceAudio');
+    if (box) box.innerHTML = '';
+  }
+
+  async function vPublish() {
+    if (!V.room || !state.session) return;
+    try {
+      await sb.from('room_voice').upsert({
+        room_id: V.room, user_id: state.session.user.id, muted: V.muted, last_seen: new Date().toISOString()
+      });
+    } catch (e) {}
+  }
+  function vHeartbeat() { vPublish(); }
+
+  async function vLoadPeers() {
+    if (!V.room || !state.session) return;
+    var r = await sb.from('room_voice').select('user_id,muted,last_seen').eq('room_id', V.room);
+    var me = state.session.user.id;
+    var fresh = [];
+    ((r.data) || []).forEach(function (p) {
+      if (p.user_id === me) return;
+      if (Date.now() - Date.parse(p.last_seen || 0) > 45000) return;
+      fresh.push(p);
+    });
+    V.peers = fresh;
+    fresh.forEach(function (p) { if (!V.pcs[p.user_id] && me < p.user_id) vOffer(p.user_id); });
+    var miss = fresh.map(function (p) { return p.user_id; }).filter(function (id) { return !ROOM.names[id] && !ROOM.pending[id]; });
+    if (miss.length) {
+      miss.forEach(function (k) { ROOM.pending[k] = true; });
+      sb.from('profiles_public').select('id,display_name,avatar_url').in('id', miss).then(function (p) {
+        ((p.data) || []).forEach(function (x) { ROOM.names[x.id] = x; });
+        miss.forEach(function (k) { delete ROOM.pending[k]; });
+        roomsRender();
+      });
+    }
+  }
+
+  function vUnsubscribe() {
+    if (V.sig) { try { sb.removeChannel(V.sig); } catch (e) {} V.sig = null; }
+  }
+
+  function vSubscribe() {
+    vUnsubscribe();
+    if (!V.room || !sb) return;
+    var rid = V.room;
+    V.sig = sb.channel('voice-' + rid + '-' + Math.random().toString(36).slice(2, 8))
+      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'room_signals', filter: 'room_id=eq.' + rid }, function (p) { vOnSignal(p.new); })
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'room_voice', filter: 'room_id=eq.' + rid }, function () { vLoadPeers().then(function () { roomsRender(); }); })
+      .subscribe();
+  }
+
+  async function vSend(kind, target, payload) {
+    if (!V.room || !state.session) return;
+    try {
+      await sb.from('room_signals').insert({
+        room_id: V.room, sender_id: state.session.user.id, target_id: target || null, kind: kind, payload: payload || {}
+      });
+    } catch (e) {}
+  }
+
+  function vPeer(id) {
+    if (V.pcs[id]) return V.pcs[id];
+    var pc = new RTCPeerConnection({ iceServers: ICE });
+    V.pcs[id] = pc;
+    if (V.local) V.local.getTracks().forEach(function (t) { try { pc.addTrack(t, V.local); } catch (e) {} });
+    pc.onicecandidate = function (e) { if (e.candidate) vSend('ice', id, { candidate: e.candidate }); };
+    pc.ontrack = function (e) {
+      V.streams[id] = e.streams[0];
+      vAudio(id, e.streams[0]);
+      roomsRender();
+    };
+    pc.onconnectionstatechange = function () { roomsRender(); };
+    return pc;
+  }
+
+  async function vOffer(peerId) {
+    var pc = vPeer(peerId);
+    if (pc.signalingState !== 'stable') return;
+    var o = await pc.createOffer();
+    await pc.setLocalDescription(o);
+    await vSend('offer', peerId, { sdp: pc.localDescription });
+  }
+
+  function vFlushIce(id) {
+    var q = V.iceq[id] || [];
+    V.iceq[id] = [];
+    var pc = V.pcs[id];
+    if (!pc) return;
+    q.forEach(function (c) { try { pc.addIceCandidate(c); } catch (e) {} });
+  }
+
+  async function vOnSignal(sig) {
+    if (!sig || sig.room_id !== V.room || !state.session) return;
+    var me = state.session.user.id;
+    if (sig.sender_id === me) return;
+    if (sig.target_id && sig.target_id !== me) return;
+    var from = sig.sender_id;
+    if (sig.kind === 'offer') {
+      var pc = vPeer(from);
+      await pc.setRemoteDescription(new RTCSessionDescription(sig.payload.sdp));
+      vFlushIce(from);
+      var a = await pc.createAnswer();
+      await pc.setLocalDescription(a);
+      await vSend('answer', from, { sdp: pc.localDescription });
+      await vLoadPeers();
+      roomsRender();
+    } else if (sig.kind === 'answer') {
+      var pc2 = V.pcs[from];
+      if (pc2 && pc2.signalingState === 'have-local-offer') {
+        await pc2.setRemoteDescription(new RTCSessionDescription(sig.payload.sdp));
+        vFlushIce(from);
+        roomsRender();
+      }
+    } else if (sig.kind === 'ice') {
+      var pc3 = vPeer(from);
+      if (pc3.remoteDescription && pc3.remoteDescription.type) {
+        try { await pc3.addIceCandidate(sig.payload.candidate); } catch (e) {}
+      } else {
+        if (!V.iceq[from]) V.iceq[from] = [];
+        V.iceq[from].push(sig.payload.candidate);
+      }
+    } else if (sig.kind === 'bye') {
+      vDrop(from);
+      roomsRender();
+    }
+  }
+
+  function vDrop(id) {
+    var pc = V.pcs[id];
+    if (pc) { try { pc.close(); } catch (e) {} delete V.pcs[id]; }
+    delete V.streams[id];
+    delete V.level[id];
+    delete V.speak[id];
+    var a = document.getElementById('va-' + id);
+    if (a) { a.srcObject = null; a.remove(); }
+    V.peers = (V.peers || []).filter(function (p) { return p.user_id !== id; });
+  }
+
+  function vAudio(id, stream) {
+    var box = document.getElementById('voiceAudio');
+    if (!box) { box = el('div'); box.id = 'voiceAudio'; box.style.display = 'none'; document.body.appendChild(box); }
+    var a = document.getElementById('va-' + id);
+    if (!a) { a = document.createElement('audio'); a.id = 'va-' + id; a.autoplay = true; box.appendChild(a); }
+    try { a.srcObject = stream; } catch (e) {}
+  }
+
+  function vLevel(id, stream) {
+    if (V.level[id] || !stream) return;
+    try {
+      if (!V.ctx) V.ctx = new (window.AudioContext || window.webkitAudioContext)();
+      var src = V.ctx.createMediaStreamSource(stream);
+      var an = V.ctx.createAnalyser();
+      an.fftSize = 512;
+      src.connect(an);
+      V.level[id] = { an: an, buf: new Uint8Array(an.frequencyBinCount) };
+    } catch (e) {}
+  }
+
+  function vTick() {
+    if (!V.room) return;
+    var changed = false;
+    Object.keys(V.level).forEach(function (k) {
+      var L = V.level[k];
+      try { L.an.getByteFrequencyData(L.buf); } catch (e) { return; }
+      var sum = 0;
+      for (var i = 0; i < L.buf.length; i++) sum += L.buf[i];
+      var on = (sum / L.buf.length) > 12;
+      if (on !== !!V.speak[k]) { V.speak[k] = on; changed = true; }
+    });
+    if (changed) {
+      Object.keys(V.speak).forEach(function (k) {
+        var t = document.querySelector('.vtile[data-user="' + k + '"]');
+        if (t) t.classList.toggle('speak', !!V.speak[k]);
+      });
+    }
+  }
+
+  function vState(id, isMe, row) {
+    if (isMe) return V.local ? 'connected' : 'no-mic';
+    var pc = V.pcs[id];
+    if (!pc) return 'connecting';
+    var cs = pc.connectionState;
+    if (cs === 'connected') return 'connected';
+    if (cs === 'failed' || cs === 'disconnected' || cs === 'closed') return 'failed';
+    return 'connecting';
+  }
+
+  function voiceTile(id, isMe, row) {
+    var t = el('div', 'vtile');
+    t.setAttribute('data-user', id);
+    var nm = isMe ? 'انت' : ((roomWho(id) || {}).display_name || 'عضو');
+    t.appendChild(el('div', 'vnm', nm));
+    var st = vState(id, isMe, row);
+    var txt = { connected: 'متصل', connecting: 'بيتصل…', failed: 'مش قادر يتصل', 'no-mic': 'من غير مايك' }[st] || '…';
+    t.appendChild(el('div', 'vst vst-' + st, txt));
+    if (isMe ? V.muted : !!(row && row.muted)) t.appendChild(el('div', 'vmut', 'المايك مكتوم'));
+    if (V.speak[id]) t.classList.add('speak');
+    return t;
+  }
+
+  function voicePanel() {
+    var wrap = el('div', 'voice');
+    wrap.id = 'voicePanel';
+    if (V.needAllow) {
+      wrap.appendChild(el('div', 'vwarn', 'دي أول مرة تدخل غرفة صوتية. لما تدوس «شغّل المايك» المتصفح هيسألك تسمح بالمايك، وافق عشان تقدر تتكلم. لو رفضت، هتسمع بس.'));
+      var allow = el('button', 'btn primary', 'شغّل المايك');
+      allow.type = 'button';
+      allow.id = 'voiceAllow';
+      allow.addEventListener('click', function () { allow.disabled = true; vGo(); });
+      wrap.appendChild(allow);
+      return wrap;
+    }
+    if (V.err) {
+      wrap.appendChild(el('div', 'verr', V.err));
+      var retry = el('button', 'btn-s', 'جرّب المايك تاني');
+      retry.type = 'button';
+      retry.id = 'voiceRetry';
+      retry.addEventListener('click', function () { retry.disabled = true; vGo(); });
+      wrap.appendChild(retry);
+    }
+    var tiles = el('div', 'vtiles');
+    tiles.id = 'voiceTiles';
+    tiles.appendChild(voiceTile(state.session.user.id, true, null));
+    (V.peers || []).forEach(function (p) { tiles.appendChild(voiceTile(p.user_id, false, p)); });
+    wrap.appendChild(tiles);
+    var ctl = el('div', 'vctl');
+    var mb = el('button', 'btn-s', V.muted ? 'شغّل المايك' : 'اكتم المايك');
+    mb.type = 'button';
+    mb.id = 'voiceMute';
+    if (!V.local) mb.disabled = true;
+    mb.addEventListener('click', async function () {
+      V.muted = !V.muted;
+      if (V.local) V.local.getAudioTracks().forEach(function (t) { t.enabled = !V.muted; });
+      await vPublish();
+      roomsRender();
+    });
+    ctl.appendChild(mb);
+    wrap.appendChild(ctl);
+    return wrap;
+  }
+
+  function vMaybeStart() {
+    var room = null;
+    for (var i = 0; i < ROOM.list.length; i++) if (ROOM.list[i].id === ROOM.open) room = ROOM.list[i];
+    if (!room) { if (V.room) vStop(); return; }
+    if (room.kind === 'voice') { if (V.room !== room.id) vStart(room.id); }
+    else if (V.room) vStop();
   }
 
   /* ---------------- boot ---------------- */
