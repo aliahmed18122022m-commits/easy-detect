@@ -374,6 +374,7 @@
     <a href="#/grammar" data-r="grammar">القواعد</a>
     <a href="#/quiz" data-r="quiz">الاختبار</a>
     <a href="#/progress" data-r="progress">تقدمي</a>
+    <a href="#/assistant" data-r="assistant">المساعد</a>
     <a href="#/community" data-r="community">المجتمع</a>
     <a href="#/admin" data-r="admin" id="navAdmin" hidden style="display:none">الأدمن</a>
   </div>
@@ -653,6 +654,35 @@
       </form>
       <div class="dmgate" id="dmGate" hidden>عشان تبعت للأدمن لازم تدخل الأول. <a id="dmGateLink">ادخل من هنا</a></div>
       <div class="status" id="dmStatus"></div>
+    </div>
+  </div>
+</section>
+</div>
+
+
+<div class="page" data-route="assistant">
+<section id="assistant">
+  <style>
+  #assistant .amsgs{display:flex;flex-direction:column;gap:10px;max-height:52vh;overflow:auto;padding:6px 2px;margin-bottom:12px}
+  #assistant .am{max-width:82%;padding:11px 14px;border-radius:16px;line-height:1.75;font-size:.95rem;border:1px solid rgba(255,255,255,.07)}
+  #assistant .am.me{align-self:flex-start;background:rgba(255,138,58,.14);border-color:rgba(255,138,58,.35)}
+  #assistant .am.bot{align-self:flex-end;background:rgba(255,255,255,.05)}
+  #assistant .am.sys{align-self:center;max-width:100%;background:none;border:0;color:var(--dim);font-size:.85rem;text-align:center}
+  #assistant .ain{display:flex;gap:8px;align-items:center}
+  #assistant .ain input{flex:1;padding:12px 14px;border-radius:14px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.04);color:inherit;font:inherit}
+  #assistant .ain input:focus{outline:none;border-color:rgba(255,138,58,.6)}
+  #assistant .astatus{min-height:20px;font-size:.85rem;color:var(--dim);margin-top:8px}
+  </style>
+  <div class="wrap">
+    <div class="shead"><h2>المساعد</h2><span class="shint" id="asstCourse">بنساعدك في الألماني</span></div>
+    <p class="gnote rv" id="asstEmpty">اسألني عن أي كلمة أو قاعدة في الكورس اللي بتتعلمه، وأنا أشرحلك بالعربي وبأمثلة من نفس اللغة.</p>
+    <div class="glass rv" style="padding:16px">
+      <div class="amsgs" id="asstMsgs"></div>
+      <div class="ain">
+        <input id="asstIn" type="text" autocomplete="off" placeholder="اكتب سؤالك هنا…" aria-label="سؤالك">
+        <button class="btn primary" id="asstSend" type="button">ابعت</button>
+      </div>
+      <div class="astatus" id="asstStatus"></div>
     </div>
   </div>
 </section>
@@ -1170,7 +1200,7 @@ $('#reset').addEventListener('click', () => {
   save(); renderOverview(); renderWeak(); renderQuizMeta();
 });
 
-const ROUTES = ['home', 'words', 'topics', 'basics', 'alphabet', 'verbs', 'grammar', 'quiz', 'progress', 'community', 'admin'];
+const ROUTES = ['home', 'words', 'topics', 'basics', 'alphabet', 'verbs', 'grammar', 'quiz', 'assistant', 'progress', 'community', 'admin'];
 const pages = [...document.querySelectorAll('.page')];
 const navLinks = [...document.querySelectorAll('#nav a')];
 function route(){
@@ -1197,6 +1227,6 @@ window.__DQ = { newQuestion, answer, pool, store: () => store, speak };
 </script>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script>window.DG_BUILD='b06909959747bf303e9188b00d04dd83';document.write('<scr' + 'ipt src="social.js?v=' + (window.DG_BUILD==='__BUILD__'?Date.now():window.DG_BUILD) + '"><\/scr' + 'ipt>');</script>
+<script>window.DG_BUILD='49959ec4a28b51fc8e7dfa42b10b57ef';document.write('<scr' + 'ipt src="social.js?v=' + (window.DG_BUILD==='__BUILD__'?Date.now():window.DG_BUILD) + '"><\/scr' + 'ipt>');</script>
 </body>
   </html>
