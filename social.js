@@ -3457,11 +3457,36 @@
 
   function homeApplySoon() {
     [0, 80, 250].forEach(function (ms) {
-      setTimeout(function () { try { homeTag(); homeApply(); } catch (e) {} }, ms);
+      setTimeout(function () { try { homeTag(); homeApply(); homeStatsApply(); } catch (e) {} }, ms);
     });
   }
 
+  function homeStatsApply() {
+    try {
+      var f = B_FILE || null;
+      var vb = document.querySelector('#stVerbs');
+      if (vb) {
+        var nv = (f && f.verbs && f.verbs.length) ? f.verbs.length : null;
+        if (nv) vb.textContent = nv;
+        else if (f && f.stats && f.stats.verbs) vb.textContent = f.stats.verbs;
+      }
+      var wb = document.querySelector('#stWords');
+      if (wb) {
+        var nw = document.querySelectorAll('#words .wcard').length;
+        if (nw) wb.textContent = nw;
+        else if (f && f.stats && f.stats.words) wb.textContent = f.stats.words;
+      }
+      var lb = document.querySelector('#stLetters');
+      if (lb) {
+        var nl = document.querySelectorAll('#alphabet .lcard').length;
+        if (nl) lb.textContent = nl;
+        else if (f && f.stats && f.stats.letters) lb.textContent = f.stats.letters;
+      }
+    } catch (e) {}
+  }
+
   function homeApply() {
+    homeStatsApply();
     var blocks = B_FILE && B_FILE.home;
     if (!blocks || !blocks.length) return;
     var sec = document.querySelector('.page[data-route="home"]');
