@@ -1321,7 +1321,7 @@
   socialPaint = function () { _socPaint(); panelPaint(); try { roomsRoute(); } catch (e) {} };
 
   /* ---------------- rooms (stage 3c) ---------------- */
-  var ROOM = { list: [], mine: {}, members: {}, open: null, msgs: [], names: {}, pending: {}, chan: null, busy: false, form: false, page: false, lang: null, chipsAll: false, onlyFree: false, sortNew: true, menu: null, enteredAt: 0, loaded: false, openRoom: null, hb: null, hbAt: 0, pres: null };
+  var ROOM = { list: [], mine: {}, members: {}, open: null, msgs: [], names: {}, pending: {}, chan: null, busy: false, form: false, page: false, lang: null, chipsAll: false, onlyFree: false, sortNew: true, menu: null, enteredAt: 0, loaded: false, openRoom: null, hb: null, hbAt: 0, pres: null, liveChan: null, liveT: null };
   var RLEVELS = [['any', 'الكل'], ['beginner', 'مبتدئ'], ['intermediate', 'متوسط'], ['advanced', 'متقدم']];
 
   function roomLevelLabel(k) {
@@ -1357,6 +1357,19 @@
         }
       });
   }
+  function roomsLiveStart() {
+    if (ROOM.liveChan || !sb) return;
+    try {
+      ROOM.liveChan = sb.channel('rooms-members-live')
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'room_members' }, function () {
+          if (ROOM.view === 'room') return;
+          if (ROOM.liveT) clearTimeout(ROOM.liveT);
+          ROOM.liveT = setTimeout(function () { roomsLoad(); }, 700);
+        })
+        .subscribe();
+    } catch (e) { ROOM.liveChan = null; }
+  }
+
   function roomHeartbeatStart() {
     roomHeartbeatStop();
     roomTouch();
@@ -1605,7 +1618,7 @@
     var lang = el('div', 'rclang');
     lang.appendChild(el('span', 'rclangname', r.language || 'أخرى'));
     lang.appendChild(el('span', 'rclevel', roomLevelLabel(r.level)));
-    if (r.kind === 'voice') lang.appendChild(el('span', 'rckind', '🎙'));
+    lang.appendChild(el('span', r.kind === 'voice' ? 'rckind' : 'rckind off', r.kind === 'voice' ? '🎙 صوتية' : 'نصية'));
     top.appendChild(lang);
     if (state.session && r.owner_id === state.session.user.id) {
       var gear = el('button', 'rcgear', '⚙');
@@ -1648,7 +1661,8 @@
     if (full && !ROOM.mine[r.id]) {
       card.appendChild(el('div', 'rcfull', 'الغرفة مليانة'));
     } else {
-      var jb = el('button', 'rcjoin', ROOM.mine[r.id] ? 'ادخل الغرفة' : 'انضم واتكلم');
+      var jbLabel = r.kind === 'voice' ? (ROOM.mine[r.id] ? 'ادخل الغرفة' : 'انضم واتكلم') : (ROOM.mine[r.id] ? 'ادخل الشات' : 'انضم للشات');
+      var jb = el('button', 'rcjoin', jbLabel);
       jb.type = 'button';
       jb.setAttribute('data-join', String(r.id));
       jb.addEventListener('click', function () {
@@ -1672,6 +1686,18 @@
       card.appendChild(menu);
     }
     return card;
+  }
+
+  async function roomSetKind(id, kind) {
+    if (!state.session) return;
+    var r = await sb.from('rooms').update({ kind: kind }).eq('id', id).eq('owner_id', state.session.user.id);
+    if (r.error) {
+      var act0 = document.getElementById('rrActions');
+      if (act0) act0.appendChild(el('div', 'verr', 'مش قادر أغيّر نوع الغرفة: ' + r.error.message));
+      return;
+    }
+    await roomsLoad();
+    if (ROOM.open === id) { vMaybeStart(); roomPageRender(); }
   }
 
   async function roomClose(id) {
@@ -2207,7 +2233,7 @@
 
 
   /* ---------------- room page (its own route) ---------------- */
-  var RR = { vidFor: null, clock: null };
+  var RR = { vidFor: null, clock: null, pres: null, presIds: {}, presOk: false };
 
   function rrStartClock() {
     rrStopClock();
@@ -2373,6 +2399,38 @@
     return V.vstreams[id] || null;
   }
 
+  function roomPresenceStart() {
+    roomPresenceStop();
+    if (!ROOM.open || !state.session || !sb) return;
+    var uid = state.session.user.id;
+    var rid = ROOM.open;
+    var ch = null;
+    try { ch = sb.channel('presence-room-' + rid, { config: { presence: { key: uid } } }); } catch (e) { return; }
+    RR.pres = ch;
+    var sync = function () {
+      try { RR.presIds = ch.presenceState() || {}; } catch (e) { RR.presIds = {}; }
+      roomPageRender();
+    };
+    ch.on('presence', { event: 'sync' }, sync)
+      .on('presence', { event: 'join' }, sync)
+      .on('presence', { event: 'leave' }, sync)
+      .subscribe(function (status) {
+        if (status === 'SUBSCRIBED') {
+          RR.presOk = true;
+          try { ch.track({ user_id: uid, at: Date.now() }); } catch (e) {}
+          roomPageRender();
+        }
+      });
+  }
+  function roomPresenceStop() {
+    var ch = RR.pres;
+    RR.pres = null; RR.presIds = {}; RR.presOk = false;
+    if (!ch) return;
+    try { ch.untrack(); } catch (e) {}
+    try { sb.removeChannel(ch); } catch (e) {}
+  }
+  function rrPresenceIds() { return Object.keys(RR.presIds || {}); }
+
   function rrConnState() {
     if (!V.room) return 'idle';
     var ids = Object.keys(V.pcs);
@@ -2400,6 +2458,7 @@
     if (nm) nm.textContent = room ? room.title : 'غرفة';
     var sub = document.getElementById('rrSub');
     var liveN = room ? (ROOM.members[room.id] || []).length : 0;
+    if (RR.presOk) liveN = Math.max(1, rrPresenceIds().length);
     if (sub) sub.textContent = room ? [voice ? 'صوتية' : 'نصية', room.language || '', roomLevelLabel(room.level), liveN + '/' + (room.capacity || 0)].filter(Boolean).join(' · ') : '';
     var tm = document.getElementById('rrTimer');
     if (tm) tm.textContent = rrFmt(ROOM.enteredAt ? Date.now() - ROOM.enteredAt : 0);
@@ -2426,7 +2485,12 @@
 
     var ids = [];
     if (me) ids.push(me);
-    (V.peers || []).forEach(function (p) { if (p.user_id !== me) ids.push(p.user_id); });
+    (V.peers || []).forEach(function (p) { if (p.user_id !== me && ids.indexOf(p.user_id) < 0) ids.push(p.user_id); });
+    if (voice && RR.presOk) {
+      ids = [];
+      if (me) ids.push(me);
+      rrPresenceIds().forEach(function (k) { if (ids.indexOf(k) < 0) ids.push(k); });
+    }
     if (!voice && room && ROOM.members[room.id]) {
       ids = ROOM.members[room.id].map(function (m) { return m.id; });
     }
@@ -2507,7 +2571,23 @@
         retry.addEventListener('click', function () { retry.disabled = true; vGo(); });
         act.appendChild(retry);
       }
-      if (!voice) act.appendChild(el('div', 'pnote', 'دي غرفة نصية: الكلام بالكتابة في الشات تحت. الصوت والكاميرا في الغرف الصوتية.'));
+      if (!voice) {
+        var tb = el('div', 'rrtextnote');
+        tb.id = 'rrTextNote';
+        tb.appendChild(el('div', 'rrtexttitle', 'دي غرفة نصية — مفيش صوت ولا كاميرا فيها'));
+        tb.appendChild(el('div', 'rrtextsub', 'الكلام هنا بالكتابة في الشات تحت. عشان تتكلم بالصوت، حوّلها لغرفة صوتية.'));
+        act.appendChild(tb);
+        if (room && me && room.owner_id === me) {
+          var mk = el('button', 'btn primary', 'حوّلها لغرفة صوتية');
+          mk.type = 'button'; mk.id = 'rrMakeVoice';
+          mk.addEventListener('click', async function () {
+            mk.disabled = true;
+            mk.textContent = 'بيحوّلها…';
+            await roomSetKind(room.id, 'voice');
+          });
+          act.appendChild(mk);
+        }
+      }
       if (V.camErr) act.appendChild(el('div', 'verr', V.camErr));
     }
 
@@ -2678,6 +2758,7 @@
     await roomsLoad();
     roomsRender();
     roomHeartbeatStart();
+    roomPresenceStart();
     vMaybeStart();
     roomPageRender();
   }
@@ -2686,6 +2767,7 @@
     var id = ROOM.open;
     rrStopClock();
     roomHeartbeatStop();
+    roomPresenceStop();
     await vStop();
     if (id && state.session) {
       try { await sb.from('room_members').delete().eq('room_id', id).eq('user_id', state.session.user.id); } catch (e) {}
@@ -2717,7 +2799,7 @@
   function roomPageUnloadWire() {
     if (window.__rrUnloadWired) return;
     window.__rrUnloadWired = true;
-    window.addEventListener('pagehide', function () { roomHeartbeatStop(); roomLeaveBeacon(); });
+    window.addEventListener('pagehide', function () { roomHeartbeatStop(); roomPresenceStop(); roomLeaveBeacon(); });
     document.addEventListener('visibilitychange', function () {
       if (document.visibilityState === 'visible' && ROOM.open && ROOM.view === 'room') { roomTouch(); }
     });
@@ -2812,6 +2894,10 @@
       '.rrsub{font-size:13px;color:#9a9a9a}',
       '.rrsub.bad{color:#ffb4b4}',
       '.rcempty{font-size:11px;color:#8d8d8d;margin:6px 0 2px}',
+      '.rrtextnote{background:rgba(255,106,26,.10);border:1px solid rgba(255,106,26,.35);border-radius:14px;padding:14px 16px;margin:0 auto 12px;max-width:520px;text-align:center}',
+      '.rrtexttitle{font-weight:700;color:#ffb27a;margin-bottom:6px}',
+      '.rrtextsub{font-size:13px;color:#b9b9b9;line-height:1.7}',
+      '.rckind.off{color:#8d8d8d}',
       '.rractions{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}',
       '.rrtiles{display:flex;gap:10px;overflow-x:auto;padding:2px 0 6px;justify-content:center}',
       '.rrtile{flex:0 0 106px;display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 8px;border-radius:16px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08)}',
@@ -2896,7 +2982,7 @@
       }
     }
     ROOM.page = on;
-    if (on) { panelCss(); roomsLoad(); }
+    if (on) { panelCss(); roomsLiveStart(); roomsLoad(); }
     else if (V.room && routeName().indexOf('room/') !== 0) { vStop(); }
   }
 
