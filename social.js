@@ -3359,36 +3359,53 @@
     fr: [['بالألماني','بالفرنساوي'],['الألماني','الفرنساوي'],['ألماني','فرنساوي']],
     es: [['بالألماني','بالإسباني'],['الألماني','الإسباني'],['ألماني','إسباني']]
   };
-  var LWORD_ROOTS = ['.brand', '.gnote', '.step p', '#q'];
+  var LWORD_EN = { fr: 'French', es: 'Spanish', de: 'German' };
+  var LWORD_ROOTS = ['.brand', '.gnote', '.step p', '#q', '#hero', '#hero h1', '#hero h1 em', '#hero .lede', '#hero .kicker'];
   var _lwOrig = null;
-  function langWordPaint() {
+  function lwRoots() {
     var roots = [];
     LWORD_ROOTS.forEach(function (sel) {
       var n = document.querySelectorAll(sel);
-      for (var i = 0; i < n.length; i++) roots.push(n[i]);
+      for (var i = 0; i < n.length; i++) if (roots.indexOf(n[i]) < 0) roots.push(n[i]);
     });
-    if (!_lwOrig) _lwOrig = [];
-    if (!_lwOrig.length) {
-      roots.forEach(function (r) {
-        var w = document.createTreeWalker(r, NodeFilter.SHOW_TEXT, null, false), t;
-        while ((t = w.nextNode())) _lwOrig.push([t, t.nodeValue]);
-      });
+    return roots;
+  }
+  function lwWalk(root, fn) {
+    var w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null, false), t;
+    while ((t = w.nextNode())) fn(t);
+  }
+  function langWordPaint() {
+    var q0 = document.getElementById('q');
+    if (I18N.lang === 'en') {
+      if (q0) {
+        if (!q0.dataset.origPh && q0.getAttribute('placeholder')) q0.dataset.origPh = q0.getAttribute('placeholder');
+        q0.setAttribute('placeholder', 'Search in Arabic or ' + (LWORD_EN[SITE_LANG] || 'German') + '\u2026');
+      }
+      return;
     }
     var map = LWORD[SITE_LANG] || null;
-    _lwOrig.forEach(function (pair) {
-      var t = pair[0], orig = pair[1], v = orig;
-      if (map) map.forEach(function (m) { v = v.split(m[0]).join(m[1]); });
-      if (t.nodeValue !== v) t.nodeValue = v;
-    });
+    var sel = '.gnote, .step p';
+    var nodes = document.querySelectorAll(sel);
+    if (!window._lwOrig) window._lwOrig = new WeakMap();
+    for (var i = 0; i < nodes.length; i++) {
+      var w = document.createTreeWalker(nodes[i], NodeFilter.SHOW_TEXT, null, false), t;
+      while ((t = w.nextNode())) {
+        if (!window._lwOrig.has(t)) window._lwOrig.set(t, t.nodeValue);
+        var v = window._lwOrig.get(t);
+        if (map) map.forEach(function (m) { v = v.split(m[0]).join(m[1]); });
+        if (t.nodeValue !== v) t.nodeValue = v;
+      }
+    }
     var q = document.getElementById('q');
-    if (q && q.getAttribute('placeholder')) {
-      if (!q.dataset.origPh) q.dataset.origPh = q.getAttribute('placeholder');
+    if (q) {
+      if (!q.dataset.origPh && q.getAttribute('placeholder')) q.dataset.origPh = q.getAttribute('placeholder');
       var ph = q.dataset.origPh;
-      if (map) map.forEach(function (m) { ph = ph.split(m[0]).join(m[1]); });
-      q.setAttribute('placeholder', ph);
+      if (ph) {
+        if (map) map.forEach(function (m) { ph = ph.split(m[0]).join(m[1]); });
+        q.setAttribute('placeholder', ph);
+      }
     }
   }
-
   function brandPaint() {
     var b = document.querySelector('.brand b');
     if (b) b.textContent = LANG_NAMES[SITE_LANG] || 'Deutsch';
