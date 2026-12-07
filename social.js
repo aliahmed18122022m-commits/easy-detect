@@ -1226,7 +1226,7 @@
   socialPaint = function () { _socPaint(); panelPaint(); };
 
   /* ---------------- rooms (stage 3c) ---------------- */
-  var ROOM = { list: [], mine: {}, open: null, msgs: [], names: {}, chan: null, busy: false, form: false };
+  var ROOM = { list: [], mine: {}, open: null, msgs: [], names: {}, pending: {}, chan: null, busy: false, form: false };
   var RLEVELS = [['any', 'الكل'], ['beginner', 'مبتدئ'], ['intermediate', 'متوسط'], ['advanced', 'متقدم']];
 
   function roomLevelLabel(k) {
@@ -1392,12 +1392,27 @@
     ROOM.msgs = (r.data || []);
     var ids = {};
     ROOM.msgs.forEach(function (m) { ids[m.user_id] = true; });
+    var mm = await sb.from('room_members').select('user_id').eq('room_id', id);
+    ((mm.data) || []).forEach(function (x) { ids[x.user_id] = true; });
     var keys = Object.keys(ids).filter(function (k) { return !ROOM.names[k]; });
     if (keys.length) {
       var p = await sb.from('profiles_public').select('id,display_name,avatar_url').in('id', keys);
       ((p.data) || []).forEach(function (x) { ROOM.names[x.id] = x; });
     }
     roomsRender();
+  }
+
+  function roomFillNames() {
+    var miss = {};
+    ROOM.msgs.forEach(function (m) { if (!ROOM.names[m.user_id] && !ROOM.pending[m.user_id]) miss[m.user_id] = true; });
+    var keys = Object.keys(miss);
+    if (!keys.length) return;
+    keys.forEach(function (k) { ROOM.pending[k] = true; });
+    sb.from('profiles_public').select('id,display_name,avatar_url').in('id', keys).then(function (p) {
+      ((p.data) || []).forEach(function (x) { ROOM.names[x.id] = x; });
+      keys.forEach(function (k) { delete ROOM.pending[k]; });
+      roomsRender();
+    });
   }
 
   function roomUnsubscribe() {
@@ -1490,6 +1505,7 @@
     var st2 = el('div', 'status');
     st2.id = 'roomStatus2';
     box.appendChild(st2);
+    roomFillNames();
     setTimeout(function () { var m = document.getElementById('roomMsgs'); if (m) m.scrollTop = m.scrollHeight; }, 30);
   }
 
