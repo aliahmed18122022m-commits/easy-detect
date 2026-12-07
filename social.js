@@ -988,6 +988,8 @@
     var css = [
       '.fab{position:fixed;left:16px;bottom:18px;z-index:80;width:58px;height:58px;border-radius:50%;border:none;cursor:pointer;background:linear-gradient(180deg,#ff8a3d,#ff6a1a);box-shadow:0 10px 26px rgba(255,106,26,.35);display:flex;align-items:center;justify-content:center;font-size:24px;color:#1a0d05}',
       '.fab:active{transform:scale(.96)}',
+      '.fab.up{bottom:104px}',
+      '@media(max-width:520px){.fab{left:12px;bottom:calc(14px + env(safe-area-inset-bottom,0px))}.fab.up{bottom:calc(96px + env(safe-area-inset-bottom,0px))}.panel .psheet{height:min(86vh,720px)}}',
       '.fabbadge{position:absolute;top:-4px;right:-4px;min-width:20px;height:20px;border-radius:10px;background:#ff2d55;color:#fff;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;padding:0 5px}',
       '.fabbadge[hidden]{display:none}',
       '.panel{position:fixed;inset:0;z-index:95;display:flex;align-items:flex-end;justify-content:center}',
@@ -2526,6 +2528,8 @@
         }
         v.muted = !!isMeActive;
         if (RR.vidFor !== active) { try { v.srcObject = stream; } catch (e) {} RR.vidFor = active; }
+        var _fab = document.getElementById('circleBtn');
+        if (_fab) _fab.style.display = fsOn ? 'none' : '';
         if (fsOn && !document.getElementById('rrFsClose')) {
           var fx = el('button', 'rrfsx', '✕');
           fx.type = 'button'; fx.id = 'rrFsClose'; fx.title = 'اقفل العرض الكبير';
@@ -2900,7 +2904,7 @@
       if (others[i].id !== 'pageRoom') others[i].classList.remove('on');
     }
     var fab = document.getElementById('circleBtn');
-    if (fab) fab.style.display = 'none';
+    if (fab) { fab.style.display = ''; fab.classList.add('up'); }
     var navLink = document.querySelector('#nav .inner a[data-r="rooms"]');
     if (navLink) {
       var links = document.querySelectorAll('#nav .inner a');
@@ -3056,7 +3060,7 @@
       }
     }
     var fab = document.getElementById('circleBtn');
-    if (fab) fab.style.display = on ? 'none' : '';
+    if (fab) { fab.style.display = ''; fab.classList.toggle('up', !!on); }
     var myLink = document.querySelector('#nav .inner a[data-r="rooms"]');
     if (myLink) {
       if (on) {
