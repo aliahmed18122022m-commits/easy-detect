@@ -3227,7 +3227,11 @@
     B_LOADING = true;
     var url = (LANG_FILES[SITE_LANG] || 'de.json');
     fetch(url, { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
-      B_FILE = j; B_LOADING = false; paintBasics(wrap); try { verbsRender(); } catch (e) {}
+      B_FILE = j; B_LOADING = false; try { homeTag(); } catch (e) {}; try { homeApply(); } catch (e) {};
+      try {
+        (j.home || []).forEach(function (b2) { if (b2 && b2.ar && b2.en) I18N.dict[b2.ar] = b2.en; });
+        if (I18N.lang === 'en') { try { i18nEl(document.body); } catch (e) {} }
+      } catch (e) {} paintBasics(wrap); try { verbsRender(); } catch (e) {}
     }).catch(function (e) { B_LOADING = false; });
   }
   function paintBasics(wrap) {
@@ -3258,6 +3262,8 @@
     }
     try { basicsRender(I18N.lang); } catch (e) {}
     try { brandPaint(); } catch (e) {}
+    try { homeApply(); } catch (e) {}
+    try { homeApplySoon(); } catch (e) {}
   }
 
   var I18N_RULES = [
@@ -3364,7 +3370,7 @@
     es: [['بالألماني','بالإسباني'],['الألماني','الإسباني'],['ألماني','إسباني']]
   };
   var LWORD_EN = { fr: 'French', es: 'Spanish', de: 'German' };
-  var LWORD_ROOTS = ['.brand', '.gnote', '.step p', '#q', '#hero', '#hero h1', '#hero h1 em', '#hero .lede', '#hero .kicker'];
+  var LWORD_ROOTS = ['.brand', '.gnote', '.step p', '#q'];
   var _lwOrig = null;
   function lwRoots() {
     var roots = [];
@@ -3410,6 +3416,63 @@
       }
     }
   }
+
+  function homeResolve(root, k) {
+    var parts = String(k || '').split('>'), cur = root;
+    for (var i = 0; i < parts.length; i++) {
+      var p = parts[i], m = /^([a-z0-9]+)(?:#([^:]+))?:nth-child\((\d+)\)$/.exec(p);
+      if (!m) return null;
+      if (i === 0 && cur.tagName && cur.tagName.toLowerCase() === m[1]) continue;
+      var want = parseInt(m[3], 10), found = null;
+      var c = cur.children[want - 1];
+      if (c && c.tagName.toLowerCase() === m[1] && (!m[2] || c.id === m[2])) found = c;
+      if (!found) return null;
+      cur = found;
+    }
+    return cur;
+  }
+
+  var HOME_TAGGED = false;
+  function homeTag() {
+    var blocks = B_FILE && B_FILE.home;
+    if (!blocks || HOME_TAGGED) return;
+    var sec = document.querySelector('.page[data-route="home"]');
+    if (!sec) return;
+    var n = 0;
+    for (var i = 0; i < blocks.length; i++) {
+      var el2 = homeResolve(sec, blocks[i].k);
+      if (!el2) continue;
+      if (!el2.getAttribute('data-hk')) { el2.setAttribute('data-hk', 'h' + i); n++; }
+    }
+    if (n) HOME_TAGGED = true;
+  }
+
+
+  function homeApplySoon() {
+    [0, 80, 250].forEach(function (ms) {
+      setTimeout(function () { try { homeTag(); homeApply(); } catch (e) {} }, ms);
+    });
+  }
+
+  function homeApply() {
+    var blocks = B_FILE && B_FILE.home;
+    if (!blocks || !blocks.length) return;
+    var sec = document.querySelector('.page[data-route="home"]');
+    if (!sec) return;
+    var en = I18N.lang === 'en';
+    for (var i = 0; i < blocks.length; i++) {
+      var b = blocks[i];
+      var el2 = (b.sel ? document.querySelector(b.sel) : null) || document.querySelector('[data-hk="h' + i + '"]') || homeResolve(sec, b.k);
+      if (!el2) continue;
+      var txt = (en && b.en) ? b.en : b.ar;
+      if (!txt) continue;
+      var tn = null;
+      for (var j = 0; j < el2.childNodes.length; j++) { if (el2.childNodes[j].nodeType === 3) { tn = el2.childNodes[j]; break; } }
+      if (tn) { tn.nodeValue = txt; if (en && b.en) { try { I18N_ORIG.set(tn, b.ar); } catch (e) {} } }
+      else el2.textContent = txt;
+    }
+  }
+
   function brandPaint() {
     var b = document.querySelector('.brand b');
     if (b) b.textContent = LANG_NAMES[SITE_LANG] || 'Deutsch';
@@ -3423,6 +3486,7 @@
     if (md && t) md.setAttribute('content', t[I18N.lang === 'en' ? 'en' : 'ar']);
   }
 
+
   function learnSet(lang) {
     if (!LANG_FILES[lang] || lang === SITE_LANG) { learnPaint(); return; }
     SITE_LANG = lang;
@@ -3433,9 +3497,11 @@
     if (wrap) wrap.removeAttribute('data-rendered');
     learnPaint();
     try { brandPaint(); } catch (e) {}
+    try { homeApply(); } catch (e) {}
     try { basicsRender(I18N.lang); } catch (e) {}
     try { paint(); } catch (e) {}
     try { i18nEl(document.body); } catch (e) {}
+    try { homeApplySoon(); } catch (e) {}
   }
   function learnPaint() {
     var bs = document.querySelectorAll('[data-learnbtn]');
@@ -3506,6 +3572,7 @@
       else { b.style.position = 'fixed'; b.style.top = '10px'; b.style.left = '10px'; b.style.zIndex = 90; document.body.appendChild(b); }
     }
     try { learnStyle(); learnInit(); } catch (e) {}
+    try { homeTag(); } catch (e) {}
     try { brandPaint(); } catch (e) {}
   }
 
