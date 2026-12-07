@@ -3107,6 +3107,7 @@
   var LANG_NAMES = { de: 'Deutsch', fr: 'Français', es: 'Español' };
   var SITE_LANG = 'de';
   try { var _sl = localStorage.getItem('dg_learn'); if (_sl && LANG_FILES[_sl]) SITE_LANG = _sl; } catch (e) {}
+  try { window.dgCourseLang = function () { return SITE_LANG; }; } catch (e) {}
   var B_FILE = null, B_LOADING = false, B_AR = null;
   function bLoc(o) {
     if (o == null) return '';
