@@ -3484,7 +3484,7 @@
 
   function homeApplySoon() {
     [0, 80, 250].forEach(function (ms) {
-      setTimeout(function () { try { homeTag(); homeApply(); homeStatsApply(); grammarApply(); topicsApply(); } catch (e) {} }, ms);
+      setTimeout(function () { try { homeTag(); homeApply(); homeStatsApply(); grammarApply(); topicsApply(); wordsApply(); } catch (e) {} }, ms);
     });
   }
 
@@ -3540,6 +3540,25 @@
       else node.textContent = txt;
     }
     var pr = document.querySelectorAll('#topics .pron-line, #topiclist .pron-line');
+    for (i = 0; i < pr.length; i++) pr[i].style.display = (f.lang === 'de') ? '' : 'none';
+  }
+
+  function wordsApply() {
+    var f = B_FILE || null;
+    if (!f) return;
+    var list = f.words || [];
+    for (var i = 0; i < list.length; i++) {
+      var b = list[i];
+      var node = null;
+      try { node = document.querySelector(String(b.k).replace(/^words\./, '')); } catch (e) { node = null; }
+      if (!node) continue;
+      var target = node.parentNode ? node.parentNode.querySelector('.de') : null;
+      if (!target) continue;
+      if (target.__wOrig === undefined) target.__wOrig = target.textContent;
+      if (b.lat) { target.textContent = b.lat; target.dir = 'ltr'; target.lang = (f.lang || 'fr'); }
+      else { target.textContent = target.__wOrig; }
+    }
+    var pr = document.querySelectorAll('#words .pron-line, #wordlist .pron-line');
     for (i = 0; i < pr.length; i++) pr[i].style.display = (f.lang === 'de') ? '' : 'none';
   }
 
