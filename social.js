@@ -3652,6 +3652,30 @@
     x = x.replace(/\*/g, '');
     return x;
   }
+  function asstCells(row) {
+    var s2 = row.replace(/^\|/, '').replace(/\|$/, '');
+    var out = [], cur = '', i;
+    for (i = 0; i < s2.length; i++) {
+      if (s2.charAt(i) === '|') { out.push(cur); cur = ''; } else cur += s2.charAt(i);
+    }
+    out.push(cur);
+    return out;
+  }
+  function asstTable(rows) {
+    var body = rows.slice(1), i, cells, r;
+    if (body.length && /^\s*\|?[\s:\-|]+\|?\s*$/.test(body[0])) body = body.slice(1);
+    var h = '<table class="amtab"><thead><tr>';
+    cells = asstCells(rows[0]);
+    for (i = 0; i < cells.length; i++) h += '<th>' + asstInline(cells[i].replace(/^\s+|\s+$/g, '')) + '</th>';
+    h += '</tr></thead><tbody>';
+    for (r = 0; r < body.length; r++) {
+      cells = asstCells(body[r]);
+      h += '<tr>';
+      for (i = 0; i < cells.length; i++) h += '<td>' + asstInline(cells[i].replace(/^\s+|\s+$/g, '')) + '</td>';
+      h += '</tr>';
+    }
+    return h + '</tbody></table>';
+  }
   function asstMd(src) {
     var text = String(src == null ? '' : src).replace(/\r\n?/g, '\n');
     var lines = text.split('\n');
@@ -3659,6 +3683,20 @@
     var inList = false;
     for (var i = 0; i < lines.length; i++) {
       var trimmed = lines[i].replace(/^\s+/, '').replace(/\s+$/, '');
+      if (trimmed.charAt(0) === '|' && trimmed.charAt(trimmed.length - 1) === '|') {
+        var trows = [], j = i;
+        while (j < lines.length) {
+          var t2 = lines[j].replace(/^\s+/, '').replace(/\s+$/, '');
+          if (!(t2.charAt(0) === '|' && t2.charAt(t2.length - 1) === '|')) break;
+          trows.push(t2); j++;
+        }
+        if (trows.length > 1) {
+          if (inList) { html += '</ul>'; inList = false; }
+          html += asstTable(trows);
+          i = j - 1;
+          continue;
+        }
+      }
       var m = trimmed.match(/^(?:[*\-\u2022]|\d+[.)])\s+(.*)$/);
       if (m) {
         if (!inList) { html += '<ul>'; inList = true; }
