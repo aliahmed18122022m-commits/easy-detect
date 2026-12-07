@@ -1,0 +1,3537 @@
+{
+ "lang": "de",
+ "name": "Deutsch",
+ "native_name": "Deutsch",
+ "dir": "ltr",
+ "version": 1,
+ "basics": {
+  "blocks": [
+   {
+    "id": "personalpronomen",
+    "title": "Personalpronomen",
+    "bar": {
+     "ar": "الضمائر",
+     "en": "Pronouns"
+    },
+    "count": {
+     "ar": "9 ضمائر · 3 حالات",
+     "en": "9 pronouns · 3 cases"
+    },
+    "parts": [
+     {
+      "type": "table",
+      "columns": [
+       {
+        "code": null,
+        "label": {
+         "ar": "الضمير",
+         "en": "Pronoun"
+        }
+       },
+       {
+        "code": "Nominativ",
+        "label": {
+         "ar": "فاعل",
+         "en": "subject"
+        }
+       },
+       {
+        "code": "Akkusativ",
+        "label": {
+         "ar": "مفعول به",
+         "en": "direct object"
+        }
+       },
+       {
+        "code": "Dativ",
+        "label": {
+         "ar": "مفعول تاني",
+         "en": "second object"
+        }
+       }
+      ],
+      "rows": [
+       {
+        "label": {
+         "ar": "أنا",
+         "en": "I"
+        },
+        "cells": [
+         {
+          "say": "ich",
+          "text": "ich"
+         },
+         {
+          "say": "mich",
+          "text": "mich"
+         },
+         {
+          "say": "mir",
+          "text": "mir"
+         }
+        ]
+       },
+       {
+        "label": {
+         "ar": "أنت",
+         "en": "you"
+        },
+        "cells": [
+         {
+          "say": "du",
+          "text": "du"
+         },
+         {
+          "say": "dich",
+          "text": "dich"
+         },
+         {
+          "say": "dir",
+          "text": "dir"
+         }
+        ]
+       },
+       {
+        "label": {
+         "ar": "هو",
+         "en": "he"
+        },
+        "cells": [
+         {
+          "say": "er",
+          "text": "er"
+         },
+         {
+          "say": "ihn",
+          "text": "ihn"
+         },
+         {
+          "say": "ihm",
+          "text": "ihm"
+         }
+        ]
+       },
+       {
+        "label": {
+         "ar": "هي",
+         "en": "she"
+        },
+        "cells": [
+         {
+          "say": "sie",
+          "text": "sie"
+         },
+         {
+          "say": "sie",
+          "text": "sie"
+         },
+         {
+          "say": "ihr",
+          "text": "ihr"
+         }
+        ]
+       },
+       {
+        "label": {
+         "ar": "هو / هي (لحاجة)",
+         "en": "it (for a thing)"
+        },
+        "cells": [
+         {
+          "say": "es",
+          "text": "es"
+         },
+         {
+          "say": "es",
+          "text": "es"
+         },
+         {
+          "say": "ihm",
+          "text": "ihm"
+         }
+        ]
+       },
+       {
+        "label": {
+         "ar": "إحنا",
+         "en": "we"
+        },
+        "cells": [
+         {
+          "say": "wir",
+          "text": "wir"
+         },
+         {
+          "say": "uns",
+          "text": "uns"
+         },
+         {
+          "say": "uns",
+          "text": "uns"
+         }
+        ]
+       },
+       {
+        "label": {
+         "ar": "أنتم",
+         "en": "you (plural)"
+        },
+        "cells": [
+         {
+          "say": "ihr",
+          "text": "ihr"
+         },
+         {
+          "say": "euch",
+          "text": "euch"
+         },
+         {
+          "say": "euch",
+          "text": "euch"
+         }
+        ]
+       },
+       {
+        "label": {
+         "ar": "هم",
+         "en": "they"
+        },
+        "cells": [
+         {
+          "say": "sie",
+          "text": "sie"
+         },
+         {
+          "say": "sie",
+          "text": "sie"
+         },
+         {
+          "say": "ihnen",
+          "text": "ihnen"
+         }
+        ]
+       },
+       {
+        "label": {
+         "ar": "حضرتك (رسمي)",
+         "en": "you (formal)"
+        },
+        "cells": [
+         {
+          "say": "Sie",
+          "text": "Sie"
+         },
+         {
+          "say": "Sie",
+          "text": "Sie"
+         },
+         {
+          "say": "Ihnen",
+          "text": "Ihnen"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "type": "label",
+      "text": {
+       "ar": "مثال على كل حالة",
+       "en": "An example of each case"
+      }
+     },
+     {
+      "type": "line",
+      "say": "Ich bin müde.",
+      "de": "Ich bin müde.",
+      "tr": {
+       "ar": "أنا تعبان.",
+       "en": "I am tired."
+      }
+     },
+     {
+      "type": "line",
+      "say": "Er liebt mich.",
+      "de": "Er liebt mich.",
+      "tr": {
+       "ar": "هو بيحبني.",
+       "en": "He loves me."
+      }
+     },
+     {
+      "type": "line",
+      "say": "Sie hilft mir.",
+      "de": "Sie hilft mir.",
+      "tr": {
+       "ar": "هي بتساعدني.",
+       "en": "She helps me."
+      }
+     },
+     {
+      "type": "note",
+      "text": {
+       "ar": "الحالة الأولى (Nominativ) للفاعل، والتانية (Akkusativ) للمفعول به، والتالتة (Dativ) بتيجي مع أفعال زي helfen (يساعد) وgeben (يدّي) ومع حروف زي mit وbei. لاحظ إن er بتبقى ihn / ihm، وsie (هي) بتبقى sie / ihr.",
+       "en": "The first case (Nominativ) is for the subject, the second (Akkusativ) for the direct object, and the third (Dativ) comes with verbs like helfen (to help) and geben (to give) and with prepositions like mit and bei. Notice that er becomes ihn / ihm, and sie (she) becomes sie / ihr."
+      }
+     }
+    ]
+   },
+   {
+    "id": "konjugation",
+    "title": "Konjugation",
+    "bar": {
+     "ar": "تصريف الفعل",
+     "en": "Conjugation"
+    },
+    "count": {
+     "ar": "9 ضمائر · [[-e / -st / -t / -en]]",
+     "en": "9 pronouns · [[-e / -st / -t / -en]]"
+    },
+    "parts": [
+     {
+      "type": "table",
+      "columns": [
+       {
+        "code": null,
+        "label": {
+         "ar": "الضمير",
+         "en": "Pronoun"
+        }
+       },
+       {
+        "code": "Endung",
+        "label": {
+         "ar": "النهاية",
+         "en": "ending"
+        }
+       },
+       {
+        "code": "lernen",
+        "label": {
+         "ar": "التصريف",
+         "en": "conjugation"
+        }
+       }
+      ],
+      "rows": [
+       {
+        "label": {
+         "ar": "أنا",
+         "en": "I"
+        },
+        "cells": [
+         {
+          "say": null,
+          "text": "[[-e]]"
+         },
+         {
+          "say": "lerne",
+          "text": "lerne"
+         }
+        ],
+        "label_say": "ich"
+       },
+       {
+        "label": {
+         "ar": "أنت",
+         "en": "you"
+        },
+        "cells": [
+         {
+          "say": null,
+          "text": "[[-st]]"
+         },
+         {
+          "say": "lernst",
+          "text": "lernst"
+         }
+        ],
+        "label_say": "du"
+       },
+       {
+        "label": {
+         "ar": "هو",
+         "en": "he"
+        },
+        "cells": [
+         {
+          "say": null,
+          "text": "[[-t]]"
+         },
+         {
+          "say": "lernt",
+          "text": "lernt"
+         }
+        ],
+        "label_say": "er"
+       },
+       {
+        "label": {
+         "ar": "هي",
+         "en": "she"
+        },
+        "cells": [
+         {
+          "say": null,
+          "text": "[[-t]]"
+         },
+         {
+          "say": "lernt",
+          "text": "lernt"
+         }
+        ],
+        "label_say": "sie"
+       },
+       {
+        "label": {
+         "ar": "هو / هي (لحاجة)",
+         "en": "it (for a thing)"
+        },
+        "cells": [
+         {
+          "say": null,
+          "text": "[[-t]]"
+         },
+         {
+          "say": "lernt",
+          "text": "lernt"
+         }
+        ],
+        "label_say": "es"
+       },
+       {
+        "label": {
+         "ar": "إحنا",
+         "en": "we"
+        },
+        "cells": [
+         {
+          "say": null,
+          "text": "[[-en]]"
+         },
+         {
+          "say": "lernen",
+          "text": "lernen"
+         }
+        ],
+        "label_say": "wir"
+       },
+       {
+        "label": {
+         "ar": "أنتم",
+         "en": "you (plural)"
+        },
+        "cells": [
+         {
+          "say": null,
+          "text": "[[-t]]"
+         },
+         {
+          "say": "lernt",
+          "text": "lernt"
+         }
+        ],
+        "label_say": "ihr"
+       },
+       {
+        "label": {
+         "ar": "هم",
+         "en": "they"
+        },
+        "cells": [
+         {
+          "say": null,
+          "text": "[[-en]]"
+         },
+         {
+          "say": "lernen",
+          "text": "lernen"
+         }
+        ],
+        "label_say": "sie"
+       },
+       {
+        "label": {
+         "ar": "حضرتك (رسمي)",
+         "en": "you (formal)"
+        },
+        "cells": [
+         {
+          "say": null,
+          "text": "[[-en]]"
+         },
+         {
+          "say": "lernen",
+          "text": "lernen"
+         }
+        ],
+        "label_say": "Sie"
+       }
+      ],
+      "cls": "konj"
+     },
+     {
+      "type": "label",
+      "text": {
+       "ar": "فعل منتظم: lernen (يتعلّم)",
+       "en": "A regular verb: lernen (to learn)"
+      }
+     },
+     {
+      "type": "line",
+      "say": "Ich lerne Deutsch.",
+      "de": "Ich lerne Deutsch.",
+      "tr": {
+       "ar": "أنا بتعلّم ألماني.",
+       "en": "I am learning German."
+      }
+     },
+     {
+      "type": "line",
+      "say": "Du lernst Deutsch.",
+      "de": "Du lernst Deutsch.",
+      "tr": {
+       "ar": "أنت بتتعلّم ألماني.",
+       "en": "You are learning German."
+      }
+     },
+     {
+      "type": "line",
+      "say": "Er lernt Deutsch.",
+      "de": "Er lernt Deutsch.",
+      "tr": {
+       "ar": "هو بيتعلّم ألماني.",
+       "en": "He is learning German."
+      }
+     },
+     {
+      "type": "line",
+      "say": "Sie lernt Deutsch.",
+      "de": "Sie lernt Deutsch.",
+      "tr": {
+       "ar": "هي بتتعلّم ألماني.",
+       "en": "She is learning German."
+      }
+     },
+     {
+      "type": "line",
+      "say": "Wir lernen Deutsch.",
+      "de": "Wir lernen Deutsch.",
+      "tr": {
+       "ar": "إحنا بنتعلّم ألماني.",
+       "en": "We are learning German."
+      }
+     },
+     {
+      "type": "line",
+      "say": "Ihr lernt Deutsch.",
+      "de": "Ihr lernt Deutsch.",
+      "tr": {
+       "ar": "أنتم بتتعلّموا ألماني.",
+       "en": "You are learning German."
+      }
+     },
+     {
+      "type": "line",
+      "say": "Sie lernen Deutsch.",
+      "de": "Sie lernen Deutsch.",
+      "tr": {
+       "ar": "هم بيتعلّموا ألماني.",
+       "en": "They are learning German."
+      }
+     },
+     {
+      "type": "note",
+      "text": {
+       "ar": "الفعل المنتظم = جذر الفعل + النهاية: [[lern + e / st / t / en]]. er و sie و es و ihr كلهم نهايتهم [[-t]]، و wir و sie (هم) و Sie (حضرتك) نهايتهم [[-en]]. يعني [[Sie lernen Deutsch]] هي نفس صيغة «هم» بالظبط.",
+       "en": "A regular verb = stem + ending: [[lern + e / st / t / en]]. er, sie, es and ihr all take [[-t]], and wir, sie (they) and Sie (formal you) take [[-en]]. So [[Sie lernen Deutsch]] is exactly the same form as «they learn»."
+      }
+     },
+     {
+      "type": "note",
+      "text": {
+       "ar": "لو الجذر خالص بـ [[t]] أو [[d]] بنزوّد [[e]] عشان النطق: [[du arbeitest]]، [[er arbeitet]]. والأفعال الشاذة بتغيّر الحرف في du و er / sie / es بس: [[fahren → du fährst]]، [[sehen → du siehst]].",
+       "en": "When the stem ends in [[t]] or [[d]] we add [[e]] for pronunciation: [[du arbeitest]], [[er arbeitet]]. Strong verbs change their vowel in du and er / sie / es only: [[fahren → du fährst]], [[sehen → du siehst]]."
+      }
+     }
+    ]
+   },
+   {
+    "id": "kasus",
+    "title": "Dativ & Akkusativ",
+    "bar": {
+     "ar": "الحالتين",
+     "en": "The two cases"
+    },
+    "count": {
+     "ar": "2 حالات · [[40]] مثال",
+     "en": "2 cases · [[40]] examples"
+    },
+    "parts": [
+     {
+      "type": "note",
+      "text": {
+       "ar": "**الأكوزاتيف (Akkusativ)** = المفعول به المباشر، يعني الحاجة اللي الفعل واقع عليها. أسهل طريقة تعرفه: اسأل «بيعمل إيه؟ / بيشوف إيه؟».",
+       "en": "**The accusative (Akkusativ)** is the direct object: the thing the verb acts on. The quickest test is to ask «doing what? / seeing what?»."
+      }
+     },
+     {
+      "type": "note",
+      "text": {
+       "ar": "**الداتيف (Dativ)** = المفعول التاني، يعني الشخص اللي الفعل أو الحاجة بتوصله. أسهل طريقة تعرفه: اسأل «بيساعد مين؟ / بيدّي مين؟».",
+       "en": "**The dative (Dativ)** is the second object: the person the action or the thing reaches. The quickest test is to ask «helping whom? / giving to whom?»."
+      }
+     },
+     {
+      "type": "label",
+      "text": {
+       "ar": "الأداة بتتغير إزاي",
+       "en": "How the article changes"
+      }
+     },
+     {
+      "type": "table",
+      "columns": [
+       {
+        "code": null,
+        "label": {
+         "ar": "الاسم",
+         "en": "Noun"
+        }
+       },
+       {
+        "code": "Nominativ",
+        "label": {
+         "ar": "فاعل",
+         "en": "subject"
+        }
+       },
+       {
+        "code": "Akkusativ",
+        "label": {
+         "ar": "مفعول به",
+         "en": "direct object"
+        }
+       },
+       {
+        "code": "Dativ",
+        "label": {
+         "ar": "مفعول تاني",
+         "en": "second object"
+        }
+       }
+      ],
+      "rows": [
+       {
+        "label": {
+         "ar": "مذكر",
+         "en": "masculine"
+        },
+        "cells": [
+         {
+          "say": "der",
+          "text": "der"
+         },
+         {
+          "say": "den",
+          "text": "den"
+         },
+         {
+          "say": "dem",
+          "text": "dem"
+         }
+        ]
+       },
+       {
+        "label": {
+         "ar": "مؤنث",
+         "en": "feminine"
+        },
+        "cells": [
+         {
+          "say": "die",
+          "text": "die"
+         },
+         {
+          "say": "die",
+          "text": "die"
+         },
+         {
+          "say": "der",
+          "text": "der"
+         }
+        ]
+       },
+       {
+        "label": {
+         "ar": "محايد",
+         "en": "neuter"
+        },
+        "cells": [
+         {
+          "say": "das",
+          "text": "das"
+         },
+         {
+          "say": "das",
+          "text": "das"
+         },
+         {
+          "say": "dem",
+          "text": "dem"
+         }
+        ]
+       },
+       {
+        "label": {
+         "ar": "جمع",
+         "en": "plural"
+        },
+        "cells": [
+         {
+          "say": "die",
+          "text": "die"
+         },
+         {
+          "say": "die",
+          "text": "die"
+         },
+         {
+          "say": "den",
+          "text": "den + n"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "type": "note",
+      "text": {
+       "ar": "في الداتيف الجمع بياخد [[n]] زيادة على الاسم نفسه: [[die Kinder]] بتبقى [[den Kindern]].",
+       "en": "In the dative plural the noun itself adds [[n]]: [[die Kinder]] becomes [[den Kindern]]."
+      }
+     },
+     {
+      "type": "label",
+      "text": {
+       "ar": "أفعال بتاخد Dativ",
+       "en": "Verbs that take the dative"
+      }
+     },
+     {
+      "type": "cards",
+      "items": [
+       {
+        "word": "helfen",
+        "say": "helfen",
+        "pron": "هيلفن",
+        "meaning": {
+         "ar": "يساعد",
+         "en": "to help"
+        },
+        "lines": [
+         {
+          "type": "line",
+          "say": "Ich helfe meinem Bruder.",
+          "de": "Ich helfe meinem Bruder.",
+          "tr": {
+           "ar": "<span class=\"ctag\">Dativ</span> بساعد أخويا.",
+           "en": "<span class=\"ctag\">Dativ</span> I help my brother."
+          }
+         }
+        ]
+       },
+       {
+        "word": "danken",
+        "say": "danken",
+        "pron": "دانكن",
+        "meaning": {
+         "ar": "يشكر",
+         "en": "to thank"
+        },
+        "lines": [
+         {
+          "type": "line",
+          "say": "Ich danke dir für die Hilfe.",
+          "de": "Ich danke dir für die Hilfe.",
+          "tr": {
+           "ar": "<span class=\"ctag\">Dativ</span> بشكرك على المساعدة.",
+           "en": "<span class=\"ctag\">Dativ</span> I thank you for the help."
+          }
+         }
+        ]
+       },
+       {
+        "word": "gefallen",
+        "say": "gefallen",
+        "pron": "جفالن",
+        "meaning": {
+         "ar": "يعجب",
+         "en": "to please / appeal to"
+        },
+        "lines": [
+         {
+          "type": "line",
+          "say": "Das Auto gefällt mir.",
+          "de": "Das Auto gefällt mir.",
+          "tr": {
+           "ar": "<span class=\"ctag\">Dativ</span> العربية عاجباني.",
+           "en": "<span class=\"ctag\">Dativ</span> I like the car."
+          }
+         }
+        ]
+       },
+       {
+        "word": "gehören",
+        "say": "gehören",
+        "pron": "جيهورن",
+        "meaning": {
+         "ar": "يكون بتاع",
+         "en": "to belong to"
+        },
+        "lines": [
+         {
+          "type": "line",
+          "say": "Das Buch gehört meiner Schwester.",
+          "de": "Das Buch gehört meiner Schwester.",
+          "tr": {
+           "ar": "<span class=\"ctag\">Dativ</span> الكتاب بتاع أختي.",
+           "en": "<span class=\"ctag\">Dativ</span> The book belongs to my sister."
+          }
+         }
+        ]
+       },
+       {
+        "word": "passen",
+        "say": "passen",
+        "pron": "باسن",
+        "meaning": {
+         "ar": "يناسب / على المقاس",
+         "en": "to fit / be the right size"
+        },
+        "lines": [
+         {
+          "type": "line",
+          "say": "Die Schuhe passen mir nicht.",
+          "de": "Die Schuhe passen mir nicht.",
+          "tr": {
+           "ar": "<span class=\"ctag\">Dativ</span> الجزم مش على مقاسي.",
+           "en": "<span class=\"ctag\">Dativ</span> The shoes do not fit me."
+          }
+         }
+        ]
+       },
+       {
+        "word": "schmecken",
+        "say": "schmecken",
+        "pron": "شميكن",
+        "meaning": {
+         "ar": "طعمه يبقى حلو",
+         "en": "it should taste good"
+        },
+        "lines": [
+         {
+          "type": "line",
+          "say": "Der Kaffee schmeckt mir.",
+          "de": "Der Kaffee schmeckt mir.",
+          "tr": {
+           "ar": "<span class=\"ctag\">Dativ</span> القهوة عاجباني طعمها.",
+           "en": "<span class=\"ctag\">Dativ</span> I like the taste of the coffee."
+          }
+         }
+        ]
+       },
+       {
+        "word": "antworten",
+        "say": "antworten",
+        "pron": "أنتورتن",
+        "meaning": {
+         "ar": "يردّ على",
+         "en": "to answer"
+        },
+        "lines": [
+         {
+          "type": "line",
+          "say": "Ich antworte dem Lehrer.",
+          "de": "Ich antworte dem Lehrer.",
+          "tr": {
+           "ar": "<span class=\"ctag\">Dativ</span> برد على المدرس.",
+           "en": "<span class=\"ctag\">Dativ</span> I answer the teacher."
+          }
+         }
+        ]
+       },
+       {
+        "word": "gratulieren",
+        "say": "gratulieren",
+        "pron": "جراتوليرن",
+        "meaning": {
+         "ar": "يهنّي",
+         "en": "to congratulate"
+        },
+        "lines": [
+         {
+          "type": "line",
+          "say": "Wir gratulieren dir zum Geburtstag.",
+          "de": "Wir gratulieren dir zum Geburtstag.",
+          "tr": {
+           "ar": "<span class=\"ctag\">Dativ</span> بنهنيك بعيد ميلادك.",
+           "en": "<span class=\"ctag\">Dativ</span> We congratulate you on your birthday."
+          }
+         }
+        ]
+       },
+       {
+        "word": "folgen",
+        "say": "folgen",
+        "pron": "فولجن",
+        "meaning": {
+         "ar": "يتبع",
+         "en": "to follow"
+        },
+        "lines": [
+         {
+          "type": "line",
+          "say": "Der Hund folgt mir.",
+          "de": "Der Hund folgt mir.",
+          "tr": {
+           "ar": "<span class=\"ctag\">Dativ</span> الكلب بيتبعني.",
+           "en": "<span class=\"ctag\">Dativ</span> The dog follows me."
+          }
+         }
+        ]
+       },
+       {
+        "word": "glauben",
+        "say": "glauben",
+        "pron": "جلاوبن",
+        "meaning": {
+         "ar": "يصدّق (شخص)",
+         "en": "to believe (a person)"
+        },
+        "lines": [
+         {
+          "type": "line",
+          "say": "Ich glaube dir.",
+          "de": "Ich glaube dir.",
+          "tr": {
+           "ar": "<span class=\"ctag\">Dativ</span> أنا مصدقك.",
+           "en": "<span class=\"ctag\">Dativ</span> I believe you."
+          }
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "type": "label",
+      "text": {
+       "ar": "أفعال بتاخد Akkusativ",
+       "en": "Verbs that take the accusative"
+      }
+     },
+     {
+      "type": "cards",
+      "items": [
+       {
+        "word": "haben",
+        "say": "haben",
+        "pron": "هابن",
+        "meaning": {
+         "ar": "عنده",
+         "en": "he has"
+        },
+        "lines": [
+         {
+          "type": "line",
+          "say": "Ich habe einen Hund.",
+          "de": "Ich habe einen Hund.",
+          "tr": {
+           "ar": "<span class=\"ctag\">Akkusativ</span> عندي كلب.",
+           "en": "<span class=\"ctag\">Akkusativ</span> I have a dog."
+          }
+         }
+        ]
+       },
+       {
+        "word": "sehen",
+        "say": "sehen",
+        "pron": "زين",
+        "meaning": {
+         "ar": "يشوف",
+         "en": "to see"
+        },
+        "lines": [
+         {
+          "type": "line",
+          "say": "Wir sehen einen Film.",
+          "de": "Wir sehen einen Film.",
+          "tr": {
+           "ar": "<span class=\"ctag\">Akkusativ</span> إحنا شايفين فيلم.",
+           "en": "<span class=\"ctag\">Akkusativ</span> We are watching a film."
+          }
+         }
+        ]
+       },
+       {
+        "word": "kaufen",
+        "say": "kaufen",
+        "pron": "كاوفن",
+        "meaning": {
+         "ar": "يشتري",
+         "en": "to buy"
+        },
+        "lines": [
+         {
+          "type": "line",
+          "say": "Ich kaufe einen Apfel.",
+          "de": "Ich kaufe einen Apfel.",
+          "tr": {
+           "ar": "<span class=\"ctag\">Akkusativ</span> بشتري تفاحة.",
+           "en": "<span class=\"ctag\">Akkusativ</span> I am buying an apple."
+          }
+         }
+        ]
+       },
+       {
+        "word": "essen",
+        "say": "essen",
+        "pron": "إسن",
+        "meaning": {
+         "ar": "ياكل",
+         "en": "to eat"
+        },
+        "lines": [
+         {
+          "type": "line",
+          "say": "Wir essen den Kuchen.",
+          "de": "Wir essen den Kuchen.",
+          "tr": {
+           "ar": "<span class=\"ctag\">Akkusativ</span> بناكل الكيكة.",
+           "en": "<span class=\"ctag\">Akkusativ</span> We eat the cake."
+          }
+         }
+        ]
+       },
+       {
+        "word": "trinken",
+        "say": "trinken",
+        "pron": "ترينكن",
+        "meaning": {
+         "ar": "يشرب",
+         "en": "to drink"
+        },
+        "lines": [
+         {
+          "type": "line",
+          "say": "Er trinkt einen Tee.",
+          "de": "Er trinkt einen Tee.",
+          "tr": {
+           "ar": "<span class=\"ctag\">Akkusativ</span> هو بيشرب شاي.",
+           "en": "<span class=\"ctag\">Akkusativ</span> He is drinking tea."
+          }
+         }
+        ]
+       },
+       {
+        "word": "lesen",
+        "say": "lesen",
+        "pron": "ليزن",
+        "meaning": {
+         "ar": "يقرا",
+         "en": "to read"
+        },
+        "lines": [
+         {
+          "type": "line",
+          "say": "Ich lese das Buch.",
+          "de": "Ich lese das Buch.",
+          "tr": {
+           "ar": "<span class=\"ctag\">Akkusativ</span> بقرا الكتاب.",
+           "en": "<span class=\"ctag\">Akkusativ</span> I read the book."
+          }
+         }
+        ]
+       },
+       {
+        "word": "schreiben",
+        "say": "schreiben",
+        "pron": "شرايبن",
+        "meaning": {
+         "ar": "يكتب",
+         "en": "to write"
+        },
+        "lines": [
+         {
+          "type": "line",
+          "say": "Ich schreibe einen Brief.",
+          "de": "Ich schreibe einen Brief.",
+          "tr": {
+           "ar": "<span class=\"ctag\">Akkusativ</span> بكتب جواب.",
+           "en": "<span class=\"ctag\">Akkusativ</span> I write a letter."
+          }
+         }
+        ]
+       },
+       {
+        "word": "brauchen",
+        "say": "brauchen",
+        "pron": "براوخن",
+        "meaning": {
+         "ar": "يحتاج",
+         "en": "to need"
+        },
+        "lines": [
+         {
+          "type": "line",
+          "say": "Ich brauche einen Stift.",
+          "de": "Ich brauche einen Stift.",
+          "tr": {
+           "ar": "<span class=\"ctag\">Akkusativ</span> محتاج قلم.",
+           "en": "<span class=\"ctag\">Akkusativ</span> I need a pen."
+          }
+         }
+        ]
+       },
+       {
+        "word": "finden",
+        "say": "finden",
+        "pron": "فيندن",
+        "meaning": {
+         "ar": "يلاقي",
+         "en": "to find"
+        },
+        "lines": [
+         {
+          "type": "line",
+          "say": "Ich finde den Schlüssel nicht.",
+          "de": "Ich finde den Schlüssel nicht.",
+          "tr": {
+           "ar": "<span class=\"ctag\">Akkusativ</span> مش لاقي المفتاح.",
+           "en": "<span class=\"ctag\">Akkusativ</span> I cannot find the key."
+          }
+         }
+        ]
+       },
+       {
+        "word": "lieben",
+        "say": "lieben",
+        "pron": "ليبن",
+        "meaning": {
+         "ar": "يحب",
+         "en": "to love"
+        },
+        "lines": [
+         {
+          "type": "line",
+          "say": "Ich liebe meine Familie.",
+          "de": "Ich liebe meine Familie.",
+          "tr": {
+           "ar": "<span class=\"ctag\">Akkusativ</span> بحب عيلتي.",
+           "en": "<span class=\"ctag\">Akkusativ</span> I love my family."
+          }
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "type": "label",
+      "text": {
+       "ar": "حروف جر بتجبر Akkusativ",
+       "en": "Prepositions that take the accusative"
+      }
+     },
+     {
+      "type": "line",
+      "say": "Wir gehen durch den Park.",
+      "de": "**durch** · Wir gehen durch den Park.",
+      "tr": {
+       "ar": "<span class=\"ctag\">Akkusativ</span> من خلال / في وسط — بنمشي في الجنينة.",
+       "en": "<span class=\"ctag\">Akkusativ</span> through / in the middle of — we walk through the park"
+      }
+     },
+     {
+      "type": "line",
+      "say": "Das Geschenk ist für dich.",
+      "de": "**für** · Das Geschenk ist für dich.",
+      "tr": {
+       "ar": "<span class=\"ctag\">Akkusativ</span> لـ / عشان — الهدية دي ليك.",
+       "en": "<span class=\"ctag\">Akkusativ</span> for — this present is for you"
+      }
+     },
+     {
+      "type": "line",
+      "say": "Wir spielen gegen die andere Mannschaft.",
+      "de": "**gegen** · Wir spielen gegen die andere Mannschaft.",
+      "tr": {
+       "ar": "<span class=\"ctag\">Akkusativ</span> ضد — بنلعب ضد الفريق التاني.",
+       "en": "<span class=\"ctag\">Akkusativ</span> against — we play against the other team"
+      }
+     },
+     {
+      "type": "line",
+      "say": "Ich trinke Kaffee ohne Zucker.",
+      "de": "**ohne** · Ich trinke Kaffee ohne Zucker.",
+      "tr": {
+       "ar": "<span class=\"ctag\">Akkusativ</span> من غير — بشرب قهوة من غير سكر.",
+       "en": "<span class=\"ctag\">Akkusativ</span> without — I drink coffee without sugar"
+      }
+     },
+     {
+      "type": "line",
+      "say": "Wir sitzen um den Tisch.",
+      "de": "**um** · Wir sitzen um den Tisch.",
+      "tr": {
+       "ar": "<span class=\"ctag\">Akkusativ</span> حوالين / الساعة — قاعدين حوالين الترابيزة.",
+       "en": "<span class=\"ctag\">Akkusativ</span> around / o'clock — sitting around the table"
+      }
+     },
+     {
+      "type": "label",
+      "text": {
+       "ar": "حروف جر بتجبر Dativ",
+       "en": "Prepositions that take the dative"
+      }
+     },
+     {
+      "type": "line",
+      "say": "Ich komme aus Ägypten.",
+      "de": "**aus** · Ich komme aus Ägypten.",
+      "tr": {
+       "ar": "<span class=\"ctag\">Dativ</span> من (جوه) — أنا من مصر.",
+       "en": "<span class=\"ctag\">Dativ</span> from (inside) — I am from Egypt"
+      }
+     },
+     {
+      "type": "line",
+      "say": "Ich wohne bei meiner Familie.",
+      "de": "**bei** · Ich wohne bei meiner Familie.",
+      "tr": {
+       "ar": "<span class=\"ctag\">Dativ</span> عند — ساكن عند عيلتي.",
+       "en": "<span class=\"ctag\">Dativ</span> at / with — I live with my family"
+      }
+     },
+     {
+      "type": "line",
+      "say": "Ich fahre mit dem Bus.",
+      "de": "**mit** · Ich fahre mit dem Bus.",
+      "tr": {
+       "ar": "<span class=\"ctag\">Dativ</span> مع — بروح بالأتوبيس.",
+       "en": "<span class=\"ctag\">Dativ</span> with — I go by bus"
+      }
+     },
+     {
+      "type": "line",
+      "say": "Nach dem Essen gehen wir spazieren.",
+      "de": "**nach** · Nach dem Essen gehen wir spazieren.",
+      "tr": {
+       "ar": "<span class=\"ctag\">Dativ</span> بعد / ناحية — بعد الأكل بنروح نتمشى.",
+       "en": "<span class=\"ctag\">Dativ</span> after / towards — after the meal we go for a walk"
+      }
+     },
+     {
+      "type": "line",
+      "say": "Ich lerne seit einem Jahr Deutsch.",
+      "de": "**seit** · Ich lerne seit einem Jahr Deutsch.",
+      "tr": {
+       "ar": "<span class=\"ctag\">Dativ</span> من (وقت) — بتعلم ألماني من سنة.",
+       "en": "<span class=\"ctag\">Dativ</span> for (time) — I have been learning German for a year"
+      }
+     },
+     {
+      "type": "line",
+      "say": "Das ist ein Geschenk von meinem Vater.",
+      "de": "**von** · Das ist ein Geschenk von meinem Vater.",
+      "tr": {
+       "ar": "<span class=\"ctag\">Dativ</span> من (شخص) — دي هدية من والدي.",
+       "en": "<span class=\"ctag\">Dativ</span> from (a person) — this is a gift from my father"
+      }
+     },
+     {
+      "type": "line",
+      "say": "Ich gehe zu meiner Oma.",
+      "de": "**zu** · Ich gehe zu meiner Oma.",
+      "tr": {
+       "ar": "<span class=\"ctag\">Dativ</span> لـ / عند — رايح عند تيتا.",
+       "en": "<span class=\"ctag\">Dativ</span> to / at — I am going to grandma's"
+      }
+     },
+     {
+      "type": "label",
+      "text": {
+       "ar": "حروف بتاخد الحالتين",
+       "en": "Prepositions that take both cases"
+      }
+     },
+     {
+      "type": "note",
+      "text": {
+       "ar": "[[in · auf · an · über · unter · vor · hinter · neben · zwischen]] لو فيه حركة واتجاه (رايح فين) تاخد **Akkusativ**، ولو فيه مكان ثابت (فين) تاخد **Dativ**.",
+       "en": "[[in · auf · an · über · unter · vor · hinter · neben · zwischen]] take the **accusative** with movement towards a place (going where), and the **dative** with a fixed place (where)."
+      }
+     },
+     {
+      "type": "line",
+      "say": "Ich gehe in die Schule.",
+      "de": "Ich gehe in die Schule.",
+      "tr": {
+       "ar": "<span class=\"ctag\">Akkusativ</span> أنا رايح المدرسة · حركة",
+       "en": "<span class=\"ctag\">Akkusativ</span> I am going to school · movement"
+      }
+     },
+     {
+      "type": "line",
+      "say": "Ich bin in der Schule.",
+      "de": "Ich bin in der Schule.",
+      "tr": {
+       "ar": "<span class=\"ctag\">Dativ</span> أنا في المدرسة · مكان ثابت",
+       "en": "<span class=\"ctag\">Dativ</span> I am at school · fixed place"
+      }
+     },
+     {
+      "type": "line",
+      "say": "Ich lege das Buch auf den Tisch.",
+      "de": "Ich lege das Buch auf den Tisch.",
+      "tr": {
+       "ar": "<span class=\"ctag\">Akkusativ</span> بحط الكتاب على الترابيزة · حركة",
+       "en": "<span class=\"ctag\">Akkusativ</span> I put the book on the table · movement"
+      }
+     },
+     {
+      "type": "line",
+      "say": "Das Buch liegt auf dem Tisch.",
+      "de": "Das Buch liegt auf dem Tisch.",
+      "tr": {
+       "ar": "<span class=\"ctag\">Dativ</span> الكتاب على الترابيزة · مكان ثابت",
+       "en": "<span class=\"ctag\">Dativ</span> The book is on the table · fixed place"
+      }
+     },
+     {
+      "type": "label",
+      "text": {
+       "ar": "فعل واحد ومعاه الحالتين",
+       "en": "One verb, both cases"
+      }
+     },
+     {
+      "type": "line",
+      "say": "Ich gebe dem Kind den Ball.",
+      "de": "Ich gebe dem Kind den Ball.",
+      "tr": {
+       "ar": "<span class=\"ctag\">Dativ</span> <span class=\"ctag\">Akkusativ</span> بدّي الطفل الكورة",
+       "en": "<span class=\"ctag\">Dativ</span> <span class=\"ctag\">Akkusativ</span> I give the child the ball"
+      }
+     },
+     {
+      "type": "line",
+      "say": "Ich schenke meiner Mutter ein Buch.",
+      "de": "Ich schenke meiner Mutter ein Buch.",
+      "tr": {
+       "ar": "<span class=\"ctag\">Dativ</span> <span class=\"ctag\">Akkusativ</span> بهدّي أمي كتاب",
+       "en": "<span class=\"ctag\">Dativ</span> <span class=\"ctag\">Akkusativ</span> I give my mother a book"
+      }
+     },
+     {
+      "type": "line",
+      "say": "Der Lehrer erklärt den Kindern die Grammatik.",
+      "de": "Der Lehrer erklärt den Kindern die Grammatik.",
+      "tr": {
+       "ar": "<span class=\"ctag\">Dativ</span> <span class=\"ctag\">Akkusativ</span> المدرس بيشرح للعيال الجرامر",
+       "en": "<span class=\"ctag\">Dativ</span> <span class=\"ctag\">Akkusativ</span> The teacher explains the grammar to the children"
+      }
+     },
+     {
+      "type": "line",
+      "say": "Ich zeige dir das Foto.",
+      "de": "Ich zeige dir das Foto.",
+      "tr": {
+       "ar": "<span class=\"ctag\">Dativ</span> <span class=\"ctag\">Akkusativ</span> بوريك الصورة",
+       "en": "<span class=\"ctag\">Dativ</span> <span class=\"ctag\">Akkusativ</span> I show you the picture"
+      }
+     },
+     {
+      "type": "note",
+      "text": {
+       "ar": "الفعل اللي بيدّي حاجة لحد بياخد الاتنين مع بعض: الشخص **Dativ** والحاجة **Akkusativ**. ولو مش متأكد من فعل، شوفه في صفحة الأفعال أو اسأل نفسك: بيوصّل حاجة لشخص؟",
+       "en": "A verb that gives something to someone takes both objects at once: the person in the **dative** and the thing in the **accusative**. If you are unsure about a verb, look it up on the verbs page or ask yourself: does it pass something to a person?"
+      }
+     }
+    ]
+   },
+   {
+    "id": "fragewoerter",
+    "title": "Fragewörter",
+    "bar": {
+     "ar": "أدوات الاستفهام",
+     "en": "Question words"
+    },
+    "count": {
+     "ar": "12 أداة · [[44]] مثال",
+     "en": "12 words · [[44]] examples"
+    },
+    "parts": [
+     {
+      "type": "cards",
+      "items": [
+       {
+        "word": "wer",
+        "say": "wer",
+        "pron": "ڤير",
+        "meaning": {
+         "ar": "مين",
+         "en": "who"
+        },
+        "lines": [
+         {
+          "type": "line",
+          "say": "Wer ist das?",
+          "de": "Wer ist das?",
+          "tr": {
+           "ar": "مين ده؟",
+           "en": "Who is this?"
+          }
+         },
+         {
+          "type": "line",
+          "say": "Wer ist er?",
+          "de": "Wer ist er?",
+          "tr": {
+           "ar": "هو مين؟",
+           "en": "Who is he?"
+          }
+         },
+         {
+          "type": "line",
+          "say": "Wer ist sie?",
+          "de": "Wer ist sie?",
+          "tr": {
+           "ar": "هي مين؟",
+           "en": "Who is she?"
+          }
+         },
+         {
+          "type": "line",
+          "say": "Wer seid ihr?",
+          "de": "Wer seid ihr?",
+          "tr": {
+           "ar": "أنتم مين؟",
+           "en": "Who are you?"
+          }
+         },
+         {
+          "type": "line",
+          "say": "Wer sind Sie?",
+          "de": "Wer sind Sie?",
+          "tr": {
+           "ar": "حضرتك مين؟",
+           "en": "Who are you?"
+          }
+         }
+        ]
+       },
+       {
+        "word": "was",
+        "say": "was",
+        "pron": "ڤاس",
+        "meaning": {
+         "ar": "إيه",
+         "en": "what"
+        },
+        "lines": [
+         {
+          "type": "line",
+          "say": "Was machst du?",
+          "de": "Was machst du?",
+          "tr": {
+           "ar": "بتعمل إيه؟",
+           "en": "What are you doing?"
+          }
+         },
+         {
+          "type": "line",
+          "say": "Was mache ich?",
+          "de": "Was mache ich?",
+          "tr": {
+           "ar": "أنا بعمل إيه؟",
+           "en": "What am I doing?"
+          }
+         },
+         {
+          "type": "line",
+          "say": "Was machen wir heute?",
+          "de": "Was machen wir heute?",
+          "tr": {
+           "ar": "بنعمل إيه النهاردة؟",
+           "en": "What are we doing today?"
+          }
+         },
+         {
+          "type": "line",
+          "say": "Was macht ihr?",
+          "de": "Was macht ihr?",
+          "tr": {
+           "ar": "أنتم بتعملوا إيه؟",
+           "en": "What are you doing?"
+          }
+         }
+        ]
+       },
+       {
+        "word": "wo",
+        "say": "wo",
+        "pron": "ڤو",
+        "meaning": {
+         "ar": "فين",
+         "en": "where"
+        },
+        "lines": [
+         {
+          "type": "line",
+          "say": "Wo wohnst du?",
+          "de": "Wo wohnst du?",
+          "tr": {
+           "ar": "بتسكن فين؟",
+           "en": "Where do you live?"
+          }
+         },
+         {
+          "type": "line",
+          "say": "Wo wohnt er?",
+          "de": "Wo wohnt er?",
+          "tr": {
+           "ar": "هو ساكن فين؟",
+           "en": "Where does he live?"
+          }
+         },
+         {
+          "type": "line",
+          "say": "Wo wohnt sie?",
+          "de": "Wo wohnt sie?",
+          "tr": {
+           "ar": "هي ساكنة فين؟",
+           "en": "Where does she live?"
+          }
+         },
+         {
+          "type": "line",
+          "say": "Wo sind wir?",
+          "de": "Wo sind wir?",
+          "tr": {
+           "ar": "إحنا فين؟",
+           "en": "Where are we?"
+          }
+         }
+        ]
+       },
+       {
+        "word": "wann",
+        "say": "wann",
+        "pron": "ڤان",
+        "meaning": {
+         "ar": "إمتى",
+         "en": "when"
+        },
+        "lines": [
+         {
+          "type": "line",
+          "say": "Wann kommst du?",
+          "de": "Wann kommst du?",
+          "tr": {
+           "ar": "هتيجي إمتى؟",
+           "en": "When will you come?"
+          }
+         },
+         {
+          "type": "line",
+          "say": "Wann komme ich an?",
+          "de": "Wann komme ich an?",
+          "tr": {
+           "ar": "بوصل إمتى؟",
+           "en": "When do I arrive?"
+          }
+         },
+         {
+          "type": "line",
+          "say": "Wann kommen wir?",
+          "de": "Wann kommen wir?",
+          "tr": {
+           "ar": "إحنا جايين إمتى؟",
+           "en": "When are we coming?"
+          }
+         },
+         {
+          "type": "line",
+          "say": "Wann kommt sie?",
+          "de": "Wann kommt sie?",
+          "tr": {
+           "ar": "هي جاية إمتى؟",
+           "en": "When is she coming?"
+          }
+         },
+         {
+          "type": "line",
+          "say": "Wann beginnt es?",
+          "de": "Wann beginnt es?",
+          "tr": {
+           "ar": "بيبدأ إمتى؟",
+           "en": "When does it start?"
+          }
+         }
+        ]
+       },
+       {
+        "word": "warum",
+        "say": "warum",
+        "pron": "ڤاروم",
+        "meaning": {
+         "ar": "ليه",
+         "en": "why"
+        },
+        "lines": [
+         {
+          "type": "line",
+          "say": "Warum lernst du Deutsch?",
+          "de": "Warum lernst du Deutsch?",
+          "tr": {
+           "ar": "بتتعلم ألماني ليه؟",
+           "en": "Why are you learning German?"
+          }
+         },
+         {
+          "type": "line",
+          "say": "Warum lernen wir Deutsch?",
+          "de": "Warum lernen wir Deutsch?",
+          "tr": {
+           "ar": "بنتعلم ألماني ليه؟",
+           "en": "Why are we learning German?"
+          }
+         },
+         {
+          "type": "line",
+          "say": "Warum lernt ihr Deutsch?",
+          "de": "Warum lernt ihr Deutsch?",
+          "tr": {
+           "ar": "أنتم بتتعلموا ألماني ليه؟",
+           "en": "Why are you learning German?"
+          }
+         }
+        ]
+       },
+       {
+        "word": "wie",
+        "say": "wie",
+        "pron": "ڤي",
+        "meaning": {
+         "ar": "إزاي",
+         "en": "how"
+        },
+        "lines": [
+         {
+          "type": "line",
+          "say": "Wie heißt du?",
+          "de": "Wie heißt du?",
+          "tr": {
+           "ar": "اسمك إيه؟",
+           "en": "What is your name?"
+          }
+         },
+         {
+          "type": "line",
+          "say": "Wie heißen Sie?",
+          "de": "Wie heißen Sie?",
+          "tr": {
+           "ar": "حضرتك اسمك إيه؟",
+           "en": "What is your name?"
+          }
+         },
+         {
+          "type": "line",
+          "say": "Wie komme ich zum Bahnhof?",
+          "de": "Wie komme ich zum Bahnhof?",
+          "tr": {
+           "ar": "أوصل لمحطة القطر إزاي؟",
+           "en": "How do I get to the train station?"
+          }
+         },
+         {
+          "type": "line",
+          "say": "Wie heißt es?",
+          "de": "Wie heißt es?",
+          "tr": {
+           "ar": "اسمه إيه؟",
+           "en": "What is his name?"
+          }
+         }
+        ]
+       },
+       {
+        "word": "woher",
+        "say": "woher",
+        "pron": "ڤوهير",
+        "meaning": {
+         "ar": "منين",
+         "en": "from where"
+        },
+        "lines": [
+         {
+          "type": "line",
+          "say": "Woher kommst du?",
+          "de": "Woher kommst du?",
+          "tr": {
+           "ar": "إنت منين؟",
+           "en": "Where are you from?"
+          }
+         },
+         {
+          "type": "line",
+          "say": "Woher kommt ihr?",
+          "de": "Woher kommt ihr?",
+          "tr": {
+           "ar": "أنتم منين؟",
+           "en": "Where are you from?"
+          }
+         },
+         {
+          "type": "line",
+          "say": "Woher kommen Sie?",
+          "de": "Woher kommen Sie?",
+          "tr": {
+           "ar": "حضرتك منين؟",
+           "en": "Where are you from?"
+          }
+         }
+        ]
+       },
+       {
+        "word": "wohin",
+        "say": "wohin",
+        "pron": "ڤوهين",
+        "meaning": {
+         "ar": "رايح فين",
+         "en": "where to"
+        },
+        "lines": [
+         {
+          "type": "line",
+          "say": "Wohin gehst du?",
+          "de": "Wohin gehst du?",
+          "tr": {
+           "ar": "رايح فين؟",
+           "en": "Where are you going?"
+          }
+         },
+         {
+          "type": "line",
+          "say": "Wohin gehen wir?",
+          "de": "Wohin gehen wir?",
+          "tr": {
+           "ar": "إحنا رايحين فين؟",
+           "en": "Where are we going?"
+          }
+         },
+         {
+          "type": "line",
+          "say": "Wohin geht er?",
+          "de": "Wohin geht er?",
+          "tr": {
+           "ar": "هو رايح فين؟",
+           "en": "Where is he going?"
+          }
+         },
+         {
+          "type": "line",
+          "say": "Wohin geht ihr?",
+          "de": "Wohin geht ihr?",
+          "tr": {
+           "ar": "أنتم رايحين فين؟",
+           "en": "Where are you going?"
+          }
+         }
+        ]
+       },
+       {
+        "word": "wie viel",
+        "say": "wie viel",
+        "pron": "ڤي فيل",
+        "meaning": {
+         "ar": "بكام (لحاجة مش معدودة)",
+         "en": "how much (for things you do not count)"
+        },
+        "lines": [
+         {
+          "type": "line",
+          "say": "Wie viel kostet das?",
+          "de": "Wie viel kostet das?",
+          "tr": {
+           "ar": "ده بكام؟",
+           "en": "How much is this?"
+          }
+         },
+         {
+          "type": "line",
+          "say": "Wie viel Geld haben wir?",
+          "de": "Wie viel Geld haben wir?",
+          "tr": {
+           "ar": "معانا كام فلوس؟",
+           "en": "How much money do we have?"
+          }
+         },
+         {
+          "type": "line",
+          "say": "Wie viel Zeit habt ihr?",
+          "de": "Wie viel Zeit habt ihr?",
+          "tr": {
+           "ar": "عندكم وقت قد إيه؟",
+           "en": "How much time do you have?"
+          }
+         }
+        ]
+       },
+       {
+        "word": "wie viele",
+        "say": "wie viele",
+        "pron": "ڤي فيله",
+        "meaning": {
+         "ar": "كام واحد (للمعدود)",
+         "en": "how many (for things you count)"
+        },
+        "lines": [
+         {
+          "type": "line",
+          "say": "Wie viele Kinder hast du?",
+          "de": "Wie viele Kinder hast du?",
+          "tr": {
+           "ar": "عندك كام طفل؟",
+           "en": "How many children do you have?"
+          }
+         },
+         {
+          "type": "line",
+          "say": "Wie viele Sprachen sprechen wir?",
+          "de": "Wie viele Sprachen sprechen wir?",
+          "tr": {
+           "ar": "بنتكلم كام لغة؟",
+           "en": "How many languages do we speak?"
+          }
+         },
+         {
+          "type": "line",
+          "say": "Wie viele Kinder haben Sie?",
+          "de": "Wie viele Kinder haben Sie?",
+          "tr": {
+           "ar": "حضرتك عندك كام طفل؟",
+           "en": "How many children do you have?"
+          }
+         }
+        ]
+       },
+       {
+        "word": "welcher / welche / welches",
+        "say": "welcher / welche / welches",
+        "pron": "ڤيلشر · ڤيلشه · ڤيلشِس",
+        "meaning": {
+         "ar": "أنهي",
+         "en": "which"
+        },
+        "lines": [
+         {
+          "type": "line",
+          "say": "Welches Buch liest du?",
+          "de": "Welches Buch liest du?",
+          "tr": {
+           "ar": "بتقرا أنهي كتاب؟",
+           "en": "Which book are you reading?"
+          }
+         },
+         {
+          "type": "line",
+          "say": "Welchen Film sehen wir?",
+          "de": "Welchen Film sehen wir?",
+          "tr": {
+           "ar": "بنشوف أنهي فيلم؟",
+           "en": "Which film are we watching?"
+          }
+         },
+         {
+          "type": "line",
+          "say": "Welches Buch lest ihr?",
+          "de": "Welches Buch lest ihr?",
+          "tr": {
+           "ar": "أنتم بتقروا أنهي كتاب؟",
+           "en": "Which book are you reading?"
+          }
+         }
+        ]
+       },
+       {
+        "word": "wessen",
+        "say": "wessen",
+        "pron": "ڤيسن",
+        "meaning": {
+         "ar": "بتاع مين",
+         "en": "whose"
+        },
+        "lines": [
+         {
+          "type": "line",
+          "say": "Wessen Tasche ist das?",
+          "de": "Wessen Tasche ist das?",
+          "tr": {
+           "ar": "دي شنطة مين؟",
+           "en": "Whose bag is this?"
+          }
+         },
+         {
+          "type": "line",
+          "say": "Wessen Buch habt ihr?",
+          "de": "Wessen Buch habt ihr?",
+          "tr": {
+           "ar": "معاكم كتاب مين؟",
+           "en": "Whose book do you have?"
+          }
+         },
+         {
+          "type": "line",
+          "say": "Wessen Handy ist das?",
+          "de": "Wessen Handy ist das?",
+          "tr": {
+           "ar": "ده موبايل مين؟",
+           "en": "Whose phone is this?"
+          }
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "type": "note",
+      "text": {
+       "ar": "welcher مع المذكر، welche مع المؤنث والجمع، welches مع المحايد. وwessen معناها «بتاع مين» وبعدها الاسم على طول.",
+       "en": "welcher for masculine, welche for feminine and plural, welches for neuter. wessen means «whose» and the noun follows it directly."
+      }
+     },
+     {
+      "type": "note",
+      "text": {
+       "ar": "نفس السؤال بيتصرّف مع كل ضمير: [[Was mache ich? · Was machst du? · Was macht er? · Was machen wir? · Was macht ihr? · Was machen Sie?]] — أداة الاستفهام ثابتة، والفعل هو اللي بيتغير مع الضمير.",
+       "en": "The same question moves across the pronouns: [[Was mache ich? · Was machst du? · Was macht er? · Was machen wir? · Was macht ihr? · Was machen Sie?]] — the question word stays fixed, the verb is what changes with the pronoun."
+      }
+     }
+    ]
+   },
+   {
+    "id": "zahlen",
+    "title": "Zahlen",
+    "bar": {
+     "ar": "الأرقام",
+     "en": "Numbers"
+    },
+    "count": {
+     "ar": "[[0 → 1.000.000]]",
+     "en": "[[0 → 1.000.000]]"
+    },
+    "parts": [
+     {
+      "type": "label",
+      "text": {
+       "ar": "[[0 — 12]]",
+       "en": "[[0 — 12]]"
+      }
+     },
+     {
+      "type": "grid",
+      "layout": "auto",
+      "items": [
+       {
+        "num": "0",
+        "word": "null",
+        "pron": "نول",
+        "meaning": null,
+        "say": "null"
+       },
+       {
+        "num": "1",
+        "word": "eins",
+        "pron": "آينس",
+        "meaning": null,
+        "say": "eins"
+       },
+       {
+        "num": "2",
+        "word": "zwei",
+        "pron": "تسفاي",
+        "meaning": null,
+        "say": "zwei"
+       },
+       {
+        "num": "3",
+        "word": "drei",
+        "pron": "دراي",
+        "meaning": null,
+        "say": "drei"
+       },
+       {
+        "num": "4",
+        "word": "vier",
+        "pron": "فير",
+        "meaning": null,
+        "say": "vier"
+       },
+       {
+        "num": "5",
+        "word": "fünf",
+        "pron": "فونف",
+        "meaning": null,
+        "say": "fünf"
+       },
+       {
+        "num": "6",
+        "word": "sechs",
+        "pron": "زيكس",
+        "meaning": null,
+        "say": "sechs"
+       },
+       {
+        "num": "7",
+        "word": "sieben",
+        "pron": "زيبن",
+        "meaning": null,
+        "say": "sieben"
+       },
+       {
+        "num": "8",
+        "word": "acht",
+        "pron": "أخت",
+        "meaning": null,
+        "say": "acht"
+       },
+       {
+        "num": "9",
+        "word": "neun",
+        "pron": "نوين",
+        "meaning": null,
+        "say": "neun"
+       },
+       {
+        "num": "10",
+        "word": "zehn",
+        "pron": "تسين",
+        "meaning": null,
+        "say": "zehn"
+       },
+       {
+        "num": "11",
+        "word": "elf",
+        "pron": "إلف",
+        "meaning": null,
+        "say": "elf"
+       },
+       {
+        "num": "12",
+        "word": "zwölf",
+        "pron": "تسفولف",
+        "meaning": null,
+        "say": "zwölf"
+       }
+      ]
+     },
+     {
+      "type": "label",
+      "text": {
+       "ar": "[[13 — 19]]",
+       "en": "[[13 — 19]]"
+      }
+     },
+     {
+      "type": "grid",
+      "layout": "auto",
+      "items": [
+       {
+        "num": "13",
+        "word": "dreizehn",
+        "pron": "درايتسين",
+        "meaning": null,
+        "say": "dreizehn"
+       },
+       {
+        "num": "14",
+        "word": "vierzehn",
+        "pron": "فيرتسين",
+        "meaning": null,
+        "say": "vierzehn"
+       },
+       {
+        "num": "15",
+        "word": "fünfzehn",
+        "pron": "فونفتسين",
+        "meaning": null,
+        "say": "fünfzehn"
+       },
+       {
+        "num": "16",
+        "word": "sechzehn",
+        "pron": "زيكستسين",
+        "meaning": null,
+        "say": "sechzehn"
+       },
+       {
+        "num": "17",
+        "word": "siebzehn",
+        "pron": "زيبتسين",
+        "meaning": null,
+        "say": "siebzehn"
+       },
+       {
+        "num": "18",
+        "word": "achtzehn",
+        "pron": "أختتسين",
+        "meaning": null,
+        "say": "achtzehn"
+       },
+       {
+        "num": "19",
+        "word": "neunzehn",
+        "pron": "نوينتسين",
+        "meaning": null,
+        "say": "neunzehn"
+       }
+      ]
+     },
+     {
+      "type": "label",
+      "text": {
+       "ar": "العشرات",
+       "en": "Tens"
+      }
+     },
+     {
+      "type": "grid",
+      "layout": "auto",
+      "items": [
+       {
+        "num": "20",
+        "word": "zwanzig",
+        "pron": "تسفانتسيخ",
+        "meaning": null,
+        "say": "zwanzig"
+       },
+       {
+        "num": "30",
+        "word": "dreißig",
+        "pron": "درايسيخ",
+        "meaning": null,
+        "say": "dreißig"
+       },
+       {
+        "num": "40",
+        "word": "vierzig",
+        "pron": "فيرتسيخ",
+        "meaning": null,
+        "say": "vierzig"
+       },
+       {
+        "num": "50",
+        "word": "fünfzig",
+        "pron": "فونفتسيخ",
+        "meaning": null,
+        "say": "fünfzig"
+       },
+       {
+        "num": "60",
+        "word": "sechzig",
+        "pron": "زيكستسيخ",
+        "meaning": null,
+        "say": "sechzig"
+       },
+       {
+        "num": "70",
+        "word": "siebzig",
+        "pron": "زيبتسيخ",
+        "meaning": null,
+        "say": "siebzig"
+       },
+       {
+        "num": "80",
+        "word": "achtzig",
+        "pron": "أختتسيخ",
+        "meaning": null,
+        "say": "achtzig"
+       },
+       {
+        "num": "90",
+        "word": "neunzig",
+        "pron": "نوينتسيخ",
+        "meaning": null,
+        "say": "neunzig"
+       }
+      ]
+     },
+     {
+      "type": "label",
+      "text": {
+       "ar": "مثال على القلب",
+       "en": "An example with inversion"
+      }
+     },
+     {
+      "type": "note",
+      "text": {
+       "ar": "من 21 لفوق بيتقلب الترتيب: الوحدة الأول، بعدها [[und]] (يعني «و»)، وبعدها العشرة. فـ«واحد وعشرين» بتتقال بالعكس: واحد + و + عشرين.",
+       "en": "From 21 upwards the order flips: the unit first, then [[und]] («and»), then the ten. So «one and twenty» comes out backwards: one + and + twenty."
+      }
+     },
+     {
+      "type": "gex",
+      "say": "einundzwanzig",
+      "de": "ein + und + zwanzig = einundzwanzig",
+      "tr": {
+       "ar": "واحد وعشرين = 21",
+       "en": "twenty-one = 21"
+      }
+     },
+     {
+      "type": "gex",
+      "say": "zweiundzwanzig, fünfunddreißig",
+      "de": "zweiundzwanzig · fünfunddreißig",
+      "tr": {
+       "ar": "اتنين وعشرين · خمسة وتلاتين",
+       "en": "twenty-two · thirty-five"
+      }
+     },
+     {
+      "type": "label",
+      "text": {
+       "ar": "المية والألف والمليون",
+       "en": "Hundred, thousand, million"
+      }
+     },
+     {
+      "type": "grid",
+      "layout": "auto",
+      "items": [
+       {
+        "num": "100",
+        "word": "hundert",
+        "pron": "هوندرت",
+        "meaning": null,
+        "say": "hundert"
+       },
+       {
+        "num": "1000",
+        "word": "tausend",
+        "pron": "تاوزنت",
+        "meaning": null,
+        "say": "tausend"
+       },
+       {
+        "num": "1000000",
+        "word": "eine Million",
+        "pron": "آينه ميليون",
+        "meaning": null,
+        "say": "eine Million"
+       }
+      ]
+     },
+     {
+      "type": "note",
+      "text": {
+       "ar": "المية والألف بيفضلوا زي ما هما، لكن المليون اسم مؤنث.",
+       "en": "Hundert and Tausend stay as they are, but Million is a feminine noun."
+      }
+     },
+     {
+      "type": "gex",
+      "say": "eine Million",
+      "de": "eine Million · die Millionen",
+      "tr": {
+       "ar": "مليون · ملايين",
+       "en": "million · millions"
+      }
+     },
+     {
+      "type": "label",
+      "text": {
+       "ar": "استخدامات كل يوم",
+       "en": "Everyday uses"
+      }
+     },
+     {
+      "type": "line",
+      "say": "Ich bin zweiundzwanzig Jahre alt.",
+      "de": "Ich bin zweiundzwanzig Jahre alt.",
+      "tr": {
+       "ar": "عندي اتنين وعشرين سنة.",
+       "en": "I am twenty-two years old."
+      }
+     },
+     {
+      "type": "line",
+      "say": "Das kostet fünf Euro fünfzig.",
+      "de": "Das kostet fünf Euro fünfzig.",
+      "tr": {
+       "ar": "ده بخمسة يورو وخمسين.",
+       "en": "It is five euros fifty."
+      }
+     },
+     {
+      "type": "line",
+      "say": "Es ist halb acht.",
+      "de": "Es ist halb acht.",
+      "tr": {
+       "ar": "الساعة سبعة ونص (نص الساعة التمانية).",
+       "en": "It is half past seven (half to eight)."
+      }
+     }
+    ]
+   },
+   {
+    "id": "wochentage",
+    "title": "Wochentage",
+    "bar": {
+     "ar": "أيام الأسبوع",
+     "en": "Days of the week"
+    },
+    "count": {
+     "ar": "7 أيام + الويك إند",
+     "en": "7 days + the weekend"
+    },
+    "parts": [
+     {
+      "type": "grid",
+      "layout": "days",
+      "items": [
+       {
+        "num": null,
+        "word": "Montag",
+        "pron": "مونتاج",
+        "meaning": {
+         "ar": "الاثنين",
+         "en": "Monday"
+        },
+        "say": "Montag"
+       },
+       {
+        "num": null,
+        "word": "Dienstag",
+        "pron": "دينستاج",
+        "meaning": {
+         "ar": "الثلاثاء",
+         "en": "Tuesday"
+        },
+        "say": "Dienstag"
+       },
+       {
+        "num": null,
+        "word": "Mittwoch",
+        "pron": "ميتفوخ",
+        "meaning": {
+         "ar": "الأربعاء",
+         "en": "Wednesday"
+        },
+        "say": "Mittwoch"
+       },
+       {
+        "num": null,
+        "word": "Donnerstag",
+        "pron": "دونرستاج",
+        "meaning": {
+         "ar": "الخميس",
+         "en": "Thursday"
+        },
+        "say": "Donnerstag"
+       },
+       {
+        "num": null,
+        "word": "Freitag",
+        "pron": "فرايتاج",
+        "meaning": {
+         "ar": "الجمعة",
+         "en": "Friday"
+        },
+        "say": "Freitag"
+       },
+       {
+        "num": null,
+        "word": "Samstag",
+        "pron": "زامستاج",
+        "meaning": {
+         "ar": "السبت",
+         "en": "Saturday"
+        },
+        "say": "Samstag"
+       },
+       {
+        "num": null,
+        "word": "Sonntag",
+        "pron": "زونتاج",
+        "meaning": {
+         "ar": "الأحد",
+         "en": "Sunday"
+        },
+        "say": "Sonntag"
+       },
+       {
+        "num": null,
+        "word": "Wochenende",
+        "pron": "ڤوخِنإنده",
+        "meaning": {
+         "ar": "الويك إند (السبت والأحد)",
+         "en": "the weekend (Saturday and Sunday)"
+        },
+        "say": "Wochenende"
+       }
+      ]
+     },
+     {
+      "type": "label",
+      "text": {
+       "ar": "يوم معيّن ويوم متكرر",
+       "en": "a particular day and a repeated day"
+      }
+     },
+     {
+      "type": "note",
+      "text": {
+       "ar": "قبل اليوم بنحط [[am]] لما نتكلم عن يوم معيّن، وبنزوّد [[s]] على اليوم لما يكون متكرر كل أسبوع.",
+       "en": "Before a day we use [[am]] when we mean one particular day, and we add [[s]] to the day when it repeats every week."
+      }
+     },
+     {
+      "type": "line",
+      "say": "Am Montag habe ich Deutsch.",
+      "de": "Am Montag habe ich Deutsch.",
+      "tr": {
+       "ar": "يوم الاثنين عندي ألماني.",
+       "en": "On Monday I have German."
+      }
+     },
+     {
+      "type": "line",
+      "say": "Montags arbeite ich nicht.",
+      "de": "Montags arbeite ich nicht.",
+      "tr": {
+       "ar": "كل يوم اثنين مش بشتغل.",
+       "en": "Every Monday I do not work."
+      }
+     },
+     {
+      "type": "note",
+      "text": {
+       "ar": "أيام الأسبوع كلها مذكرة وبتتكتب بحرف كبير في أولها.",
+       "en": "The days of the week are all masculine and take a capital letter in German."
+      }
+     },
+     {
+      "type": "gex",
+      "say": "der Montag, der Freitag",
+      "de": "der Montag · der Freitag",
+      "tr": {
+       "ar": "الاثنين · الجمعة",
+       "en": "Monday · Friday"
+      }
+     }
+    ]
+   },
+   {
+    "id": "farben",
+    "title": "Farben",
+    "bar": {
+     "ar": "الألوان",
+     "en": "Colours"
+    },
+    "count": {
+     "ar": "[[11]] لون + [[die Farbe]]",
+     "en": "[[11]] colours + [[die Farbe]]"
+    },
+    "parts": [
+     {
+      "type": "cards",
+      "items": [
+       {
+        "word": "rot",
+        "say": "rot",
+        "pron": "روت",
+        "meaning": {
+         "ar": "أحمر",
+         "en": "red"
+        },
+        "lines": [
+         {
+          "type": "line",
+          "say": "Die Tomate ist rot.",
+          "de": "Die Tomate ist rot.",
+          "tr": {
+           "ar": "الطماطم حمرا.",
+           "en": "The tomato is red."
+          }
+         }
+        ]
+       },
+       {
+        "word": "blau",
+        "say": "blau",
+        "pron": "بلاو",
+        "meaning": {
+         "ar": "أزرق",
+         "en": "blue"
+        },
+        "lines": [
+         {
+          "type": "line",
+          "say": "Der Himmel ist blau.",
+          "de": "Der Himmel ist blau.",
+          "tr": {
+           "ar": "السما زرقا.",
+           "en": "The sky is blue."
+          }
+         }
+        ]
+       },
+       {
+        "word": "grün",
+        "say": "grün",
+        "pron": "جرون",
+        "meaning": {
+         "ar": "أخضر",
+         "en": "green"
+        },
+        "lines": [
+         {
+          "type": "line",
+          "say": "Das Gras ist grün.",
+          "de": "Das Gras ist grün.",
+          "tr": {
+           "ar": "العشب أخضر.",
+           "en": "The grass is green."
+          }
+         }
+        ]
+       },
+       {
+        "word": "gelb",
+        "say": "gelb",
+        "pron": "جيلب",
+        "meaning": {
+         "ar": "أصفر",
+         "en": "yellow"
+        },
+        "lines": [
+         {
+          "type": "line",
+          "say": "Die Sonne ist gelb.",
+          "de": "Die Sonne ist gelb.",
+          "tr": {
+           "ar": "الشمس صفرا.",
+           "en": "The sun is yellow."
+          }
+         }
+        ]
+       },
+       {
+        "word": "schwarz",
+        "say": "schwarz",
+        "pron": "شفارتس",
+        "meaning": {
+         "ar": "أسود",
+         "en": "black"
+        },
+        "lines": [
+         {
+          "type": "line",
+          "say": "Meine Katze ist schwarz.",
+          "de": "Meine Katze ist schwarz.",
+          "tr": {
+           "ar": "قطتي سودا.",
+           "en": "My cat is black."
+          }
+         }
+        ]
+       },
+       {
+        "word": "weiß",
+        "say": "weiß",
+        "pron": "فايس",
+        "meaning": {
+         "ar": "أبيض",
+         "en": "white"
+        },
+        "lines": [
+         {
+          "type": "line",
+          "say": "Der Schnee ist weiß.",
+          "de": "Der Schnee ist weiß.",
+          "tr": {
+           "ar": "التلج أبيض.",
+           "en": "The snow is white."
+          }
+         }
+        ]
+       },
+       {
+        "word": "grau",
+        "say": "grau",
+        "pron": "جراو",
+        "meaning": {
+         "ar": "رمادي",
+         "en": "grey"
+        },
+        "lines": [
+         {
+          "type": "line",
+          "say": "Der Elefant ist grau.",
+          "de": "Der Elefant ist grau.",
+          "tr": {
+           "ar": "الفيل رمادي.",
+           "en": "The elephant is grey."
+          }
+         }
+        ]
+       },
+       {
+        "word": "braun",
+        "say": "braun",
+        "pron": "براون",
+        "meaning": {
+         "ar": "بني",
+         "en": "brown"
+        },
+        "lines": [
+         {
+          "type": "line",
+          "say": "Der Tisch ist braun.",
+          "de": "Der Tisch ist braun.",
+          "tr": {
+           "ar": "الترابيزة بني.",
+           "en": "The table is brown."
+          }
+         }
+        ]
+       },
+       {
+        "word": "orange",
+        "say": "orange",
+        "pron": "أورانج",
+        "meaning": {
+         "ar": "برتقاني",
+         "en": "orange"
+        },
+        "lines": [
+         {
+          "type": "line",
+          "say": "Die Orange ist orange.",
+          "de": "Die Orange ist orange.",
+          "tr": {
+           "ar": "البرتقانة برتقاني.",
+           "en": "The orange is orange."
+          }
+         }
+        ]
+       },
+       {
+        "word": "rosa",
+        "say": "rosa",
+        "pron": "روزا",
+        "meaning": {
+         "ar": "وردي",
+         "en": "pink"
+        },
+        "lines": [
+         {
+          "type": "line",
+          "say": "Das Hemd ist rosa.",
+          "de": "Das Hemd ist rosa.",
+          "tr": {
+           "ar": "القميص وردي.",
+           "en": "The shirt is pink."
+          }
+         }
+        ]
+       },
+       {
+        "word": "lila",
+        "say": "lila",
+        "pron": "ليلا",
+        "meaning": {
+         "ar": "بنفسجي",
+         "en": "purple"
+        },
+        "lines": [
+         {
+          "type": "line",
+          "say": "Die Blume ist lila.",
+          "de": "Die Blume ist lila.",
+          "tr": {
+           "ar": "الزهرة بنفسجي.",
+           "en": "The flower is purple."
+          }
+         }
+        ]
+       },
+       {
+        "word": "die Farbe",
+        "say": "die Farbe",
+        "pron": "دي فاربه",
+        "meaning": {
+         "ar": "اللون",
+         "en": "colour"
+        },
+        "lines": [
+         {
+          "type": "line",
+          "say": "Welche Farbe magst du?",
+          "de": "Welche Farbe magst du?",
+          "tr": {
+           "ar": "بتحب أنهي لون؟",
+           "en": "Which colour do you like?"
+          }
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "type": "note",
+      "text": {
+       "ar": "اللون بعد [[sein]] بيفضل زي ما هو، لكن لو جيت قبل الاسم بياخد نهاية.",
+       "en": "A colour after [[sein]] stays as it is, but before a noun it takes an ending."
+      }
+     },
+     {
+      "type": "gex",
+      "say": "Das Auto ist rot. Das rote Auto",
+      "de": "Das Auto ist rot. · das rote Auto",
+      "tr": {
+       "ar": "العربية حمرا · العربية الحمرا",
+       "en": "The car is red · the red car"
+      }
+     }
+    ]
+   },
+   {
+    "id": "satzbau",
+    "title": "Satzbau",
+    "bar": {
+     "ar": "تكوين الجملة",
+     "en": "Sentence structure"
+    },
+    "count": {
+     "ar": "6 قواعد",
+     "en": "6 rules"
+    },
+    "parts": [
+     {
+      "type": "topic",
+      "title": {
+       "ar": "الفعل في المكان التاني",
+       "en": "The verb in second position"
+      },
+      "native": "Verb an Position 2",
+      "level": 1,
+      "text": {
+       "ar": "في الجملة العادية الفعل بيقعد في المكان التاني دايمًا. أول مكان ممكن يكون الفاعل أو الزمان أو أي حاجة، والفعل يجي بعدهم على طول، والفاعل يتحرك بعد الفعل لو مش في الأول.",
+       "en": "In a normal sentence the verb always sits in second position. The first position can be the subject, a time, or anything else; the verb follows immediately, and the subject moves behind the verb if it is not first."
+      },
+      "lines": [
+       {
+        "type": "line",
+        "say": "Ich lerne jeden Tag Deutsch.",
+        "de": "Ich lerne jeden Tag Deutsch.",
+        "tr": {
+         "ar": "أنا بتعلم ألماني كل يوم.",
+         "en": "I learn German every day."
+        }
+       },
+       {
+        "type": "line",
+        "say": "Jeden Tag lerne ich Deutsch.",
+        "de": "Jeden Tag lerne ich Deutsch.",
+        "tr": {
+         "ar": "كل يوم أنا بتعلم ألماني.",
+         "en": "Every day I learn German."
+        }
+       }
+      ]
+     },
+     {
+      "type": "topic",
+      "title": {
+       "ar": "السؤال اللي جوابه آه أو لأ",
+       "en": "Yes/no questions"
+      },
+      "native": "Frage ohne W-Wort",
+      "level": 2,
+      "text": {
+       "ar": "السؤال اللي جوابه آه أو لأ بيبدأ بالفعل، وبعده الفاعل. مفيش do/does زي الإنجليزي، الفعل نفسه بيروح الأول.",
+       "en": "A yes/no question starts with the verb, then the subject. There is no do/does as in English: the verb itself moves to the front."
+      },
+      "lines": [
+       {
+        "type": "line",
+        "say": "Lernst du Deutsch?",
+        "de": "Lernst du Deutsch?",
+        "tr": {
+         "ar": "بتتعلم ألماني؟",
+         "en": "Are you learning German?"
+        }
+       },
+       {
+        "type": "line",
+        "say": "Kommst du morgen?",
+        "de": "Kommst du morgen?",
+        "tr": {
+         "ar": "هتيجي بكرة؟",
+         "en": "Will you come tomorrow?"
+        }
+       }
+      ]
+     },
+     {
+      "type": "topic",
+      "title": {
+       "ar": "سؤال الاستفهام",
+       "en": "Question-word questions"
+      },
+      "native": "W-Frage",
+      "level": 3,
+      "text": {
+       "ar": "سؤال الاستفهام بيبدأ بأداة الاستفهام، وبعدها الفعل على طول، وبعدها الفاعل. نفس ترتيب الجملة العادية بس الأداة واخدة أول مكان.",
+       "en": "A question-word question starts with the question word, then the verb, then the subject. Same order as a normal sentence, except the question word takes first place."
+      },
+      "lines": [
+       {
+        "type": "line",
+        "say": "Wo wohnst du?",
+        "de": "Wo wohnst du?",
+        "tr": {
+         "ar": "بتسكن فين؟",
+         "en": "Where do you live?"
+        }
+       },
+       {
+        "type": "line",
+        "say": "Wann kommt der Zug?",
+        "de": "Wann kommt der Zug?",
+        "tr": {
+         "ar": "القطر بييجي إمتى؟",
+         "en": "When does the train come?"
+        }
+       }
+      ]
+     },
+     {
+      "type": "topic",
+      "title": {
+       "ar": "النفي: nicht و kein",
+       "en": "Negation: nicht and kein"
+      },
+      "native": "Negation",
+      "level": 4,
+      "text": {
+       "ar": "[[nicht]] بتنفي الفعل أو الصفة أو اسم معاه أداة تعريف أو ضمير ملكية. [[kein]] بتيجي قبل اسم معاه [[ein]] أو من غير أداة خالص، وبتتصرف زي ein: [[kein]] للمذكر والمحايد، [[keine]] للمؤنث والجمع.",
+       "en": "[[nicht]] negates a verb, an adjective, or a noun with a definite article or a possessive. [[kein]] comes before a noun with [[ein]] or with no article at all, and takes the same endings as ein: [[kein]] for masculine and neuter, [[keine]] for feminine and plural."
+      },
+      "lines": [
+       {
+        "type": "line",
+        "say": "Ich verstehe das nicht.",
+        "de": "Ich verstehe das nicht.",
+        "tr": {
+         "ar": "أنا مش فاهم ده.",
+         "en": "I do not understand this."
+        }
+       },
+       {
+        "type": "line",
+        "say": "Ich habe keine Zeit.",
+        "de": "Ich habe keine Zeit.",
+        "tr": {
+         "ar": "معنديش وقت.",
+         "en": "I have no time."
+        }
+       }
+      ]
+     },
+     {
+      "type": "topic",
+      "title": {
+       "ar": "الترتيب: زمان، طريقة، مكان",
+       "en": "Order: time, manner, place"
+      },
+      "native": "Zeit – Art – Ort",
+      "level": 5,
+      "text": {
+       "ar": "لو الجملة فيها زمان ومكان، الترتيب المعتاد: الزمان (إمتى) الأول، بعدين الطريقة (إزاي)، بعدين المكان (فين). مش زي العربي، فخد بالك من الترتيب ده.",
+       "en": "When a sentence has both a time and a place, the usual order is time (when) first, then manner (how), then place (where). Arabic does not do this, so watch the order."
+      },
+      "lines": [
+       {
+        "type": "line",
+        "say": "Ich fahre morgen mit dem Bus nach Berlin.",
+        "de": "Ich fahre morgen mit dem Bus nach Berlin.",
+        "tr": {
+         "ar": "أنا رايح بكرة بالأتوبيس برلين.",
+         "en": "Tomorrow I am going to Berlin by bus."
+        }
+       },
+       {
+        "type": "line",
+        "say": "Sie geht heute schnell nach Hause.",
+        "de": "Sie geht heute schnell nach Hause.",
+        "tr": {
+         "ar": "هي رايحة النهاردة بسرعة البيت.",
+         "en": "Today she is going home quickly."
+        }
+       }
+      ]
+     },
+     {
+      "type": "topic",
+      "title": {
+       "ar": "الأفعال المنفصلة",
+       "en": "Separable verbs"
+      },
+      "native": "Trennbare Verben",
+      "level": 6,
+      "text": {
+       "ar": "أفعال زي [[aufstehen]] و[[anfangen]] و[[einkaufen]] بينفصلوا: الجزء اللي بيتصرف بيقعد في المكان التاني، والباقي بيروح آخر الجملة.",
+       "en": "Verbs like [[aufstehen]], [[anfangen]] and [[einkaufen]] split: the part that conjugates sits in second position and the rest goes to the end of the sentence."
+      },
+      "lines": [
+       {
+        "type": "line",
+        "say": "Ich stehe um sieben Uhr auf.",
+        "de": "Ich stehe um sieben Uhr auf.",
+        "tr": {
+         "ar": "بصحى الساعة سبعة.",
+         "en": "I wake up at seven."
+        }
+       },
+       {
+        "type": "line",
+        "say": "Der Film fängt um acht Uhr an.",
+        "de": "Der Film fängt um acht Uhr an.",
+        "tr": {
+         "ar": "الفيلم بيبدأ الساعة تمانية.",
+         "en": "The film starts at eight."
+        }
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ "verbs": [
+  {
+   "inf": "sein",
+   "ar": "يكون",
+   "en": "to be",
+   "pron": "زاين",
+   "forms": "ich bin · du bist · er/sie/es ist",
+   "ex": "Ich bin müde.",
+   "exar": "أنا تعبان.",
+   "exen": "I am tired."
+  },
+  {
+   "inf": "haben",
+   "ar": "عنده / يملك",
+   "en": "to have",
+   "pron": "هابن",
+   "forms": "ich habe · du hast · er/sie/es hat",
+   "ex": "Ich habe ein Auto.",
+   "exar": "عندي عربية.",
+   "exen": "I have a car."
+  },
+  {
+   "inf": "gehen",
+   "ar": "يمشي / يروح",
+   "en": "to go / to walk",
+   "pron": "جيهن",
+   "forms": "ich gehe · du gehst · er/sie/es geht",
+   "ex": "Ich gehe zur Schule.",
+   "exar": "أنا رايح المدرسة.",
+   "exen": "I am going to school."
+  },
+  {
+   "inf": "kommen",
+   "ar": "يجي",
+   "en": "to come",
+   "pron": "كومن",
+   "forms": "ich komme · du kommst · er/sie/es kommt",
+   "ex": "Ich komme aus Ägypten.",
+   "exar": "أنا من مصر.",
+   "exen": "I come from Egypt."
+  },
+  {
+   "inf": "machen",
+   "ar": "يعمل",
+   "en": "to do / to make",
+   "pron": "ماخن",
+   "forms": "ich mache · du machst · er/sie/es macht",
+   "ex": "Ich mache die Hausaufgaben.",
+   "exar": "أنا بعمل الواجب.",
+   "exen": "I am doing the homework."
+  },
+  {
+   "inf": "essen",
+   "ar": "ياكل",
+   "en": "to eat",
+   "pron": "إسن",
+   "forms": "ich esse · du isst · er/sie/es isst",
+   "ex": "Ich esse einen Apfel.",
+   "exar": "أنا باكل تفاحة.",
+   "exen": "I am eating an apple."
+  },
+  {
+   "inf": "trinken",
+   "ar": "يشرب",
+   "en": "to drink",
+   "pron": "ترينكن",
+   "forms": "ich trinke · du trinkst · er/sie/es trinkt",
+   "ex": "Er trinkt Kaffee.",
+   "exar": "هو بيشرب قهوة.",
+   "exen": "He is drinking coffee."
+  },
+  {
+   "inf": "sprechen",
+   "ar": "يتكلم",
+   "en": "to speak",
+   "pron": "شبريشن",
+   "forms": "ich spreche · du sprichst · er/sie/es spricht",
+   "ex": "Ich spreche ein bisschen Deutsch.",
+   "exar": "أنا بتكلم ألماني شوية.",
+   "exen": "I speak a little German."
+  },
+  {
+   "inf": "arbeiten",
+   "ar": "يشتغل",
+   "en": "to work",
+   "pron": "أربايتن",
+   "forms": "ich arbeite · du arbeitest · er/sie/es arbeitet",
+   "ex": "Ich arbeite in Kairo.",
+   "exar": "أنا بشتغل في القاهرة.",
+   "exen": "I work in Cairo."
+  },
+  {
+   "inf": "wohnen",
+   "ar": "يسكن",
+   "en": "to live (to reside)",
+   "pron": "فونن",
+   "forms": "ich wohne · du wohnst · er/sie/es wohnt",
+   "ex": "Ich wohne in Berlin.",
+   "exar": "أنا ساكن في برلين.",
+   "exen": "I live in Berlin."
+  },
+  {
+   "inf": "kaufen",
+   "ar": "يشتري",
+   "en": "to buy",
+   "pron": "كاوفن",
+   "forms": "ich kaufe · du kaufst · er/sie/es kauft",
+   "ex": "Ich kaufe Brot.",
+   "exar": "أنا بشتري عيش.",
+   "exen": "I am buying bread."
+  },
+  {
+   "inf": "fahren",
+   "ar": "يسوق / يروح بمواصلة",
+   "en": "to drive / to go by vehicle",
+   "pron": "فارن",
+   "forms": "ich fahre · du fährst · er/sie/es fährt",
+   "ex": "Ich fahre mit dem Bus.",
+   "exar": "أنا بروح بالأتوبيس.",
+   "exen": "I go by bus."
+  },
+  {
+   "inf": "lesen",
+   "ar": "يقرا",
+   "en": "to read",
+   "pron": "ليزن",
+   "forms": "ich lese · du liest · er/sie/es liest",
+   "ex": "Er liest ein Buch.",
+   "exar": "هو بيقرا كتاب.",
+   "exen": "He is reading a book."
+  },
+  {
+   "inf": "schreiben",
+   "ar": "يكتب",
+   "en": "to write",
+   "pron": "شرايبن",
+   "forms": "ich schreibe · du schreibst · er/sie/es schreibt",
+   "ex": "Ich schreibe eine E-Mail.",
+   "exar": "أنا بكتب إيميل.",
+   "exen": "I am writing an email."
+  },
+  {
+   "inf": "lernen",
+   "ar": "يتعلم / يذاكر",
+   "en": "to learn / to study",
+   "pron": "ليرنن",
+   "forms": "ich lerne · du lernst · er/sie/es lernt",
+   "ex": "Ich lerne Deutsch.",
+   "exar": "أنا بتعلم ألماني.",
+   "exen": "I am learning German."
+  },
+  {
+   "inf": "verstehen",
+   "ar": "يفهم",
+   "en": "to understand",
+   "pron": "فيرشتيهن",
+   "forms": "ich verstehe · du verstehst · er/sie/es versteht",
+   "ex": "Ich verstehe dich nicht.",
+   "exar": "أنا مش فاهمك.",
+   "exen": "I do not understand you."
+  },
+  {
+   "inf": "sehen",
+   "ar": "يشوف",
+   "en": "to see",
+   "pron": "زيهن",
+   "forms": "ich sehe · du siehst · er/sie/es sieht",
+   "ex": "Ich sehe den Bus.",
+   "exar": "أنا شايف الأتوبيس.",
+   "exen": "I see the bus."
+  },
+  {
+   "inf": "schlafen",
+   "ar": "ينام",
+   "en": "to sleep",
+   "pron": "شلافن",
+   "forms": "ich schlafe · du schläfst · er/sie/es schläft",
+   "ex": "Er schläft acht Stunden.",
+   "exar": "هو بينام ٨ ساعات.",
+   "exen": "He sleeps eight hours."
+  },
+  {
+   "inf": "aufstehen",
+   "ar": "يقوم من النوم",
+   "en": "to get up",
+   "pron": "أوفشتيهن",
+   "forms": "ich stehe auf · du stehst auf · er/sie/es steht auf",
+   "ex": "Ich stehe um sieben Uhr auf.",
+   "exar": "أنا بصحى الساعة ٧.",
+   "exen": "I get up at seven."
+  },
+  {
+   "inf": "spielen",
+   "ar": "يلعب",
+   "en": "to play",
+   "pron": "شبيلن",
+   "forms": "ich spiele · du spielst · er/sie/es spielt",
+   "ex": "Er spielt Fußball.",
+   "exar": "هو بيلعب كورة.",
+   "exen": "He plays football."
+  },
+  {
+   "inf": "brauchen",
+   "ar": "يحتاج",
+   "en": "to need",
+   "pron": "براوخن",
+   "forms": "ich brauche · du brauchst · er/sie/es braucht",
+   "ex": "Ich brauche Hilfe.",
+   "exar": "أنا محتاج مساعدة.",
+   "exen": "I need help."
+  },
+  {
+   "inf": "geben",
+   "ar": "يدي",
+   "en": "to give",
+   "pron": "جيهبن",
+   "forms": "ich gebe · du gibst · er/sie/es gibt",
+   "ex": "Er gibt mir das Buch.",
+   "exar": "هو بيديني الكتاب.",
+   "exen": "He gives me the book."
+  },
+  {
+   "inf": "nehmen",
+   "ar": "ياخد",
+   "en": "to take",
+   "pron": "نيهمن",
+   "forms": "ich nehme · du nimmst · er/sie/es nimmt",
+   "ex": "Ich nehme den Bus.",
+   "exar": "أنا باخد الأتوبيس.",
+   "exen": "I take the bus."
+  },
+  {
+   "inf": "helfen",
+   "ar": "يساعد",
+   "en": "to help",
+   "pron": "هيلفن",
+   "forms": "ich helfe · du hilfst · er/sie/es hilft",
+   "ex": "Kannst du mir helfen?",
+   "exar": "تقدر تساعدني؟",
+   "exen": "Can you help me?"
+  },
+  {
+   "inf": "fragen",
+   "ar": "يسأل",
+   "en": "to ask",
+   "pron": "فراجن",
+   "forms": "ich frage · du fragst · er/sie/es fragt",
+   "ex": "Ich frage den Lehrer.",
+   "exar": "أنا بسأل المدرس.",
+   "exen": "I ask the teacher."
+  },
+  {
+   "inf": "bezahlen",
+   "ar": "يدفع",
+   "en": "to pay",
+   "pron": "بيتسالن",
+   "forms": "ich bezahle · du bezahlst · er/sie/es bezahlt",
+   "ex": "Ich bezahle mit Karte.",
+   "exar": "أنا بدفع بالكارت.",
+   "exen": "I pay by card."
+  },
+  {
+   "inf": "heißen",
+   "ar": "اسمه / يتسمى",
+   "en": "to be called",
+   "pron": "هايسن",
+   "forms": "ich heiße · du heißt · er/sie/es heißt",
+   "ex": "Ich heiße Ali.",
+   "exar": "اسمي علي.",
+   "exen": "My name is Ali."
+  },
+  {
+   "inf": "fliegen",
+   "ar": "يطير / يسافر بالطيارة",
+   "en": "to fly",
+   "pron": "فليجن",
+   "forms": "ich fliege · du fliegst · er/sie/es fliegt",
+   "ex": "Wir fliegen nach Deutschland.",
+   "exar": "إحنا مسافرين ألمانيا بالطيارة.",
+   "exen": "We are flying to Germany."
+  },
+  {
+   "inf": "laufen",
+   "ar": "يجري / يمشي بسرعة",
+   "en": "to run / to walk fast",
+   "pron": "لاوفن",
+   "forms": "ich laufe · du läufst · er/sie/es läuft",
+   "ex": "Er läuft jeden Morgen.",
+   "exar": "هو بيجري كل صباح.",
+   "exen": "He runs every morning."
+  },
+  {
+   "inf": "hören",
+   "ar": "يسمع",
+   "en": "to hear / to listen",
+   "pron": "هورن",
+   "forms": "ich höre · du hörst · er/sie/es hört",
+   "ex": "Ich höre Musik.",
+   "exar": "بسمع موسيقى.",
+   "exen": "I am listening to music."
+  },
+  {
+   "inf": "bringen",
+   "ar": "يجيب / يوصّل",
+   "en": "to bring",
+   "pron": "برينجن",
+   "forms": "ich bringe · du bringst · er/sie/es bringt",
+   "ex": "Ich bringe dir einen Kaffee.",
+   "exar": "هجيبلك قهوة.",
+   "exen": "I will bring you a coffee."
+  },
+  {
+   "inf": "verkaufen",
+   "ar": "يبيع",
+   "en": "to sell",
+   "pron": "فيركاوفن",
+   "forms": "ich verkaufe · du verkaufst · er/sie/es verkauft",
+   "ex": "Er verkauft sein Auto.",
+   "exar": "هو بيبيع عربيته.",
+   "exen": "He is selling his car."
+  },
+  {
+   "inf": "öffnen",
+   "ar": "يفتح",
+   "en": "to open",
+   "pron": "إوفنن",
+   "forms": "ich öffne · du öffnest · er/sie/es öffnet",
+   "ex": "Ich öffne das Fenster.",
+   "exar": "بفتح الشباك.",
+   "exen": "I open the window."
+  },
+  {
+   "inf": "schließen",
+   "ar": "يقفل",
+   "en": "to close",
+   "pron": "شليسن",
+   "forms": "ich schließe · du schließt · er/sie/es schließt",
+   "ex": "Der Laden schließt um acht.",
+   "exar": "المحل بيقفل الساعة تمانية.",
+   "exen": "The shop closes at eight."
+  },
+  {
+   "inf": "suchen",
+   "ar": "يدوّر على",
+   "en": "to look for",
+   "pron": "زوشن",
+   "forms": "ich suche · du suchst · er/sie/es sucht",
+   "ex": "Ich suche meinen Schlüssel.",
+   "exar": "بدوّر على مفتاحي.",
+   "exen": "I am looking for my key."
+  },
+  {
+   "inf": "finden",
+   "ar": "يلاقي",
+   "en": "to find",
+   "pron": "فيندن",
+   "forms": "ich finde · du findest · er/sie/es findet",
+   "ex": "Ich finde das Buch nicht.",
+   "exar": "مش لاقي الكتاب.",
+   "exen": "I cannot find the book."
+  },
+  {
+   "inf": "warten",
+   "ar": "يستنى",
+   "en": "to wait",
+   "pron": "فارتن",
+   "forms": "ich warte · du wartest · er/sie/es wartet",
+   "ex": "Ich warte auf den Bus.",
+   "exar": "مستني الأتوبيس.",
+   "exen": "I am waiting for the bus."
+  },
+  {
+   "inf": "beginnen",
+   "ar": "يبدأ",
+   "en": "to begin",
+   "pron": "بجينن",
+   "forms": "ich beginne · du beginnst · er/sie/es beginnt",
+   "ex": "Der Kurs beginnt um neun.",
+   "exar": "الكورس بيبدأ الساعة تسعة.",
+   "exen": "The course begins at nine."
+  },
+  {
+   "inf": "enden",
+   "ar": "يخلص / ينتهي",
+   "en": "to end",
+   "pron": "إندن",
+   "forms": "ich ende · du endest · er/sie/es endet",
+   "ex": "Die Stunde endet um zehn.",
+   "exar": "الحصة بتخلص الساعة عشرة.",
+   "exen": "The lesson ends at ten."
+  },
+  {
+   "inf": "benutzen",
+   "ar": "يستخدم",
+   "en": "to use",
+   "pron": "بنوتسن",
+   "forms": "ich benutze · du benutzt · er/sie/es benutzt",
+   "ex": "Ich benutze das Handy.",
+   "exar": "بستخدم الموبايل.",
+   "exen": "I use the phone."
+  },
+  {
+   "inf": "erklären",
+   "ar": "يشرح",
+   "en": "to explain",
+   "pron": "إركلهرن",
+   "forms": "ich erkläre · du erklärst · er/sie/es erklärt",
+   "ex": "Der Lehrer erklärt die Grammatik.",
+   "exar": "المدرس بيشرح الجرامر.",
+   "exen": "The teacher explains the grammar."
+  },
+  {
+   "inf": "üben",
+   "ar": "يتمرّن",
+   "en": "to practise",
+   "pron": "أوبن",
+   "forms": "ich übe · du übst · er/sie/es übt",
+   "ex": "Ich übe jeden Tag Deutsch.",
+   "exar": "بتمرّن ألماني كل يوم.",
+   "exen": "I practise German every day."
+  },
+  {
+   "inf": "wiederholen",
+   "ar": "يعيد / يكرر",
+   "en": "to repeat",
+   "pron": "فيدرهولن",
+   "forms": "ich wiederhole · du wiederholst · er/sie/es wiederholt",
+   "ex": "Kannst du das bitte wiederholen?",
+   "exar": "ممكن تعيدها تاني لو سمحت؟",
+   "exen": "Could you repeat that, please?"
+  },
+  {
+   "inf": "anfangen",
+   "ar": "يبدأ (حاجة)",
+   "en": "to start (something)",
+   "pron": "أنفانجن",
+   "forms": "ich fange an · du fängst an · er/sie/es fängt an",
+   "ex": "Der Film fängt um acht an.",
+   "exar": "الفيلم بيبدأ الساعة تمانية.",
+   "exen": "The film starts at eight."
+  },
+  {
+   "inf": "aufhören",
+   "ar": "يبطّل / يوقف",
+   "en": "to stop",
+   "pron": "أوفهورن",
+   "forms": "ich höre auf · du hörst auf · er/sie/es hört auf",
+   "ex": "Bitte hör mit dem Lärm auf.",
+   "exar": "لو سمحت بطّل الدوشة دي.",
+   "exen": "Please stop that noise."
+  },
+  {
+   "inf": "können",
+   "ar": "يقدر",
+   "en": "can / to be able to",
+   "pron": "كونن",
+   "forms": "ich kann · du kannst · er/sie/es kann",
+   "ex": "Ich kann gut Deutsch sprechen.",
+   "exar": "أقدر أتكلم ألماني كويس.",
+   "exen": "I can speak German well."
+  },
+  {
+   "inf": "müssen",
+   "ar": "لازم",
+   "en": "must / to have to",
+   "pron": "موسن",
+   "forms": "ich muss · du musst · er/sie/es muss",
+   "ex": "Ich muss heute arbeiten.",
+   "exar": "لازم أشتغل النهاردة.",
+   "exen": "I have to work today."
+  },
+  {
+   "inf": "wollen",
+   "ar": "عايز",
+   "en": "to want",
+   "pron": "فولن",
+   "forms": "ich will · du willst · er/sie/es will",
+   "ex": "Wir wollen nach Berlin fahren.",
+   "exar": "عايزين نسافر برلين.",
+   "exen": "We want to travel to Berlin."
+  },
+  {
+   "inf": "dürfen",
+   "ar": "مسموح له",
+   "en": "may / to be allowed to",
+   "pron": "دورفن",
+   "forms": "ich darf · du darfst · er/sie/es darf",
+   "ex": "Darf ich hier rauchen?",
+   "exar": "مسموح أدخّن هنا؟",
+   "exen": "May I smoke here?"
+  },
+  {
+   "inf": "sollen",
+   "ar": "المفروض",
+   "en": "should / ought to",
+   "pron": "زولن",
+   "forms": "ich soll · du sollst · er/sie/es soll",
+   "ex": "Du sollst mehr Wasser trinken.",
+   "exar": "المفروض تشرب مية أكتر.",
+   "exen": "You should drink more water."
+  },
+  {
+   "inf": "mögen",
+   "ar": "يحب / يعجبه",
+   "en": "to like",
+   "pron": "موجن",
+   "forms": "ich mag · du magst · er/sie/es mag",
+   "ex": "Ich mag Kaffee.",
+   "exar": "بحب القهوة.",
+   "exen": "I like coffee."
+  },
+  {
+   "inf": "wissen",
+   "ar": "يعرف (معلومة)",
+   "en": "to know (a fact)",
+   "pron": "فيسن",
+   "forms": "ich weiß · du weißt · er/sie/es weiß",
+   "ex": "Ich weiß das nicht.",
+   "exar": "أنا مش عارف ده.",
+   "exen": "I do not know that."
+  },
+  {
+   "inf": "werden",
+   "ar": "يبقى / يصبح",
+   "en": "to become",
+   "pron": "فيردن",
+   "forms": "ich werde · du wirst · er/sie/es wird",
+   "ex": "Er wird Arzt.",
+   "exar": "هو هيبقى دكتور.",
+   "exen": "He is becoming a doctor."
+  },
+  {
+   "inf": "bleiben",
+   "ar": "يفضل / يقعد",
+   "en": "to stay",
+   "pron": "بلايبن",
+   "forms": "ich bleibe · du bleibst · er/sie/es bleibt",
+   "ex": "Ich bleibe heute zu Hause.",
+   "exar": "هقعد في البيت النهاردة.",
+   "exen": "I am staying at home today."
+  },
+  {
+   "inf": "tragen",
+   "ar": "يشيل / يلبس",
+   "en": "to wear / to carry",
+   "pron": "تراجن",
+   "forms": "ich trage · du trägst · er/sie/es trägt",
+   "ex": "Sie trägt eine Jacke.",
+   "exar": "هي لابسة جاكيت.",
+   "exen": "She is wearing a jacket."
+  },
+  {
+   "inf": "treffen",
+   "ar": "يقابل",
+   "en": "to meet",
+   "pron": "تريفن",
+   "forms": "ich treffe · du triffst · er/sie/es trifft",
+   "ex": "Ich treffe meine Freunde.",
+   "exar": "هقابل أصحابي.",
+   "exen": "I am meeting my friends."
+  },
+  {
+   "inf": "denken",
+   "ar": "يفكر",
+   "en": "to think",
+   "pron": "دينكن",
+   "forms": "ich denke · du denkst · er/sie/es denkt",
+   "ex": "Ich denke oft an dich.",
+   "exar": "بفكر فيك كتير.",
+   "exen": "I think about you often."
+  },
+  {
+   "inf": "glauben",
+   "ar": "يعتقد / يصدّق",
+   "en": "to believe",
+   "pron": "جلاوبن",
+   "forms": "ich glaube · du glaubst · er/sie/es glaubt",
+   "ex": "Ich glaube, er kommt später.",
+   "exar": "أعتقد إنه جاي بعدين.",
+   "exen": "I think he is coming later."
+  },
+  {
+   "inf": "anrufen",
+   "ar": "يتصل بـ",
+   "en": "to call (by phone)",
+   "pron": "أنروفن",
+   "forms": "ich rufe an · du rufst an · er/sie/es ruft an",
+   "ex": "Ich rufe dich morgen an.",
+   "exar": "هتصل بيك بكرة.",
+   "exen": "I will call you tomorrow."
+  },
+  {
+   "inf": "einkaufen",
+   "ar": "يتسوّق",
+   "en": "to shop",
+   "pron": "آينكاوفن",
+   "forms": "ich kaufe ein · du kaufst ein · er/sie/es kauft ein",
+   "ex": "Wir kaufen im Supermarkt ein.",
+   "exar": "بنتسوّق في السوبر ماركت.",
+   "exen": "We shop at the supermarket."
+  },
+  {
+   "inf": "kochen",
+   "ar": "يطبخ",
+   "en": "to cook",
+   "pron": "كوخن",
+   "forms": "ich koche · du kochst · er/sie/es kocht",
+   "ex": "Meine Mutter kocht gut.",
+   "exar": "أمي بتطبخ حلو.",
+   "exen": "My mother cooks well."
+  }
+ ]
+}
