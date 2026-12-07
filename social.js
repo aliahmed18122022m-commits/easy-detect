@@ -3484,7 +3484,7 @@
 
   function homeApplySoon() {
     [0, 80, 250].forEach(function (ms) {
-      setTimeout(function () { try { homeTag(); homeApply(); homeStatsApply(); grammarApply(); topicsApply(); wordsApply(); } catch (e) {} }, ms);
+      setTimeout(function () { try { homeTag(); homeApply(); homeStatsApply(); grammarApply(); topicsApply(); wordsApply(); alphaApply(); } catch (e) {} }, ms);
     });
   }
 
@@ -3559,6 +3559,40 @@
       else { target.textContent = target.__wOrig; }
     }
     var pr = document.querySelectorAll('#words .pron-line, #wordlist .pron-line');
+    for (i = 0; i < pr.length; i++) pr[i].style.display = (f.lang === 'de') ? '' : 'none';
+  }
+
+  function alphaApply() {
+    var f = B_FILE || null;
+    if (!f) return;
+    var en = I18N.lang === 'en';
+    var i, j;
+    var list = f.alpha || [];
+    for (i = 0; i < list.length; i++) {
+      var b = list[i];
+      var node = null;
+      try { node = document.querySelector(String(b.k).replace(/^alphabet\./, '')); } catch (e) { node = null; }
+      if (!node) continue;
+      var txt = (en && b.en) ? b.en : b.ar;
+      if (!txt) continue;
+      var tn = null;
+      for (j = 0; j < node.childNodes.length; j++) { if (node.childNodes[j].nodeType === 3) { tn = node.childNodes[j]; break; } }
+      if (tn) { tn.nodeValue = txt; if (en && b.en) { try { I18N_ORIG.set(tn, b.ar); } catch (e) {} } }
+      else node.textContent = txt;
+    }
+    var ex = f.alat || [];
+    for (i = 0; i < ex.length; i++) {
+      var g = ex[i];
+      var pn = null;
+      try { pn = document.querySelector(String(g.k).replace(/^alphabet\./, '')); } catch (e) { pn = null; }
+      if (!pn || !pn.parentNode) continue;
+      var de = pn.parentNode.querySelector('.de');
+      if (!de) continue;
+      if (de.__aOrig === undefined) de.__aOrig = de.textContent;
+      if (g.lat) { de.textContent = g.lat; de.dir = 'ltr'; de.lang = (f.lang || 'fr'); }
+      else { de.textContent = de.__aOrig; }
+    }
+    var pr = document.querySelectorAll('#alphabet .pron-line');
     for (i = 0; i < pr.length; i++) pr[i].style.display = (f.lang === 'de') ? '' : 'none';
   }
 
