@@ -667,6 +667,10 @@
   <style>
   #assistant .amsgs{display:flex;flex-direction:column;gap:10px;max-height:52vh;overflow:auto;padding:6px 2px;margin-bottom:12px}
   #assistant .am{max-width:82%;padding:11px 14px;border-radius:16px;line-height:1.75;font-size:.95rem;border:1px solid rgba(255,255,255,.07);overflow-wrap:anywhere;word-break:break-word;white-space:normal}
+  #assistant .am table.amtab{width:100%;border-collapse:collapse;margin:7px 0;font-size:.88rem;direction:ltr;text-align:left}
+  #assistant .am table.amtab th,#assistant .am table.amtab td{border:1px solid rgba(255,255,255,.14);padding:5px 8px;vertical-align:top}
+  #assistant .am table.amtab th{background:rgba(255,106,26,.16);font-weight:700;white-space:nowrap}
+  #assistant .am table.amtab td:first-child{white-space:nowrap;color:var(--accent2);font-weight:700}
   #assistant .am.me{align-self:flex-start;background:rgba(255,138,58,.14);border-color:rgba(255,138,58,.35)}
   #assistant .am.bot{align-self:flex-end;background:rgba(255,255,255,.05)}
   #assistant .am.sys{align-self:center;max-width:100%;background:none;border:0;color:var(--dim);font-size:.85rem;text-align:center}
@@ -1302,6 +1306,6 @@ window.__DQ = { newQuestion, answer, pool, store: () => store, speak };
 </script>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script>window.DG_BUILD='5e21a0f4c8d37b96ae10c5d2f7b48e93';document.write('<scr' + 'ipt src="social.js?v=' + (window.DG_BUILD==='__BUILD__'?Date.now():window.DG_BUILD) + '"><\/scr' + 'ipt>');</script>
+<script>window.DG_BUILD='9c0f3d7ab6e214d5f0a8c93b57d6e210';document.write('<scr' + 'ipt src="social.js?v=' + (window.DG_BUILD==='__BUILD__'?Date.now():window.DG_BUILD) + '"><\/scr' + 'ipt>');</script>
 </body>
   </html>
