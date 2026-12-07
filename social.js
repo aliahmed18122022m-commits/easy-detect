@@ -3253,6 +3253,7 @@
       try { i18nEl(document.body); } catch (e) {}
     }
     try { basicsRender(I18N.lang); } catch (e) {}
+    try { brandPaint(); } catch (e) {}
   }
 
   var I18N_RULES = [
@@ -3346,6 +3347,61 @@
     I18N.obs.observe(document.body, { childList: true, subtree: true, characterData: true });
   }
 
+
+  var BRAND_UI = { ar: 'عربي', en: 'English' };
+  var TITLES = {
+    de: { ar: 'الألماني — كلمات، حروف، أفعال واختبار', en: 'German — words, letters, verbs and a quiz' },
+    fr: { ar: 'الفرنساوي — كلمات، حروف، أفعال واختبار', en: 'French — words, letters, verbs and a quiz' },
+    es: { ar: 'الإسباني — كلمات، حروف، أفعال واختبار', en: 'Spanish — words, letters, verbs and a quiz' }
+  };
+
+  var LWORD = {
+    fr: [['بالألماني','بالفرنساوي'],['الألماني','الفرنساوي'],['ألماني','فرنساوي']],
+    es: [['بالألماني','بالإسباني'],['الألماني','الإسباني'],['ألماني','إسباني']]
+  };
+  var LWORD_ROOTS = ['.brand', '.gnote', '.step p', '#q'];
+  var _lwOrig = null;
+  function langWordPaint() {
+    var roots = [];
+    LWORD_ROOTS.forEach(function (sel) {
+      var n = document.querySelectorAll(sel);
+      for (var i = 0; i < n.length; i++) roots.push(n[i]);
+    });
+    if (!_lwOrig) _lwOrig = [];
+    if (!_lwOrig.length) {
+      roots.forEach(function (r) {
+        var w = document.createTreeWalker(r, NodeFilter.SHOW_TEXT, null, false), t;
+        while ((t = w.nextNode())) _lwOrig.push([t, t.nodeValue]);
+      });
+    }
+    var map = LWORD[SITE_LANG] || null;
+    _lwOrig.forEach(function (pair) {
+      var t = pair[0], orig = pair[1], v = orig;
+      if (map) map.forEach(function (m) { v = v.split(m[0]).join(m[1]); });
+      if (t.nodeValue !== v) t.nodeValue = v;
+    });
+    var q = document.getElementById('q');
+    if (q && q.getAttribute('placeholder')) {
+      if (!q.dataset.origPh) q.dataset.origPh = q.getAttribute('placeholder');
+      var ph = q.dataset.origPh;
+      if (map) map.forEach(function (m) { ph = ph.split(m[0]).join(m[1]); });
+      q.setAttribute('placeholder', ph);
+    }
+  }
+
+  function brandPaint() {
+    var b = document.querySelector('.brand b');
+    if (b) b.textContent = LANG_NAMES[SITE_LANG] || 'Deutsch';
+    var sp = document.querySelector('.brand span');
+    if (sp) sp.setAttribute('data-noi18n', '1');
+    if (sp) sp.textContent = '\u00b7 ' + (BRAND_UI[I18N.lang === 'en' ? 'en' : 'ar']);
+    var t = TITLES[SITE_LANG];
+    if (t) document.title = t[I18N.lang === 'en' ? 'en' : 'ar'];
+    try { langWordPaint(); } catch (e) {}
+    var md = document.querySelector('meta[name="description"]');
+    if (md && t) md.setAttribute('content', t[I18N.lang === 'en' ? 'en' : 'ar']);
+  }
+
   function learnSet(lang) {
     if (!LANG_FILES[lang] || lang === SITE_LANG) { learnPaint(); return; }
     SITE_LANG = lang;
@@ -3355,6 +3411,7 @@
     var wrap = document.querySelector('#basics .wrap');
     if (wrap) wrap.removeAttribute('data-rendered');
     learnPaint();
+    try { brandPaint(); } catch (e) {}
     try { basicsRender(I18N.lang); } catch (e) {}
     try { paint(); } catch (e) {}
     try { i18nEl(document.body); } catch (e) {}
@@ -3428,6 +3485,7 @@
       else { b.style.position = 'fixed'; b.style.top = '10px'; b.style.left = '10px'; b.style.zIndex = 90; document.body.appendChild(b); }
     }
     try { learnStyle(); learnInit(); } catch (e) {}
+    try { brandPaint(); } catch (e) {}
   }
 
   /* ---------------- boot ---------------- */
