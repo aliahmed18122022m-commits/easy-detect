@@ -373,7 +373,7 @@
     <a href="#/quiz" data-r="quiz">الاختبار</a>
     <a href="#/progress" data-r="progress">تقدمي</a>
     <a href="#/community" data-r="community">المجتمع</a>
-    <a href="#/admin" data-r="admin" id="navAdmin" hidden>الأدمن</a>
+    <a href="#/admin" data-r="admin" id="navAdmin" hidden style="display:none">الأدمن</a>
   </div>
 </nav>
 
@@ -1188,6 +1188,14 @@ window.__DQ = { newQuestion, answer, pool, store: () => store, speak };
   var state = { session: null, me: null, channel: null, chatLoaded: false, seen: {} };
   var sb = null;
 
+  function siteUrl() {
+    return location.origin + location.pathname;
+  }
+  function returningFromOauth() {
+    return /[?&](code|error|error_description)=/.test(location.search) ||
+      /(^|[#&])(access_token|error_description)=/.test(location.hash);
+  }
+
   function routeName() {
     return (location.hash || '').replace(/^#\/?/, '').trim() || 'home';
   }
@@ -1246,12 +1254,22 @@ window.__DQ = { newQuestion, answer, pool, store: () => store, speak };
     var btn = q('#authBtn');
     if (btn) btn.textContent = on ? displayName() : 'دخول';
     var navAdmin = q('#navAdmin');
-    if (navAdmin) navAdmin.hidden = !admin;
+    if (navAdmin) {
+      navAdmin.hidden = !admin;
+      navAdmin.style.display = admin ? '' : 'none';
+      navAdmin.setAttribute('aria-hidden', admin ? 'false' : 'true');
+    }
 
     var gate = q('#adminGate');
     if (gate) gate.hidden = admin;
     var inbox = q('#adminInbox');
     if (inbox) inbox.hidden = !admin;
+    if (!admin) {
+      var al = q('#adminList');
+      if (al) al.innerHTML = '';
+      var ac = q('#adminCount');
+      if (ac) ac.textContent = '';
+    }
   }
 
   /* ---------------- chat ---------------- */
@@ -1430,7 +1448,7 @@ window.__DQ = { newQuestion, answer, pool, store: () => store, speak };
         if (mode === 'signin') {
           var r = await sb.auth.signInWithPassword({ email: email, password: pass });
           if (r.error) { setStatus(out, r.error.message, 'no'); }
-          else { setStatus(out, 'أهلاً بيك.', 'ok'); q('#authPass').value = ''; }
+          else { setStatus(out, 'Welcome', 'ok'); q('#authPass').value = ''; }
         } else {
           var s = await sb.auth.signUp({
             email: email,
@@ -1439,7 +1457,7 @@ window.__DQ = { newQuestion, answer, pool, store: () => store, speak };
           });
           if (s.error) { setStatus(out, s.error.message, 'no'); }
           else if (!s.data.session) { setStatus(out, 'بعتنالك إيميل تأكيد. افتحه واضغط اللينك وبعدين ادخل.', 'ok'); }
-          else { setStatus(out, 'الحساب جاهز، أهلاً بيك.', 'ok'); }
+          else { setStatus(out, 'الحساب جاهز، Welcome', 'ok'); }
         }
       } catch (e) {
         setStatus(out, 'حصلت مشكلة في الاتصال. جرّب تاني.', 'no');
@@ -1448,8 +1466,21 @@ window.__DQ = { newQuestion, answer, pool, store: () => store, speak };
     });
 
     var g = q('#googleBtn');
-    if (g) g.addEventListener('click', function () {
-      setStatus(q('#authStatus'), 'الدخول بحساب جوجل لسه مش متفعّل. استخدم الإيميل والباسورد دلوقتي.', '');
+    if (g) g.addEventListener('click', async function () {
+      var out = q('#authStatus');
+      if (!sb) { setStatus(out, 'مكتبة الاتصال مش محمّلة. جرّب تحديث الصفحة.', 'no'); return; }
+      g.disabled = true;
+      setStatus(out, 'بنجهّز الدخول بجوجل…');
+      try {
+        var res = await sb.auth.signInWithOAuth({
+          provider: 'google',
+          options: { redirectTo: siteUrl(), queryParams: { prompt: 'select_account' } }
+        });
+        if (res && res.error) { setStatus(out, res.error.message, 'no'); g.disabled = false; }
+      } catch (e) {
+        setStatus(out, 'مش قادر أبدأ الدخول بجوجل دلوقتي. جرّب تاني.', 'no');
+        g.disabled = false;
+      }
     });
 
     var cf = q('#chatForm');
@@ -1523,7 +1554,7 @@ window.__DQ = { newQuestion, answer, pool, store: () => store, speak };
       return;
     }
     sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
-      auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
+      auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, flowType: 'pkce' }
     });
     try {
       var got = await sb.auth.getSession();
@@ -1531,6 +1562,9 @@ window.__DQ = { newQuestion, answer, pool, store: () => store, speak };
     } catch (e) { state.session = null; }
     await loadMe();
     paint();
+    if (returningFromOauth()) {
+      try { history.replaceState(null, '', location.pathname + '#/community'); } catch (e) {}
+    }
     onRoute();
 
     sb.auth.onAuthStateChange(async function (evt, s) {
@@ -1538,6 +1572,9 @@ window.__DQ = { newQuestion, answer, pool, store: () => store, speak };
       if (!state.session) { unsubscribeChat(); state.me = null; }
       else { await loadMe(); subscribeChat(); }
       paint();
+      if (state.session && returningFromOauth()) {
+        try { history.replaceState(null, '', location.pathname + '#/community'); } catch (e) {}
+      }
       onRoute();
     });
   }
@@ -1547,4 +1584,4 @@ window.__DQ = { newQuestion, answer, pool, store: () => store, speak };
 })();
 </script>
 </body>
-</html>
+      </html>
