@@ -664,10 +664,16 @@
 <section id="assistant">
   <style>
   #assistant .amsgs{display:flex;flex-direction:column;gap:10px;max-height:52vh;overflow:auto;padding:6px 2px;margin-bottom:12px}
-  #assistant .am{max-width:82%;padding:11px 14px;border-radius:16px;line-height:1.75;font-size:.95rem;border:1px solid rgba(255,255,255,.07)}
+  #assistant .am{max-width:82%;padding:11px 14px;border-radius:16px;line-height:1.75;font-size:.95rem;border:1px solid rgba(255,255,255,.07);overflow-wrap:anywhere;word-break:break-word;white-space:normal}
   #assistant .am.me{align-self:flex-start;background:rgba(255,138,58,.14);border-color:rgba(255,138,58,.35)}
   #assistant .am.bot{align-self:flex-end;background:rgba(255,255,255,.05)}
   #assistant .am.sys{align-self:center;max-width:100%;background:none;border:0;color:var(--dim);font-size:.85rem;text-align:center}
+  #assistant .am code{background:rgba(255,255,255,.1);padding:1px 6px;border-radius:6px;font-size:.88em;direction:ltr;unicode-bidi:embed}
+  #assistant .am strong{color:#ffb27a;font-weight:700}
+  #assistant .am em{font-style:italic}
+  #assistant .am ul{margin:6px 0;padding-inline-start:20px;list-style:disc}
+  #assistant .am li{margin:3px 0}
+  #assistant .am br{line-height:1.2}
   #assistant .ain{display:flex;gap:8px;align-items:center}
   #assistant .ain input{flex:1;padding:12px 14px;border-radius:14px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.04);color:inherit;font:inherit}
   #assistant .ain input:focus{outline:none;border-color:rgba(255,138,58,.6)}
@@ -1227,6 +1233,6 @@ window.__DQ = { newQuestion, answer, pool, store: () => store, speak };
 </script>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script>window.DG_BUILD='49959ec4a28b51fc8e7dfa42b10b57ef';document.write('<scr' + 'ipt src="social.js?v=' + (window.DG_BUILD==='__BUILD__'?Date.now():window.DG_BUILD) + '"><\/scr' + 'ipt>');</script>
+<script>window.DG_BUILD='a8d78d9257dcb23ed808548393242b7e';document.write('<scr' + 'ipt src="social.js?v=' + (window.DG_BUILD==='__BUILD__'?Date.now():window.DG_BUILD) + '"><\/scr' + 'ipt>');</script>
 </body>
   </html>

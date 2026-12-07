@@ -3638,13 +3638,49 @@
   var ASST_NOTREADY = '\u0627\u0644\u0645\u0633\u0627\u0639\u062f \u0644\u0633\u0647 \u0645\u0634 \u0645\u062a\u0648\u0635\u0651\u0644 \u0628\u0627\u0644\u0645\u0648\u062f\u064a\u0644. \u0645\u0645\u0643\u0646 \u062a\u0633\u0623\u0644 \u0628\u0639\u062f \u0645\u0627 \u064a\u062a\u0638\u0628\u0637 \u0627\u0644\u0645\u0641\u062a\u0627\u062d\u060c \u0648\u0633\u0627\u0639\u062a\u0647\u0627 \u0627\u0644\u0645\u0648\u0627\u0636\u064a\u0639 \u0648\u0627\u0644\u0643\u0644\u0645\u0627\u062a \u0644\u0633\u0647 \u0634\u063a\u0627\u0644\u0629.';
   var ASST_ERROR = '\u062d\u0635\u0644\u062a \u0645\u0634\u0643\u0644\u0629 \u0648\u0627\u0646\u0627 \u0628\u062c\u0647\u0632 \u0627\u0644\u0631\u062f. \u062c\u0631\u0651\u0628 \u062a\u0628\u0639\u062a \u0627\u0644\u0633\u0624\u0627\u0644 \u062a\u0627\u0646\u064a.';
   function asstEl(tag, cls, txt) { var n = document.createElement(tag); if (cls) n.className = cls; if (txt != null) n.textContent = txt; return n; }
+  function asstEsc(v) {
+    return String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+  function asstInline(v) {
+    var x = asstEsc(v);
+    x = x.replace(/`([^`]+)`/g, function (_, c) { return '<code>' + c + '</code>'; });
+    x = x.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+    x = x.replace(/__([^_]+)__/g, '<strong>$1</strong>');
+    x = x.replace(/(^|[^*])\*([^*\n]+)\*/g, function (_, a, b) { return a + '<em>' + b + '</em>'; });
+    x = x.replace(/(^|[^_])_([^_\n]+)_/g, function (_, a, b) { return a + '<em>' + b + '</em>'; });
+    x = x.replace(/\*/g, '');
+    return x;
+  }
+  function asstMd(src) {
+    var text = String(src == null ? '' : src).replace(/\r\n?/g, '\n');
+    var lines = text.split('\n');
+    var html = '';
+    var inList = false;
+    for (var i = 0; i < lines.length; i++) {
+      var trimmed = lines[i].replace(/^\s+/, '').replace(/\s+$/, '');
+      var m = trimmed.match(/^(?:[*\-\u2022]|\d+[.)])\s+(.*)$/);
+      if (m) {
+        if (!inList) { html += '<ul>'; inList = true; }
+        html += '<li>' + asstInline(m[1]) + '</li>';
+        continue;
+      }
+      if (inList) { html += '</ul>'; inList = false; }
+      if (!trimmed) { html += '<br>'; continue; }
+      html += asstInline(trimmed) + '<br>';
+    }
+    if (inList) html += '</ul>';
+    return html.replace(/(<br>)+$/, '');
+  }
   function asstPaint() {
     var box = document.getElementById('asstMsgs');
     if (!box) return;
     box.innerHTML = '';
     for (var i = 0; i < ASST.msgs.length; i++) {
       var m = ASST.msgs[i];
-      box.appendChild(asstEl('div', 'am ' + (m.role === 'user' ? 'me' : m.role === 'note' ? 'sys' : 'bot'), m.text));
+      var cls = 'am ' + (m.role === 'user' ? 'me' : m.role === 'note' ? 'sys' : 'bot');
+      var node = asstEl('div', cls);
+      if (m.role === 'assistant') node.innerHTML = asstMd(m.text); else node.textContent = m.text;
+      box.appendChild(node);
     }
     box.scrollTop = box.scrollHeight;
     var emp = document.getElementById('asstEmpty');
