@@ -3204,15 +3204,25 @@
     if (m && m[2]) { var rv = i18nRule(m[2]); if (rv !== null) return m[1] + rv + m[3]; }
     return s;
   }
+  var I18N_ORIG = new Map();
   function i18nNode(node) {
     var p = node.parentNode;
     if (!p || !p.closest) return;
     try { if (p.closest(I18N.skip)) return; } catch (e) {}
-    if (I18N.lang === 'en' && I18N.hide) {
-      var hm = /^(\s*)([\s\S]*?)(\s*)$/.exec(node.nodeValue || '');
-      if (hm && hm[2] && I18N.hide[hm[2]]) { node.nodeValue = ''; return; }
+    if (I18N.lang !== 'en') {
+      if (I18N_ORIG.has(node)) {
+        var o = I18N_ORIG.get(node);
+        if (node.nodeValue !== o) node.nodeValue = o;
+      }
+      return;
     }
-    var v = i18nTr(node.nodeValue);
+    if (!I18N_ORIG.has(node)) I18N_ORIG.set(node, node.nodeValue);
+    var base = I18N_ORIG.get(node);
+    if (I18N.hide) {
+      var hm = /^(\s*)([\s\S]*?)(\s*)$/.exec(base || '');
+      if (hm && hm[2] && I18N.hide[hm[2]]) { if (node.nodeValue !== '') node.nodeValue = ''; return; }
+    }
+    var v = i18nTr(base);
     if (v !== node.nodeValue) node.nodeValue = v;
   }
   function i18nEl(root) {
@@ -3222,7 +3232,19 @@
     var attrs = ['placeholder', 'title', 'aria-label'];
     for (var a = 0; a < attrs.length; a++) {
       var v = root.getAttribute ? root.getAttribute(attrs[a]) : null;
-      if (v) { var tv = i18nTr(v); if (tv !== v) root.setAttribute(attrs[a], tv); }
+      if (!v) continue;
+      if (I18N.lang !== 'en') {
+        if (I18N_ORIG.has(root)) {
+          var store0 = I18N_ORIG.get(root);
+          if (store0 && store0[attrs[a]]) root.setAttribute(attrs[a], store0[attrs[a]]);
+        }
+        continue;
+      }
+      if (!I18N_ORIG.has(root)) I18N_ORIG.set(root, {});
+      var store = I18N_ORIG.get(root);
+      if (!store[attrs[a]]) store[attrs[a]] = v;
+      var tv = i18nTr(store[attrs[a]]);
+      if (tv !== root.getAttribute(attrs[a])) root.setAttribute(attrs[a], tv);
     }
     if (!root.querySelectorAll) return;
     var w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null);
