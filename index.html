@@ -1005,7 +1005,8 @@ html { scroll-behavior: smooth; }
 .ed-hist-head { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin: 4px 0 14px; }
 .ed-hist-note { font-size: 12px; color: var(--ed-ink-2); }
 .ed-hist-head .ed-btn { margin-inline-start: auto; }
-.ed-hist { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 12px; }
+.ed-hist { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; justify-content: start; }
+.ed-hist-card { max-width: 460px; }
 .ed-hist-empty {
   border: 1px dashed var(--ed-line-2); border-radius: 14px; padding: 22px 18px; text-align: center;
   color: var(--ed-ink-2); font-size: 13px;
