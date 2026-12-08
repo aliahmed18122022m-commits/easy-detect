@@ -3575,8 +3575,21 @@
       try { L.an.getByteFrequencyData(L.buf); } catch (e) { return; }
       var sum = 0;
       for (var i = 0; i < L.buf.length; i++) sum += L.buf[i];
-      var on = (sum / L.buf.length) > 12;
+      var raw = Math.min(1, (sum / L.buf.length) / 40);
+      var isSelf = !!(state.session && String(state.session.user.id) === String(k));
+      var rowMuted = false;
+      (V.peers || []).forEach(function (r0) { if (String(r0.user_id) === String(k) && r0.muted) rowMuted = true; });
+      if ((isSelf && V.muted) || (!isSelf && rowMuted)) raw = 0;
+      V.lvl = V.lvl || {};
+      V.lvl[k] = (V.lvl[k] || 0) * 0.7 + raw * 0.3;
+      if (V.lvl[k] < 0.02) V.lvl[k] = 0;
+      var on = V.lvl[k] > 0.05;
       if (on !== !!V.speak[k]) { V.speak[k] = on; changed = true; }
+      var lvTxt = String(Math.round(V.lvl[k] * 100) / 100);
+      var avL = document.querySelector('.rrtile[data-user="' + k + '"] .av');
+      if (avL) avL.style.setProperty('--lvl', lvTxt);
+      var bigL = document.querySelector('.rrbig');
+      if (bigL && on) bigL.style.setProperty('--lvl', lvTxt);
     });
     if (changed) {
       Object.keys(V.speak).forEach(function (k) {
