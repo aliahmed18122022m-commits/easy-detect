@@ -2451,6 +2451,8 @@
   }
 
   function decoFrame(k, t) {
+    if (t.type === 'mouth') return mouthFrame(k, t);
+    if (t.type === 'dragon') return dragonFrame(k, t);
     var r = '<g class="decoGlow"><rect x="2" y="2" width="96" height="96" rx="26" fill="none" stroke="' + t.c2 + '" stroke-width="6" filter="url(#' + k + 'b)" opacity=".8"/></g>';
     r += '<rect x="2" y="2" width="96" height="96" rx="26" fill="none" stroke="url(#' + k + 'm)" stroke-width="3.4"/>';
     r += '<rect class="decoShine" x="2" y="2" width="96" height="96" rx="26" fill="none" stroke="#ffffff" stroke-width="3.4" stroke-dasharray="15 85" pathLength="100" opacity=".95"/>';
