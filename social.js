@@ -2191,6 +2191,13 @@
       var ins = await sb.from('room_members').insert({ room_id: id, user_id: uid });
       if (ins.error) {
         if (/duplicate key/i.test(ins.error.message)) { ROOM.mine[id] = true; }
+        else if (/row-level security|42501/i.test((ins.error.message || '') + ' ' + (ins.error.code || ''))) {
+          var chk = null;
+          try { chk = await sb.from('rooms').select('closed_at').eq('id', id).maybeSingle(); } catch (eC) {}
+          await roomsLoad();
+          if (chk && chk.data && chk.data.closed_at) return { error: 'الغرفة دي اتقفلت خلاص. اختار غرفة تانية.' };
+          return { error: 'مش قادر أدخل الغرفة دلوقتي — حدّث الصفحة وجرب تاني.' };
+        }
         else {
           await roomsLoad();
           return { error: 'الغرفة مليانة' };
@@ -3520,6 +3527,16 @@
 
   function vTick() {
     if (!V.room) return;
+    V.rst = V.rst || {};
+    Object.keys(V.pcs || {}).forEach(function (k) {
+      var p0 = V.pcs[k];
+      if (!p0) return;
+      if (p0.connectionState === 'failed' && !V.rst[k]) {
+        V.rst[k] = 1;
+        try { if (p0.restartIce) p0.restartIce(); } catch (eR) {}
+        try { vOffer(k); } catch (eO) {}
+      }
+    });
     var changed = false;
     Object.keys(V.level).forEach(function (k) {
       var L = V.level[k];
@@ -4814,6 +4831,7 @@
       var conn = rrConnState();
       if (!voice) txt = 'غرفة نصية · اتكلم في الشات تحت';
       else if (conn === 'failed') txt = 'مش قادر أوصل بالصوت — الشبكة سادة الاتصال. جرّب تشغّل المايك تاني.';
+      else if (conn === 'connecting' && V.startAt && (Date.now() - V.startAt) > 8000) txt = 'الصوت مش راضي يوصل على الشبكة دي — جرّب الغرفة النصية.';
       else if (conn === 'connecting') txt = 'بيتصل…';
       else if (active && V.speak[active]) txt = 'بيتكلم دلوقتي';
       else if (V.camOn || V.shareOn) txt = V.shareOn ? 'بتشارك شاشتك' : 'الكاميرا شغالة';
