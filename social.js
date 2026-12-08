@@ -7980,7 +7980,13 @@
       var nm = nmOf(u);
       if (Q && nm.toLowerCase().indexOf(Q) < 0) continue;
       var row = el2('div', 'frrow');
-      try { row.appendChild(socAvatar(avOf(u), nm, false, u, true)); } catch (e) {}
+      try {
+        var au = avOf(u), avEl = el2('span', 'av');
+        avEl.style.cssText = 'width:26px;height:26px;border-radius:50%;flex:0 0 auto;order:-1;overflow:hidden;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.08);font-size:12px;color:#cfc4ba';
+        if (au) { var im2 = document.createElement('img'); im2.src = au; im2.alt = nm || ''; im2.loading = 'lazy'; im2.style.cssText = 'width:100%;height:100%;object-fit:cover;display:block'; avEl.appendChild(im2); }
+        else { avEl.textContent = (nm || '\u061f').trim().charAt(0); }
+        row.appendChild(avEl);
+      } catch (e) {}
       row.appendChild(el2('span', 'frnm', nm));
       row.setAttribute('data-uid', u);
       row.addEventListener('click', function (ev) {
