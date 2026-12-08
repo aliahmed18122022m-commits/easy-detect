@@ -6494,7 +6494,7 @@
     av.classList.toggle('admring', !!(state.me && state.me.is_admin));
     try {
       var hm = signed ? heroMine() : null;
-      if (hm && hm.hero && state.me) { av.style.background = ''; paintHeroRing(av, state.me.id, true); }
+      if (hm && hm.hero && state.me) { av.style.background = ''; paintHeroRing(av, state.me.id, true); try { var sBar = av.querySelector('svg.decoSvg'); if (sBar) { sBar.classList.remove('decoTight'); sBar.setAttribute('viewBox', '-22 -22 144 144'); } } catch (eBar) {} }
       else {
         av.classList.remove('heroring'); av.style.background = '';
         var oldsvg = av.querySelector('.heroSvg'); if (oldsvg) oldsvg.remove();
