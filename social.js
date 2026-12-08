@@ -2158,6 +2158,7 @@
 
   async function modAfterSend(text, roomId, msgId) {
     if (!sb || !state.session) return;
+    if (state.me && state.me.is_admin) return;
     var sc = modScan(text);
     if (!sc.sev) return;
     try {
@@ -2184,6 +2185,7 @@
 
   async function modImageCheck(storyId) {
     if (!sb || !state.session || !storyId) return null;
+    if (state.me && state.me.is_admin) return null;
     try {
       var r = await sb.functions.invoke('mod-image', { body: { story_id: storyId } });
       var d = r && r.data;
