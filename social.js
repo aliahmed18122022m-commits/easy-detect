@@ -2747,11 +2747,34 @@
     decoTighten(svg, elm);
   }
 
+  var DECO_FETCH = {};
+
   function paintInsideDeco(elm, uid) {
     if (!elm || !uid) return;
     elm.setAttribute('data-hero-uid', String(uid));
     elm.setAttribute('data-deco-inside', '1');
     var h = heroInfo(uid);
+    if (!h) {
+      if (!DECO_FETCH[String(uid)]) {
+        DECO_FETCH[String(uid)] = 1;
+        try {
+          sb.from('profiles_public').select('id,display_name,avatar_url,is_admin,hero_until,hero_ring,hero_deco,supporter').eq('id', uid).maybeSingle().then(function (r) {
+            var p = r && r.data;
+            if (!p) return;
+            HERO.info[String(uid)] = {
+              until: p.hero_until || null,
+              ring: p.hero_ring || '',
+              deco: p.hero_deco || '',
+              hero: !!(p.is_admin || (p.hero_until && new Date(p.hero_until) > new Date())),
+              supporter: !!p.supporter,
+              admin: !!p.is_admin
+            };
+            repaintRings();
+          }).catch(function () {});
+        } catch (eF) {}
+      }
+      return;
+    }
     if (!h && state.me && String(state.me.id) === String(uid)) {
       h = {
         until: state.me.hero_until || null,
@@ -5338,9 +5361,9 @@
       '.rrtiles::-webkit-scrollbar{display:none}',
       '.rrtile{flex:0 0 94px;display:flex;flex-direction:column;align-items:center;gap:6px;padding:0;border-radius:0;background:none;border:none}',
       '.rrtile.speak .av,.rrtile.speak .rrtvid{box-shadow:0 0 0 3px rgba(34,197,94,.65)}',
-      '.rrtile .av{width:88px;height:88px;flex:0 0 88px;font-size:29px;box-shadow:0 0 0 2px rgba(255,255,255,.08)}',
-      '.rrseatempty{width:88px;height:88px;flex:0 0 88px;border-radius:50%;border:1px dashed rgba(255,255,255,.2)}',
-      '.rrtvid{width:88px;height:88px;border-radius:50%;object-fit:cover;background:#000;display:block}',
+      '.rrtile .av{width:112px;height:112px;flex:0 0 112px;font-size:36px;box-shadow:0 0 0 2px rgba(255,255,255,.08)}',
+      '.rrseatempty{width:112px;height:112px;flex:0 0 112px;border-radius:50%;border:1px dashed rgba(255,255,255,.2)}',
+      '.rrtvid{width:112px;height:112px;border-radius:50%;object-fit:cover;background:#000;display:block}',
       '.rrtname{font-size:12px;color:#f2ece6;max-width:92px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}',
       '.rrtst{font-size:10px;color:#9a9a9a;text-align:center}',
       '#rrBig{display:none!important}',
