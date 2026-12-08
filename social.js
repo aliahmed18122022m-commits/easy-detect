@@ -2432,6 +2432,10 @@
     try { localStorage.setItem('dg_blocked', JSON.stringify(BLK)); } catch (e) {}
   }
   function rcMuted(id) { return !!MUTE[id]; }
+  function rcChatReset() {
+    var cm = document.getElementById('rrChatMsgs');
+    if (cm) { cm.innerHTML = ''; cm.setAttribute('data-count', '0'); }
+  }
   function rcBlocked(id) { return !!BLK[id]; }
   function rcVol(id) { var v = VOL[id]; return (v === undefined || v === null) ? 100 : v; }
   function rcApplyAudio(id) {
@@ -2448,7 +2452,7 @@
   }
   function rrRole(uid) {
     var r = rrRoom();
-    if (r && String(r.owner_id) === String(uid)) return 'owner';
+    if (r && uid && r.owner_id && String(r.owner_id) === String(uid)) return 'owner';
     var mems = (r && ROOM.members[r.id]) || [];
     var v = 'member';
     for (var i = 0; i < mems.length; i++) if (String(mems[i].user_id) === String(uid)) v = mems[i].role || 'member';
@@ -2716,7 +2720,7 @@
       if (kind === 'block') {
         var un = el('button', 'rapback', 'شيل');
         un.type = 'button';
-        un.addEventListener('click', function () { delete BLK[row.id]; rcpSave(); try { roomPageRender(); } catch (e) {} rrAppsRender(); });
+        un.addEventListener('click', function () { delete BLK[row.id]; rcpSave(); rcChatReset(); try { roomPageRender(); } catch (e) {} rrAppsRender(); });
         line.appendChild(un);
       }
       wrap.appendChild(line);
@@ -2979,6 +2983,7 @@
         if (!blocked && b.getAttribute('data-armed') !== '1') { b.setAttribute('data-armed', '1'); b.textContent = 'متأكد؟ اضغط تاني'; return; }
         if (BLK[uid]) delete BLK[uid]; else BLK[uid] = 1;
         rcpSave();
+        rcChatReset();
         var b2 = rcBlocked(uid);
         b.textContent = b2 ? 'شيل الحظر' : 'احظر';
         b.className = 'rcact' + (b2 ? ' on' : ' warn');
@@ -3005,9 +3010,10 @@
         if (iAmOwner) acts.appendChild(rcBtn(tRole === 'moderator' ? 'شيل MODERATOR' : 'خليه MODERATOR', '', async function (b) {
           b.disabled = true;
           var nr = (tRole === 'moderator') ? 'member' : 'moderator';
-          var rr = await sb.from('room_members').update({ role: nr }).eq('room_id', ROOM.open).eq('user_id', uid);
+          var rr = await sb.from('room_members').update({ role: nr }).eq('room_id', ROOM.open).eq('user_id', uid).select('user_id,role');
           b.disabled = false;
           if (rr.error) { rcStat(rr.error.message); return; }
+          if (!rr.data || !rr.data.length) { rcStat('السيرفر رفض التغيير (مفيش صلاحية) — التغيير ماوصلش.'); return; }
           rcStat(nr === 'moderator' ? 'بقى MODERATOR' : 'بقى عضو عادي');
           try { await roomsLoad(); } catch (e) {}
           setTimeout(function () { memberCard(uid); }, 800);
@@ -3015,9 +3021,10 @@
         acts.appendChild(rcBtn(tRole === 'guest' ? 'شيل GUEST' : 'خليه GUEST', '', async function (b) {
           b.disabled = true;
           var nr = (tRole === 'guest') ? 'member' : 'guest';
-          var rr = await sb.from('room_members').update({ role: nr }).eq('room_id', ROOM.open).eq('user_id', uid);
+          var rr = await sb.from('room_members').update({ role: nr }).eq('room_id', ROOM.open).eq('user_id', uid).select('user_id,role');
           b.disabled = false;
           if (rr.error) { rcStat(rr.error.message); return; }
+          if (!rr.data || !rr.data.length) { rcStat('السيرفر رفض التغيير (مفيش صلاحية) — التغيير ماوصلش.'); return; }
           rcStat(nr === 'guest' ? 'بقى GUEST — مش هيعرف يفتح المايك' : 'بقى عضو عادي');
           try { await roomsLoad(); } catch (e) {}
           setTimeout(function () { memberCard(uid); }, 800);
