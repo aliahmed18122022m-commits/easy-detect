@@ -722,13 +722,21 @@
   #assistant .astatus{min-height:20px;font-size:.85rem;color:var(--dim);margin-top:8px}
   
 .av{position:relative;isolation:isolate}
-.heroSvg{position:absolute;left:-5px;top:-5px;width:calc(100% + 10px);height:calc(100% + 10px);pointer-events:none;overflow:visible;z-index:3}
+.heroSvg{position:absolute;left:-6%;top:-6%;width:112%;height:112%;pointer-events:none;overflow:visible;z-index:3}
+.heroSvg.heroSvgBig{left:-16%;top:-16%;width:132%;height:132%}
 .heroSw .heroSvg{left:0;top:0;width:100%;height:100%;z-index:1}
 .rgArc{transform-origin:50px 50px;animation:rgSpin 3.6s linear infinite}
-.rgGlow{animation:rgBreath 2.8s ease-in-out infinite}
+.rgSpin{transform-origin:50px 50px;animation:rgSpin 5s linear infinite}
+.rgSpinRev{transform-origin:50px 50px;animation:rgSpin 8s linear infinite reverse}
+.rgSpinSlow{transform-origin:50px 50px;animation:rgSpin 11s linear infinite}
+.rgBreath{animation:rgBreath 2.8s ease-in-out infinite}
+.rgTwinkle{transform-box:fill-box;transform-origin:center;animation:rgTwinkle 2.4s ease-in-out infinite}
+.rgFlick{transform-box:fill-box;transform-origin:center;animation:rgFlick 1.5s ease-in-out infinite}
 @keyframes rgSpin{to{transform:rotate(360deg)}}
-@keyframes rgBreath{0%,100%{opacity:.5}50%{opacity:1}}
-@media (prefers-reduced-motion:reduce){.rgArc,.rgGlow{animation:none}}
+@keyframes rgBreath{0%,100%{opacity:.45}50%{opacity:1}}
+@keyframes rgTwinkle{0%,100%{opacity:.2;transform:scale(.65)}50%{opacity:1;transform:scale(1.2)}}
+@keyframes rgFlick{0%,100%{opacity:.75;transform:scaleY(.9)}50%{opacity:1;transform:scaleY(1.12)}}
+@media (prefers-reduced-motion:reduce){.rgArc,.rgSpin,.rgSpinRev,.rgSpinSlow,.rgBreath,.rgTwinkle,.rgFlick{animation:none}}
 .supBadge{position:absolute;bottom:-2px;right:-2px;background:#f7b1c4;color:#7a1030;border-radius:50%;font-size:10px;line-height:1;padding:2px 3px;box-shadow:0 0 0 2px #fff}
 </style>
   <div class="wrap">
@@ -1578,6 +1586,6 @@ window.__DQ = { newQuestion, answer, pool, store: () => store, speak };
 </script>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script>window.DG_BUILD='2512081412';document.write('<scr' + 'ipt src="social.js?v=' + (window.DG_BUILD==='__BUILD__'?Date.now():window.DG_BUILD) + '"><\/scr' + 'ipt>');</script>
+<script>window.DG_BUILD='2512081435';document.write('<scr' + 'ipt src="social.js?v=' + (window.DG_BUILD==='__BUILD__'?Date.now():window.DG_BUILD) + '"><\/scr' + 'ipt>');</script>
 </body>
   </html>
