@@ -3390,6 +3390,10 @@
   }
 
   /* ---------------- voice rooms (stage 3d) ---------------- */
+  /* TEMPORARY PUBLIC RELAY - Metered Open Relay public credentials.
+     Not for production: shared public credentials, no SLA, no account behind them, and they can stop
+     working at any time. This array is the ONLY place relay config lives. To move to Ali's own relay,
+     replace these entries with his Cloudflare or Metered TURN credentials and delete this comment. */
   var ICE = [
     { urls: 'stun:stun.l.google.com:19302' },
     { urls: 'turn:openrelay.metered.ca:80', username: 'openrelayproject', credential: 'openrelayproject' },
