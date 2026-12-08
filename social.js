@@ -7740,4 +7740,53 @@
     try { setInterval(ensure, 1200); } catch (e) {}
     document.addEventListener('click', function () { setTimeout(ensure, 400); }, true);
   })();
+
+  /* room panel view strip: chat and people, same 220ms motion */
+  (function () {
+    try {
+      var st = document.createElement('style'); st.id = 'rrViewStripCss';
+      st.textContent = '#rrViewStrip{display:flex;gap:6px;padding:2px 2px 8px;flex:0 0 auto}'
+        + '#rrViewStrip .rrvbtn{flex:0 0 auto;min-width:44px;height:34px;border-radius:10px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.05);color:#e8e0d8;font-size:16px;line-height:1;cursor:pointer}'
+        + '#rrViewStrip .rrvbtn.on{background:rgba(255,106,26,.2);border-color:rgba(255,106,26,.6);color:#ffb083}'
+        + '@media (prefers-reduced-motion: reduce){#rrSide .rrtiles,#rrSide .rrchat{transition:none!important}}';
+      document.head.appendChild(st);
+    } catch (e0) {}
+    function setView(vw, instant) {
+      var side = document.getElementById('rrSide'); if (!side) return;
+      var tiles = side.querySelector('.rrtiles'), chat = side.querySelector('.rrchat');
+      var show = vw === 'people' ? tiles : chat, hide = vw === 'people' ? chat : tiles;
+      var btns = document.querySelectorAll('#rrViewStrip .rrvbtn');
+      for (var i = 0; i < btns.length; i++) btns[i].classList.toggle('on', btns[i].getAttribute('data-view') === vw);
+      side.setAttribute('data-view', vw);
+      function finish() {
+        if (hide) { hide.style.display = 'none'; hide.style.opacity = ''; hide.style.transform = ''; }
+        if (show) {
+          show.style.display = ''; show.style.opacity = '0'; show.style.transform = 'translateY(6px)';
+          requestAnimationFrame(function () {
+            show.style.transition = 'opacity 220ms cubic-bezier(.2,.7,.3,1),transform 220ms cubic-bezier(.2,.7,.3,1)';
+            show.style.opacity = '1'; show.style.transform = 'none';
+          });
+        }
+      }
+      if (instant) { finish(); return; }
+      if (hide) { hide.style.transition = 'opacity 200ms cubic-bezier(.2,.7,.3,1)'; hide.style.opacity = '0'; setTimeout(finish, 190); }
+      else finish();
+    }
+    function build() {
+      var side = document.getElementById('rrSide');
+      if (!side || document.getElementById('rrViewStrip')) return;
+      var s = document.createElement('div'); s.id = 'rrViewStrip';
+      var defs = [['chat', '\uD83D\uDCAC'], ['people', '\uD83D\uDC65']];
+      for (var i = 0; i < defs.length; i++) {
+        var b = document.createElement('button'); b.type = 'button'; b.className = 'rrvbtn';
+        b.setAttribute('data-view', defs[i][0]); b.textContent = defs[i][1]; b.title = defs[i][0] === 'chat' ? 'الشات' : 'الأعضاء';
+        b.addEventListener('click', function (ev) { setView(ev.currentTarget.getAttribute('data-view')); });
+        s.appendChild(b);
+      }
+      side.insertBefore(s, side.firstChild);
+      setView('chat', true);
+    }
+    try { setInterval(build, 1200); } catch (e1) {}
+    document.addEventListener('click', function () { setTimeout(build, 400); }, true);
+  })();
 })();
