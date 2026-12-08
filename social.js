@@ -2834,7 +2834,9 @@
       r.setAttribute('rx', '9');
     }
     var top = svg.querySelector('.decoTop');
-    if (top) top.setAttribute('transform', 'translate(0 16)');
+    if (top) top.setAttribute('transform', 'translate(50 22) scale(0.9) translate(-50 0)');
+    var cg = svg.querySelectorAll('g[transform^="translate(3"],g[transform^="translate(97"]'), ci;
+    for (ci = 0; ci < cg.length; ci++) { cg[ci].setAttribute('transform', cg[ci].getAttribute('transform') + ' scale(0.88)'); }
     calmRoomDeco(svg);
     svg.classList.add('sqTile');
   }
