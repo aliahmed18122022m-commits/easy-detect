@@ -3813,6 +3813,11 @@
           });
           rrRefreshRoom(id);
         })
+        .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'rooms', filter: 'id=eq.' + id }, function (payload) {
+          try { if (payload && payload.new) rrApplyRoom(payload.new); } catch (e) {}
+          rrRefreshRoom(id);
+          try { roomPageRender(); } catch (e) {}
+        })
         .subscribe();
     } catch (e) {}
   }
