@@ -1343,7 +1343,7 @@
   socialPaint = function () { _socPaint(); panelPaint(); try { roomsRoute(); } catch (e) {} };
 
   /* ---------------- rooms (stage 3c) ---------------- */
-  var ROOM = { list: [], mine: {}, members: {}, roles: {}, rrChan: null, open: null, msgs: [], names: {}, pending: {}, chan: null, busy: false, form: false, page: false, lang: null, chipsAll: false, onlyFree: false, sortNew: true, menu: null, enteredAt: 0, loaded: false, openRoom: null, hb: null, hbAt: 0, pres: null, liveChan: null, liveT: null };
+  var ROOM = { list: [], mine: {}, members: {}, roles: {}, roleMap: {}, rrChan: null, open: null, msgs: [], names: {}, pending: {}, chan: null, busy: false, form: false, page: false, lang: null, chipsAll: false, onlyFree: false, sortNew: true, menu: null, enteredAt: 0, loaded: false, openRoom: null, hb: null, hbAt: 0, pres: null, liveChan: null, liveT: null };
   var RLEVELS = [['any', 'الكل'], ['beginner', 'مبتدئ'], ['intermediate', 'متوسط'], ['advanced', 'متقدم']];
 
   function roomLevelLabel(k) {
@@ -2420,6 +2420,7 @@
       var m = {};
       ((r.data) || []).forEach(function (x) { m[x.user_id] = x.role || 'member'; });
       ROOM.roles[rid] = m;
+      ROOM.roleMap = m;
     } catch (e) {}
   }
 
@@ -2436,7 +2437,7 @@
   function rrRole(uid) {
     var r = rrRoom();
     if (r && uid && r.owner_id && String(r.owner_id) === String(uid)) return 'owner';
-    var rl = (r && ROOM.roles[r.id]) || null;
+    var rl = ROOM.roleMap || (r && ROOM.roles[r.id]) || null;
     if (rl && uid && rl[uid]) {
       var v0 = rl[uid];
       if (v0 === 'owner') return 'owner';
