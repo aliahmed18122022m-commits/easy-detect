@@ -1564,7 +1564,7 @@
   socialPaint = function () { _socPaint(); panelPaint(); try { roomsRoute(); } catch (e) {} };
 
   /* ---------------- rooms (stage 3c) ---------------- */
-  var ROOM = { list: [], mine: {}, members: {}, roles: {}, roleMap: {}, rrChan: null, open: null, msgs: [], names: {}, pending: {}, chan: null, busy: false, form: false, page: false, lang: null, chipsAll: false, onlyFree: false, sortNew: true, menu: null, enteredAt: 0, loaded: false, openRoom: null, hb: null, hbAt: 0, pres: null, liveChan: null, liveT: null };
+  var ROOM = { list: [], mine: {}, members: {}, ownerRing: {}, roles: {}, roleMap: {}, rrChan: null, open: null, msgs: [], names: {}, pending: {}, chan: null, busy: false, form: false, page: false, lang: null, chipsAll: false, onlyFree: false, sortNew: true, menu: null, enteredAt: 0, loaded: false, openRoom: null, hb: null, hbAt: 0, pres: null, liveChan: null, liveT: null };
   var RLEVELS = [['any', 'الكل'], ['beginner', 'مبتدئ'], ['intermediate', 'متوسط'], ['advanced', 'متقدم']];
 
   function rrTr(s) { try { return I18N.lang === 'en' ? i18nTr(s) : s; } catch (e) { return s; } }
@@ -1671,7 +1671,7 @@
     Object.keys(ROOM.members).forEach(function (rid) {
       ROOM.members[rid] = ROOM.members[rid].map(function (mm2) {
         var p = byId[mm2.user_id] || {};
-        return { user_id: mm2.user_id, role: mm2.role || 'member', display_name: p.display_name || 'عضو', avatar_url: p.avatar_url || null, followers: fol[mm2.user_id] || 0 };
+        return { user_id: mm2.user_id, role: mm2.role || 'member', display_name: p.display_name || 'عضو', avatar_url: p.avatar_url || null, followers: fol[mm2.user_id] || 0, hero_ring: p.hero_ring || '', hero_deco: p.hero_deco || '', hero_until: p.hero_until || null, is_admin: !!p.is_admin };
       });
     });
   }
@@ -1691,6 +1691,19 @@
     }
     ROOM.list = r.data || [];
     ROOM.loaded = true;
+    try {
+      var owids = {};
+      (ROOM.list || []).forEach(function (x) { if (x.owner_id) owids[x.owner_id] = 1; });
+      var owk = Object.keys(owids).filter(function (k) { return !ROOM.ownerRing[k]; });
+      if (owk.length) {
+        var owp = await sb.from('profiles_public').select('id,hero_ring,hero_until,is_admin').in('id', owk);
+        ((owp.data) || []).forEach(function (p) {
+          var isH = !!(p.is_admin || (p.hero_until && new Date(p.hero_until) > new Date()));
+          ROOM.ownerRing[String(p.id)] = { ring: isH ? (p.hero_ring || '') : '' };
+        });
+        owk.forEach(function (k) { if (!ROOM.ownerRing[k]) ROOM.ownerRing[k] = { ring: '' }; });
+      }
+    } catch (eOw) {}
     if (ROOM.open) {
       var found = null;
       for (var li = 0; li < ROOM.list.length; li++) if (ROOM.list[li].id === ROOM.open) found = ROOM.list[li];
@@ -1945,12 +1958,18 @@
       try { var pr9 = bgv.play(); if (pr9 && pr9.catch) pr9.catch(function () {}); } catch (e9) {}
     }
     var ringPick = '';
-    (ROOM.members[r.id] || []).forEach(function (m) {
-      if (ringPick) return;
-      var hr = m.hero_ring || '';
-      var isHero = !!(m.is_hero || (m.hero_until && new Date(m.hero_until) > new Date()));
-      if (isHero && hr) ringPick = hr;
-    });
+    if (r.owner_id) {
+      var orw = ROOM.ownerRing[String(r.owner_id)];
+      if (orw && orw.ring) ringPick = orw.ring;
+    }
+    if (!ringPick) {
+      (ROOM.members[r.id] || []).forEach(function (m) {
+        if (ringPick) return;
+        var hr = m.hero_ring || '';
+        var isHero = !!(m.is_admin || (m.hero_until && new Date(m.hero_until) > new Date()));
+        if (isHero && hr) ringPick = hr;
+      });
+    }
     if (ringPick) {
       var dd = ringTint(ringPick) || { c1: '#ff6a1a', c2: '#ffd27a' };
       card.classList.add('heroCard');
@@ -2570,6 +2589,7 @@
     if (!h || !h.hero || !h.ring) {
       if (old && old.parentNode) old.parentNode.removeChild(old);
       elm.classList.remove('heroring'); elm.classList.remove('decod');
+      elm.classList.remove('decfr'); elm.classList.remove('sqf');
       return;
     }
     if (!RINGS.length) { try { ringsLoad().then(function () { repaintRings(); }); } catch (e0) {} return; }
@@ -2577,6 +2597,7 @@
     if (ringsOnly && (!dsel || dsel.cat !== 'rings')) {
       if (old && old.parentNode) old.parentNode.removeChild(old);
       elm.classList.remove('heroring'); elm.classList.remove('decod');
+      elm.classList.remove('decfr'); elm.classList.remove('sqf');
       return;
     }
     if (old && old.parentNode) old.parentNode.removeChild(old);
@@ -2584,6 +2605,8 @@
     if (!svg) return;
     elm.classList.add('heroring');
     elm.classList.add('decod');
+    elm.classList.add('decfr');
+    elm.classList.remove('sqf');
     elm.classList.remove('admring');
     elm.appendChild(svg);
   }
@@ -2608,6 +2631,7 @@
     if (!pick) {
       if (old && old.parentNode) old.parentNode.removeChild(old);
       elm.classList.remove('heroring'); elm.classList.remove('decod');
+      elm.classList.remove('decfr'); elm.classList.remove('sqf');
       return;
     }
     if (!RINGS.length) { try { ringsLoad().then(function () { repaintRings(); }); } catch (e0) {} return; }
@@ -2619,6 +2643,8 @@
     svg.classList.add('insideDeco');
     elm.classList.add('heroring');
     elm.classList.add('decod');
+    elm.classList.add('decfr');
+    if (d.cat === 'rings') elm.classList.remove('sqf'); else elm.classList.add('sqf');
     elm.classList.remove('admring');
     elm.appendChild(svg);
   }
@@ -5044,7 +5070,7 @@
       '.rbar{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}',
       '.rgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:18px}',
       '.rcard.heroCard{overflow:visible}',
-      '.rcard.heroCard::after{content:"";position:absolute;inset:-3px;border-radius:23px;padding:3px;background:conic-gradient(from 0deg,var(--rc1),var(--rc2),var(--rc1));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);mask-composite:exclude;animation:admspin 7s linear infinite;pointer-events:none;opacity:.95}',
+      '.rcard.heroCard::after{content:"";position:absolute;inset:-4px;border-radius:24px;padding:4px;box-shadow:0 0 26px -6px var(--rc2);background:conic-gradient(from 0deg,var(--rc1),var(--rc2),var(--rc1));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);mask-composite:exclude;animation:admspin 7s linear infinite;pointer-events:none;opacity:.95}',
       '.rcard{position:relative;display:flex;flex-direction:column;gap:12px;padding:18px;border-radius:20px;background:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,.02));border:1px solid rgba(255,255,255,.08)}',
       '.rctop{display:flex;align-items:center;gap:10px}',
       '.rclangico{width:36px;height:36px;flex:0 0 36px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(255,106,26,.16);border:1px solid rgba(255,106,26,.32);color:#ffb083;font-weight:800;font-size:17px;line-height:1}',
