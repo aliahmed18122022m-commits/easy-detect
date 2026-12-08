@@ -1199,7 +1199,7 @@
 
   function socialBoot() {
     try { modLoadDb(); } catch (e) {}
-    try { ringsLoad(); } catch (e) {}
+    try { ringsLoad().then(function () { try { repaintRings(); } catch (e2) {} }); } catch (e) {}
     socCss();
     ensureModal();
     mountPeopleCard();
