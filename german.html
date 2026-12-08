@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#12100f">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2312100f'/%3E%3Cpath d='M8 22V10h9a4 4 0 0 1 0 8h-9' fill='none' stroke='%23ff6a1a' stroke-width='2.4' stroke-linecap='round'/%3E%3Cpath d='M18 18l6 6' stroke='%23ffb066' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E">
 <title>الألماني — كلمات، حروف، أفعال واختبار</title>
 <style>
   :root{
@@ -36,7 +37,15 @@
 
   /* ---------- top bar ---------- */
   .topbar{position:relative; z-index:60; padding-top:calc(12px + env(safe-area-inset-top))}
+  .topbar{display:flex; align-items:center; gap:10px; flex-wrap:wrap; padding-inline:16px}
+  .topbar > .inner{padding-inline:0}
   .topbar .inner{display:flex; align-items:center; justify-content:space-between; gap:12px}
+  .topbar > .learnpick{order:1; margin:0}
+  .topbar > .langbtn{order:3}
+  .topbar > .inner{order:2; flex:1 1 320px; min-width:0}
+  .langbtn{font:inherit; font-size:.8rem; font-weight:800; letter-spacing:.02em; color:#f6e9de; background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.18); border-radius:999px; padding:7px 12px; line-height:1; cursor:pointer; flex:0 0 auto}
+  .langbtn:hover{background:rgba(255,255,255,.15)}
+  .langbtn:focus-visible{outline:2px solid var(--accent); outline-offset:2px}
   .brand{display:flex; align-items:baseline; gap:8px; font-weight:800; letter-spacing:.3px}
   .brand b{font-size:1.05rem}
   .brand span{font-size:.78rem; color:var(--accent2); font-weight:600}
@@ -371,6 +380,20 @@
   .admrow .txt{font-size:.94rem; color:#f2eae3; white-space:pre-wrap; word-break:break-word; line-height:1.7}
   .admrow .foot{margin-top:8px; display:flex; gap:8px; flex-wrap:wrap}
   .admrow .done{font-size:.74rem; color:var(--ok)}
+  /* ---------- phone: one scrollable nav row, tighter top bar ---------- */
+  @media (max-width:620px){
+    .topbar{padding-top:calc(8px + env(safe-area-inset-top))}
+    .topbar .inner{flex-wrap:wrap; row-gap:8px}
+    .topbar{gap:8px}
+    .topbar > .learnpick{order:1}
+    .topbar > .langbtn{order:2; margin-inline-start:auto}
+    .topbar > .inner{order:3; flex:1 1 100%}
+    .sectionnav .inner{flex-wrap:nowrap; justify-content:flex-start; overflow-x:auto; gap:6px; padding:7px 10px; scrollbar-width:none}
+    .sectionnav .inner::-webkit-scrollbar{display:none}
+    .sectionnav a{flex:0 0 auto; white-space:nowrap; min-height:38px; padding:6px 10px}
+    .dol{white-space:normal; overflow-wrap:anywhere}
+    html{scroll-padding-top:112px}
+  }
 </style>
 </head>
 <body class="booting">
@@ -435,7 +458,7 @@
 <div class="page" data-route="words">
 <section id="words">
   <div class="wrap">
-    <div class="shead"><h2>الكلمات</h2><span class="shint" id="wordCount"></span></div>
+    <div class="shead"><h2>الكلمات</h2><span class="shint" id="wordCount" data-noi18n="1"></span></div>
     <div class="tools">
       <div class="searchbox">
         <input id="q" type="search" autocomplete="off" placeholder="دوّر بكلمة أو معنى في التلات لغات…" aria-label="بحث">
@@ -444,8 +467,8 @@
       </div>
       <button class="pill" id="review" aria-pressed="false">وضع المراجعة</button>
     </div>
-    <div class="chips" id="chips"></div>
-    <div id="wordlist"></div>
+    <div class="chips" id="chips" data-dict="1"></div>
+    <div id="wordlist" data-dict="1"></div>
   </div>
 </section>
 </div>
@@ -701,8 +724,9 @@
   #assistant .am ul{margin:6px 0;padding-inline-start:20px;list-style:disc}
   #assistant .am li{margin:3px 0}
   #assistant .am br{line-height:1.2}
-  #assistant .ain{display:flex;gap:8px;align-items:center}
-  #assistant .ain input{flex:1;padding:12px 14px;border-radius:14px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.04);color:inherit;font:inherit}
+  #assistant .ain{display:flex;gap:8px;align-items:center;width:100%}
+  #assistant .ain .btn{flex:0 0 auto}
+  #assistant .ain input{flex:1 1 0;min-width:0;width:100%;padding:12px 14px;border-radius:14px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.04);color:inherit;font:inherit}
   #assistant .ain input:focus{outline:none;border-color:rgba(255,138,58,.6)}
   #assistant .astatus{min-height:20px;font-size:.85rem;color:var(--dim);margin-top:8px}
   </style>
@@ -1074,7 +1098,7 @@ function dictSearch(raw){
   wordlist.appendChild(g);
   const wc = $('#wordCount');
   if (wc) {
-    let txt = hits.length + (dictEn() ? ' results in 3 languages' : ' نتيجة في ٣ لغات');
+    let txt = hits.length + (dictEn() ? (hits.length === 1 ? ' result in 3 languages' : ' results in 3 languages') : ' نتيجة في ٣ لغات');
     if (hits.length > cap) txt = (dictEn() ? 'showing ' + cap + ' of ' : 'باعرض ' + cap + ' من ') + hits.length + (dictEn() ? '' : ' نتيجة');
     wc.textContent = txt;
   }
@@ -1117,6 +1141,7 @@ function dictOpen(e, k){
 
 window.dgDictSync = function () {
   if (!DICT.ready) return;
+  try { dictRender(); } catch (e) {}
   try { dictChips(); } catch (e) {}
   try { applyFilter(); } catch (e) {}
 };
@@ -1552,6 +1577,6 @@ window.__DQ = { newQuestion, answer, pool, store: () => store, speak };
 </script>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script>window.DG_BUILD='7a3e5c9b18d4f620a9c3e7b54d810f2c';document.write('<scr' + 'ipt src="social.js?v=' + (window.DG_BUILD==='__BUILD__'?Date.now():window.DG_BUILD) + '"><\/scr' + 'ipt>');</script>
+<script>window.DG_BUILD='87eec5ee38159d81e0e2e70a2f03c8bb';document.write('<scr' + 'ipt src="social.js?v=' + (window.DG_BUILD==='__BUILD__'?Date.now():window.DG_BUILD) + '"><\/scr' + 'ipt>');</script>
 </body>
   </html>
