@@ -3553,8 +3553,10 @@
       var node = null;
       try { node = document.querySelector(String(b.k).replace(/^words\./, '')); } catch (e) { node = null; }
       if (!node) continue;
+      if (node.closest && node.closest('[data-dict]')) continue;
       var target = node.parentNode ? node.parentNode.querySelector('.de') : null;
       if (!target) continue;
+      if (target.closest && target.closest('[data-dict]')) continue;
       if (target.__wOrig === undefined) target.__wOrig = target.textContent;
       if (b.lat) { target.textContent = b.lat; target.dir = 'ltr'; target.lang = (f.lang || 'fr'); }
       else { target.textContent = target.__wOrig; }
@@ -3569,6 +3571,7 @@
         var cn = null;
         try { cn = document.querySelector(String(c.k).replace(/^words\./, '')); } catch (e) { cn = null; }
         if (!cn || !c.t) continue;
+        if (cn.closest && cn.closest('[data-dict]')) continue;
         if (cn.__wchOrig === undefined) { cn.__wchOrig = cn.textContent; WCH_NODES.push(cn); }
         cn.textContent = c.t;
       }
