@@ -48,7 +48,7 @@
     if (!state.session) return;
     try {
       var res = await sb.from('profiles')
-        .select('id,email,display_name,is_admin,avatar_url,bio,german_level,native_language,country,level_de,level_fr,level_es')
+        .select('id,email,display_name,is_admin,avatar_url,bio,german_level,native_language,country,level_de,level_fr,level_es,adult_ok_at')
         .eq('id', state.session.user.id)
         .maybeSingle();
       if (res.data) { state.me = res.data; return; }
@@ -59,7 +59,7 @@
         id: state.session.user.id,
         email: email,
         display_name: meta.full_name || meta.name || (email ? email.split('@')[0] : 'مستخدم'),
-      }).select('id,email,display_name,is_admin,avatar_url,bio,german_level,native_language,country,level_de,level_fr,level_es').maybeSingle();
+      }).select('id,email,display_name,is_admin,avatar_url,bio,german_level,native_language,country,level_de,level_fr,level_es,adult_ok_at').maybeSingle();
       if (ins.data) state.me = ins.data;
     } catch (e) { /* keep going: chat still works */ }
   }
@@ -1240,6 +1240,15 @@
       '.dmb.me{background:linear-gradient(180deg,#ff8a3d,#ff6a1a);color:#1a0d05;align-self:flex-end;border-bottom-left-radius:4px}',
       '.dmb time{display:block;font-size:10px;opacity:.65;margin-top:3px}',
       'body.rrpage .topbar,body.rrpage #nav,body.rrpage #profBar{display:none!important}',
+      '.adbadge{display:inline-block;margin-inline-start:6px;font-size:10px;font-weight:900;padding:2px 6px;border-radius:999px;background:#ff3b30;color:#fff;vertical-align:middle}',
+      '.adrow{display:flex;align-items:center;gap:8px;font-size:.85rem;color:#e8ddd5;margin:6px 0 10px}',
+      '.adrow input{width:18px;height:18px}',
+      '#adGate,#modNote{position:fixed;inset:0;z-index:1200;background:rgba(0,0,0,.78);display:flex;align-items:center;justify-content:center;padding:20px}',
+      '.adbox{background:#1b1512;border:1px solid rgba(255,255,255,.14);border-radius:16px;padding:18px;max-width:340px;width:100%;box-shadow:0 24px 60px rgba(0,0,0,.5)}',
+      '.adbox .adt{font-weight:900;font-size:1.02rem;color:#ff8a3d;margin-bottom:8px}',
+      '.adbox .adp{font-size:.88rem;line-height:1.6;color:#e8ddd5}',
+      '.adbox .adacts{display:flex;gap:8px;margin-top:14px}',
+      '.adbox .adacts .btn{flex:1 1 auto}',
       '.dmb .modact{display:flex;gap:6px;justify-content:flex-end;margin-top:5px}',
       '.dmb .modbtn{font:inherit;font-size:10px;font-weight:800;line-height:1;padding:4px 7px;border-radius:8px;border:1px solid rgba(255,255,255,.18);background:rgba(0,0,0,.25);color:#f3e8de;cursor:pointer}',
       '.dmb.me .modbtn{border-color:rgba(0,0,0,.22);background:rgba(0,0,0,.16);color:#1a0d05}',
@@ -1654,7 +1663,7 @@
     if (!state.session) { roomsRender(); return; }
     var uid = state.session.user.id;
     var r = await sb.from('rooms_public')
-      .select('id,owner_id,title,language,level,capacity,kind,created_at,members,owner_name')
+      .select('id,owner_id,title,language,level,capacity,kind,created_at,members,owner_name,adult')
       .is('closed_at', null)
       .order('created_at', { ascending: false })
       .limit(100);
@@ -1724,12 +1733,19 @@
     row2.appendChild(c4);
     f.appendChild(row2);
     f.appendChild(el('div', 'pnote', 'الغرف الصوتية لحد 6 أشخاص. أول ما تدخل غرفة صوتية المتصفح هيسألك تسمح بالمايك.'));
+    var adWrap = el('label', 'adrow');
+    var adCb = document.createElement('input');
+    adCb.type = 'checkbox'; adCb.id = 'roomAdult';
+    adWrap.appendChild(adCb);
+    adWrap.appendChild(document.createTextNode(' غرفة 18+ (محتوى للكبار)'));
+    f.appendChild(adWrap);
     var go = el('button', 'btn primary', 'اعمل الغرفة');
     go.type = 'button';
     go.id = 'roomCreateBtn';
     go.addEventListener('click', async function () {
       go.disabled = true;
-      var res = await roomCreate(ti.value, lg.value, lv.value, cp.value, kd.value, lg2.value);
+      var adEl = document.getElementById('roomAdult');
+      var res = await roomCreate(ti.value, lg.value, lv.value, cp.value, kd.value, lg2.value, !!(adEl && adEl.checked));
       go.disabled = false;
       if (res.error) { setStatus(q('#roomStatus'), res.error, 'no'); }
     });
@@ -1887,6 +1903,7 @@
     }
     card.appendChild(top);
     if (r.title) card.appendChild(el('div', 'rctopic', r.title));
+    if (r.adult) card.appendChild(el('span', 'adbadge', '18+'));
 
     var seats = el('div', 'rcseats');
     var cap = Math.min(Math.max(Number(r.capacity) || 4, 2), 6);
@@ -2017,6 +2034,99 @@
       keys.forEach(function (k) { delete ROOM.pending[k]; });
       roomsRender();
     });
+  }
+
+  var MOD_WORDS = {
+    2: ['هقتلك', 'اقتلك', 'أقتلك', 'هذبحك', 'كلب', 'حقير', 'شرموط', 'عاهر', 'خرا', 'زبالة', 'kill you', 'fuck you', 'bitch', 'whore', 'nigger', 'faggot'],
+    1: ['غبي', 'حمار', 'تافه', 'زفت', 'stupid', 'idiot', 'dumb', 'moron', 'loser']
+  };
+
+  function modTokens(t) {
+    return String(t || '').toLowerCase().split(/[^\u0621-\u064Aa-z0-9]+/).filter(Boolean);
+  }
+
+  function modScan(text) {
+    var low = String(text || '').toLowerCase();
+    var toks = modTokens(text);
+    var i, w;
+    for (i = 0; i < MOD_WORDS[2].length; i++) {
+      w = MOD_WORDS[2][i];
+      if (w.indexOf(' ') >= 0 ? low.indexOf(w) >= 0 : toks.indexOf(w) >= 0) return { sev: 2, word: w };
+    }
+    for (i = 0; i < MOD_WORDS[1].length; i++) {
+      w = MOD_WORDS[1][i];
+      if (w.indexOf(' ') >= 0 ? low.indexOf(w) >= 0 : toks.indexOf(w) >= 0) return { sev: 1, word: w };
+    }
+    return { sev: 0, word: '' };
+  }
+
+  function modOverlay(id, title, body, actions) {
+    var old = document.getElementById(id);
+    if (old && old.parentElement) old.parentElement.removeChild(old);
+    var ov = el('div'); ov.id = id;
+    var bx = el('div', 'adbox');
+    bx.appendChild(el('div', 'adt', title));
+    bx.appendChild(el('div', 'adp', body));
+    var row = el('div', 'adacts');
+    (actions || []).forEach(function (a) {
+      var b = el('button', a.pri ? 'btn primary' : 'btn', a.label);
+      b.type = 'button';
+      b.addEventListener('click', function () {
+        if (ov.parentElement) ov.parentElement.removeChild(ov);
+        if (a.fn) a.fn();
+      });
+      row.appendChild(b);
+    });
+    bx.appendChild(row);
+    ov.appendChild(bx);
+    document.body.appendChild(ov);
+    return ov;
+  }
+
+  function adultGate(roomId) {
+    if (!state.session) return;
+    modOverlay('adGate', 'غرفة 18+', 'الغرفة دي للمحتوى للكبار. أكد إن سنك 18 سنة أو أكتر عشان تدخل.', [
+      { label: 'أنا 18 أو أكتر', pri: true, fn: async function () {
+        try {
+          var now = new Date().toISOString();
+          var r = await sb.rpc('confirm_adult');
+          if (!r || !r.error) { if (state.me) state.me.adult_ok_at = now; }
+          else {
+            var u = await sb.from('profiles').update({ adult_ok_at: now }).eq('id', state.session.user.id).select('adult_ok_at');
+            if (u && !u.error && u.data && u.data.length) { if (state.me) state.me.adult_ok_at = now; }
+          }
+        } catch (e) {}
+        location.hash = '#/room/' + roomId;
+      } },
+      { label: 'رجوع', fn: function () { location.hash = '#/rooms'; } }
+    ]);
+  }
+
+  function modNotice(act, sev) {
+    var en = pbEn();
+    var t = act === 'ban' ? (en ? 'Banned' : 'اتمنعت') : act === 'timeout' ? (en ? 'Timed out' : 'وقف مؤقت') : (en ? 'Warning' : 'تحذير');
+    var b;
+    if (act === 'ban') b = en ? 'This message broke the rules, and this is a repeat. You cannot post for now.' : 'الرسالة دي خالفت القواعد ودي مش أول مرة، فاتمنعت من الكتابة مؤقتًا.';
+    else if (act === 'timeout') b = en ? 'This message broke the rules again. Posting is paused for a short while.' : 'الرسالة دي خالفت القواعد تاني، فالكتابة اتوقفت مؤقتًا شوية.';
+    else b = en ? 'This message contains words that are not allowed here. Repeat it and posting gets paused.' : 'الرسالة دي فيها كلام ممنوع هنا. لو اتكررت، الكتابة هتتوقف مؤقتًا.';
+    modOverlay('modNote', t, b, [{ label: en ? 'OK' : 'تمام', pri: true }]);
+  }
+
+  async function modAfterSend(text, roomId, msgId) {
+    if (!sb || !state.session) return;
+    var sc = modScan(text);
+    if (!sc.sev) return;
+    try {
+      var r = await sb.rpc('mod_strike', {
+        p_room: roomId || null,
+        p_msg: msgId || null,
+        p_sev: sc.sev,
+        p_reason: sc.sev >= 2 ? 'كلام ممنوع (تحريض أو إهانة قوية)' : 'إهانة',
+        p_snippet: String(text || '').slice(0, 300)
+      });
+      if (r && r.error) return;
+      modNotice((r && r.data) || 'warn', sc.sev);
+    } catch (e) {}
   }
 
   function rrChatRebuild() {
@@ -2226,10 +2336,11 @@
       for (var i = 0; i < ROOM.msgs.length; i++) if (ROOM.msgs[i].id === row.id) seen = true;
       if (!seen) { ROOM.msgs.push(row); roomsRender(); }
     }
+    try { modAfterSend(text, ROOM.open, row && row.id); } catch (e) {}
     return {};
   }
 
-  async function roomCreate(title, lang, level, cap, kind, lang2) {
+  async function roomCreate(title, lang, level, cap, kind, lang2, adult) {
     if (!state.session) return { error: 'ادخل بحسابك الأول' };
     var uid = state.session.user.id;
     var tt = (title || '').trim();
@@ -2239,7 +2350,7 @@
     if (l2 && l2 === l1) l2 = '';
     var langVal = l2 ? (l1 + ' + ' + l2) : l1;
     var r = await sb.from('rooms')
-      .insert({ owner_id: uid, title: tt, language: langVal, level: level, capacity: Number(cap), kind: kind === 'voice' ? 'voice' : 'text' })
+      .insert({ owner_id: uid, title: tt, language: langVal, level: level, capacity: Number(cap), kind: kind === 'voice' ? 'voice' : 'text', adult: !!adult })
       .select('id');
     if (r.error) return { error: r.error.message };
     var id = r.data && r.data[0] && r.data[0].id;
@@ -4079,9 +4190,15 @@
     rrStartClock();
     if (!V.startAt) V.startAt = Date.now();
     try {
-      var rr = await sb.from('rooms_public').select('id,owner_id,title,language,level,capacity,kind,created_at,members,owner_name,empty_since,keep_alive').eq('id', id).maybeSingle();
+      var rr = await sb.from('rooms_public').select('id,owner_id,title,language,level,capacity,kind,created_at,members,owner_name,empty_since,keep_alive,adult').eq('id', id).maybeSingle();
       if (rr && rr.data) ROOM.openRoom = rr.data;
     } catch (e) {}
+    if (ROOM.openRoom && ROOM.openRoom.adult && !(state.me && state.me.adult_ok_at)) {
+      ROOM.view = 'grid'; ROOM.open = null;
+      try { location.hash = '#/rooms'; } catch (e2) {}
+      adultGate(id);
+      return;
+    }
     roomsRender();
     await roomsLoad();
     var res = await roomEnter(id);
@@ -5699,7 +5816,7 @@
     head.appendChild(x);
     box.appendChild(head);
     var tabs = el('div', 'aptabs');
-    [['rooms', pbEn() ? 'Rooms' : 'الغرف'], ['accs', pbEn() ? 'Accounts' : 'الحسابات'], ['reps', pbEn() ? 'Reports' : 'البلاغات']].forEach(function (t) {
+    [['rooms', pbEn() ? 'Rooms' : 'الغرف'], ['accs', pbEn() ? 'Accounts' : 'الحسابات'], ['reps', pbEn() ? 'Reports' : 'البلاغات'], ['pun', pbEn() ? 'Actions' : 'العقوبات']].forEach(function (t) {
       var b = el('button', 'aptab', t[1]);
       b.type = 'button';
       b.setAttribute('data-aptab', t[0]);
@@ -5753,6 +5870,13 @@
       AP.reps = (rp.data) || [];
       if (rp.error) errs.repsErr = rp.error.message;
     } catch (e) { errs.repsErr = String(e); }
+    try {
+      var mo = await sb.from('mod_actions')
+        .select('id,user_id,action,severity,reason,snippet,room_id,message_id,until,created_at,undone_at')
+        .order('created_at', { ascending: false }).limit(200);
+      AP.acts = (mo.data) || [];
+      if (mo.error) errs.actsErr = mo.error.message;
+    } catch (e) { errs.actsErr = String(e); }
     AP.errs = errs;
     admRender();
     apStat(errs.roomsErr || errs.profsErr || errs.bansErr || '');
@@ -5785,7 +5909,41 @@
     if (!w) return;
     w.innerHTML = '';
     var q = (AP.q || '').toLowerCase();
-    if (AP.tab === 'rooms') apRooms(w, q); else if (AP.tab === 'reps') apReports(w, q); else apAccs(w, q);
+    if (AP.tab === 'rooms') apRooms(w, q); else if (AP.tab === 'reps') apReports(w, q); else if (AP.tab === 'pun') apPun(w, q); else apAccs(w, q);
+  }
+
+  function apPun(w, q) {
+    var list = (AP.acts || []).filter(function (a) {
+      if (!q) return true;
+      return ((a.reason || '') + ' ' + (a.action || '') + ' ' + (a.snippet || '')).toLowerCase().indexOf(q) >= 0;
+    });
+    if (!list.length) { w.appendChild(el('div', 'apempty', pbEn() ? 'No automatic actions' : 'مفيش عقوبات تلقائية')); return; }
+    list.forEach(function (a) {
+      var item = el('div', 'apitem');
+      var row = el('div', 'aprow');
+      var who = el('div', 'apwho');
+      var lbl = a.action === 'ban' ? (pbEn() ? 'Ban' : 'حظر') : a.action === 'timeout' ? (pbEn() ? 'Timeout' : 'وقف مؤقت') : (pbEn() ? 'Warning' : 'تحذير');
+      who.appendChild(el('div', 'apnm', lbl + (a.undone_at ? (pbEn() ? ' · undone' : ' · اتراجعت') : '') + ' · ' + apName(a.user_id)));
+      var mini = (pbEn() ? 'severity ' : 'خطورة ') + a.severity + (a.room_id ? ' · #' + a.room_id : '') + (a.until ? ' · ' + new Date(a.until).toLocaleString('en-GB') : '');
+      who.appendChild(el('div', 'apmini', mini));
+      if (a.reason) who.appendChild(el('div', 'apmini', a.reason));
+      if (a.snippet) who.appendChild(el('div', 'apmini', '«' + String(a.snippet).slice(0, 140) + '»'));
+      row.appendChild(who);
+      if (!a.undone_at) {
+        var acts = el('div', 'apacts');
+        var b = el('button', 'apbtn', pbEn() ? 'Undo' : 'تراجع');
+        b.type = 'button';
+        b.addEventListener('click', async function () {
+          b.disabled = true;
+          try { await sb.rpc('mod_undo', { p_action: a.id }); } catch (e) {}
+          admLoad();
+        });
+        acts.appendChild(b);
+        row.appendChild(acts);
+      }
+      item.appendChild(row);
+      w.appendChild(item);
+    });
   }
 
   function apReports(w, q) {
