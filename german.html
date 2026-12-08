@@ -251,7 +251,8 @@
   .empty{color:var(--dim); font-size:.92rem; text-align:center; padding:22px 10px}
   .danger{min-height:44px; padding:0 16px; border-radius:12px; border:1px solid rgba(255,97,97,.5);
     background:rgba(255,97,97,.1); color:#ffb3b3; font:inherit; font-size:.86rem; cursor:pointer}
-  footer{color:var(--dim); font-size:.78rem; text-align:center; margin:34px 0 8px; line-height:1.8}
+  html,body{overflow-x:hidden}
+  footer{color:var(--dim); font-size:.78rem; text-align:right; margin:34px 0 8px; line-height:1.8; width:100%; max-width:100%; box-sizing:border-box; padding:0 18px; overflow-wrap:anywhere}
 
   .steps{display:grid; gap:12px; grid-template-columns:1fr}
   @media(min-width:700px){ .steps{grid-template-columns:repeat(3,1fr)} }
@@ -1649,6 +1650,6 @@ window.__DQ = { newQuestion, answer, pool, store: () => store, speak };
 </script>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script>window.DG_BUILD='2512082245';document.write('<scr' + 'ipt src="social.js?v=' + (window.DG_BUILD==='__BUILD__'?Date.now():window.DG_BUILD) + '"><\/scr' + 'ipt>');</script>
+<script>window.DG_BUILD = '2512082265';document.write('<scr' + 'ipt src="social.js?v=' + (window.DG_BUILD==='__BUILD__'?Date.now():window.DG_BUILD) + '"><\/scr' + 'ipt>');</script>
 </body>
   </html>
