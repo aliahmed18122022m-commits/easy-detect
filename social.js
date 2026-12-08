@@ -6164,6 +6164,25 @@
     if (PB.menu && PB.menu.parentNode) PB.menu.parentNode.removeChild(PB.menu);
     PB.menu = null;
   }
+  function pbMenuPos(m) {
+    if (!m) return;
+    var anchor = document.getElementById('pbEdit') || document.getElementById('pbAv');
+    if (!anchor) return;
+    var r = anchor.getBoundingClientRect();
+    var vw = window.innerWidth || document.documentElement.clientWidth;
+    var w = m.offsetWidth || 210;
+    if (w > vw - 20) w = vw - 20;
+    var left = r.left;
+    if (left + w > vw - 10) left = vw - 10 - w;
+    if (left < 10) left = 10;
+    m.style.position = 'fixed';
+    m.style.top = Math.round(r.bottom + 6) + 'px';
+    m.style.left = Math.round(left) + 'px';
+    m.style.right = 'auto';
+    m.style.insetInlineEnd = 'auto';
+    m.style.marginTop = '0';
+    m.style.width = Math.round(w) + 'px';
+  }
   function pbMenu() {
     var bar = document.getElementById('profBar');
     if (!bar) return;
@@ -6206,6 +6225,17 @@
     m.appendChild(stat);
     bar.appendChild(m);
     PB.menu = m;
+    pbMenuPos(m);
+    if (!PB.posHook) {
+      PB.posHook = 1;
+      window.addEventListener('resize', function () { if (PB.menu) pbMenuPos(PB.menu); });
+      window.addEventListener('scroll', function () {
+        if (!PB.menu) return;
+        var a = document.getElementById('pbEdit') || document.getElementById('pbAv');
+        if (!a || a.getBoundingClientRect().bottom < 4) { pbCloseMenu(); return; }
+        pbMenuPos(PB.menu);
+      }, { passive: true });
+    }
   }
   function pbBioEditor() {
     var m = PB.menu;
