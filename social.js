@@ -7701,6 +7701,19 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
 
+  /* room chat panel: slide the column shut and let the stage take the space */
+  (function () {
+    try {
+      var st = document.createElement('style'); st.id = 'rrChatSlideCss';
+      st.textContent = '#rrBody{transition:grid-template-columns 220ms cubic-bezier(.2,.7,.3,1)!important}'
+        + '#rrBody:has(.rrside.chatclosed){grid-template-columns:minmax(0,1fr) 0px!important}'
+        + '#rrSide{min-width:0}'
+        + '#rrSide.chatclosed{overflow:hidden;padding-inline:0!important;border-inline-width:0!important}'
+        + '@media (prefers-reduced-motion: reduce){#rrBody{transition:none!important}}';
+      document.head.appendChild(st);
+    } catch (eCss) {}
+  })();
+
   /* room chat panel toggle: self-contained, never touches the room builders */
   (function () {
     function ensure() {
