@@ -3499,6 +3499,8 @@
         }
       }
       if (V.camErr) act.appendChild(el('div', 'verr', V.camErr));
+      var stg = document.querySelector('#pageRoom .rrstage');
+      if (stg) stg.classList.toggle('hide', !act.children.length);
     }
 
     var tiles = document.getElementById('rrTiles');
@@ -3936,6 +3938,7 @@
       '.rrtname{font-size:12px;color:#f2ece6;max-width:92px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}',
       '.rrtst{font-size:10px;color:#9a9a9a;text-align:center}',
       '#rrBig{display:none!important}',
+      '.rrstage.hide{display:none!important}',
       '.rrstage{min-height:0!important;padding:4px 0 0}',
       '.rrtag{font-size:9px;font-weight:800;letter-spacing:.04em;padding:2px 6px;border-radius:999px;border:1px solid rgba(255,106,26,.45);color:#ffb083;background:rgba(255,106,26,.12);line-height:1.2}',
       '.rrtag.mod{border-color:rgba(96,165,250,.5);color:#93c5fd;background:rgba(96,165,250,.12)}',
