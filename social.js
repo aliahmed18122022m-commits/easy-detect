@@ -2452,6 +2452,24 @@
   }
   try { window.DG_DEBUG = function () { return { sb: !!sb, sess: !!(state.session && state.session.user), open: ROOM.open, view: ROOM.view, roleMap: ROOM.roleMap, roles: ROOM.roles, members: ROOM.members }; }; } catch (e) {}
 
+  var FABDOCK = null;
+  function rrFabDock(on) {
+    try {
+      var ids = ['circleBtn', 'admFab'];
+      if (on) {
+        var bar = document.querySelector('#pageRoom .rrbar');
+        if (!bar) return;
+        if (!FABDOCK) { FABDOCK = el('div'); FABDOCK.id = 'rrFabDock'; }
+        ids.forEach(function (id) { var b = document.getElementById(id); if (b && b.parentElement !== FABDOCK) FABDOCK.appendChild(b); });
+        if (FABDOCK.parentElement !== bar) bar.appendChild(FABDOCK);
+      } else {
+        if (!FABDOCK) return;
+        [].slice.call(FABDOCK.children).forEach(function (b) { document.body.appendChild(b); });
+        if (FABDOCK.parentElement) FABDOCK.parentElement.removeChild(FABDOCK);
+      }
+    } catch (e) {}
+  }
+
   function rrRole(uid) {
     var r = rrRoom();
     if (r && uid && r.owner_id && String(r.owner_id) === String(uid)) return 'owner';
@@ -3735,6 +3753,7 @@
     rrRoomLive(id);
     vMaybeStart();
     roomPageRender();
+    rrFabDock(true);
   }
 
   function rrRoomLive(id) {
@@ -3765,6 +3784,7 @@
     }
     ROOM.open = null; ROOM.msgs = []; ROOM.view = 'grid'; ROOM.menu = null; ROOM.enteredAt = 0;
     try { document.body.classList.remove('rrpage'); } catch (e) {}
+    rrFabDock(false);
     roomUnsubscribe();
     location.hash = '#/rooms';
   }
@@ -3808,6 +3828,7 @@
     if (pg) pg.classList.toggle('on', isRoom);
     if (!isRoom) {
       try { document.body.classList.remove('rrpage'); } catch (e) {}
+      rrFabDock(false);
       document.body.style.paddingTop = '';
       if (ROOM.view === 'room') { ROOM.view = 'grid'; ROOM.open = null; }
       return;
@@ -5231,8 +5252,8 @@
       '#profBar .pbav.admring::after{content:"";position:absolute;inset:-3px;border-radius:50%;border:2px dashed #ff3b3b;box-shadow:0 0 7px rgba(255,59,59,.55);animation:admspin 4s linear infinite;pointer-events:none}',
       '#admFab{position:fixed;left:16px;bottom:calc(88px + env(safe-area-inset-bottom,0px));z-index:96;width:48px;height:48px;border-radius:50%;border:1px solid rgba(255,59,59,.55);background:rgba(22,15,13,.94);color:#ff9b9b;font-size:21px;line-height:1;display:flex;align-items:center;justify-content:center;box-shadow:0 8px 20px rgba(0,0,0,.5);cursor:pointer}',
       '#admFab svg{width:22px;height:22px;display:block}',
-      'body.rrpage #admFab{display:none!important}',
-      'body.rrpage #circleBtn{display:none!important}',
+      '#rrFabDock{display:flex;align-items:center;gap:8px;margin-inline-start:auto}',
+      '#rrFabDock #circleBtn,#rrFabDock #admFab{position:static;width:40px;height:40px;box-shadow:none;margin:0}',
       '#admPanel{position:fixed;inset:0;z-index:210;background:rgba(8,6,5,.74);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);display:flex;align-items:flex-end;justify-content:center}',
       '#admPanel[hidden]{display:none}',
       '#admPanel .apbox{width:100%;max-width:740px;height:min(88vh,780px);max-height:calc(100vh - 16px);display:flex;flex-direction:column;overflow:hidden;background:#14100e;border:1px solid rgba(255,255,255,.1);border-radius:18px 18px 0 0;box-shadow:0 -12px 44px rgba(0,0,0,.65)}',
