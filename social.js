@@ -4706,6 +4706,18 @@
     ap.type = 'button'; ap.id = 'rrApps'; ap.title = 'التطبيقات والأدوات';
     ap.textContent = '\u25a6';
     ap.addEventListener('click', function () { rrAppsToggle(); });
+    var ct = el('button', 'rrbtn on');
+    ct.type = 'button'; ct.id = 'rrChatToggle'; ct.title = 'الشات';
+    ct.textContent = '\uD83D\uDCAC';
+    ct.setAttribute('aria-pressed', 'true');
+    ct.addEventListener('click', function () {
+      var sd = document.getElementById('rrSide');
+      if (!sd) return;
+      var closed = sd.classList.toggle('chatclosed');
+      ct.classList.toggle('on', !closed);
+      ct.setAttribute('aria-pressed', String(!closed));
+    });
+    bar.appendChild(ct);
     bar.appendChild(mic); bar.appendChild(cam);
     bar.appendChild(mir); bar.appendChild(sh); bar.appendChild(ap); bar.appendChild(lv);
 
@@ -5616,6 +5628,9 @@
       '.rrside .rrchat .rrchatmsgs{flex:1 1 auto!important;min-height:0;max-height:none!important;overflow-y:auto}',
       '#rrStatus:empty{display:none!important}',
       '.rrside .rrchat .rrcompose{flex:0 0 auto!important;margin-top:auto!important;order:3!important}',
+      '.rrside{transition:transform 220ms cubic-bezier(.2,.7,.3,1),opacity 220ms cubic-bezier(.2,.7,.3,1)}',
+      '.rrside.chatclosed{transform:translateX(-36px);opacity:0;pointer-events:none}',
+      '@media (prefers-reduced-motion: reduce){.rrside{transition:none!important}}',
       '.rrside .rrchat .status{flex:0 0 auto!important;order:2!important}',
       '.rrside .rrchat .rrchatmsgs{order:1!important}',
       '@media(max-width:899px){.rrbody{grid-template-columns:minmax(0,1fr)!important}.rrside{position:static!important;height:auto!important}}',      '@media(max-width:899px){.rrresz{display:none}}',
