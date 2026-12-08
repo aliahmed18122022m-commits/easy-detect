@@ -565,6 +565,13 @@
     COURSE_LANGS.forEach(function (cl) { var lv = levelOf(p, cl[0]); if (lv) extra.push(flagEmoji(cl[2]) + ' ' + lv); });
     if (p.native_language) extra.push(langLabel(p.native_language));
     who.appendChild(el('div', 'mini', c.followers + ' متابع · ' + c.friends + ' صديق' + (extra.length ? ' · ' + extra.join(' · ') : '')));
+    var pr = PRES[p.id];
+    if (pr && pr.room_id) {
+      var prw = el('div', 'pres');
+      prw.appendChild(el('span', 'pdot'));
+      prw.appendChild(document.createTextNode(pr.title ? ('في غرفة: ' + pr.title) : 'في غرفة دلوقتي'));
+      who.appendChild(prw);
+    }
     row.appendChild(who);
     row.appendChild(actionButtons(p.id));
     return row;
@@ -1063,6 +1070,8 @@
     socCss();
     ensureModal();
     mountPeopleCard();
+    try { rcpLoad(); } catch (e) {}
+    try { presenceRefresh(); setInterval(presenceRefresh, 30000); } catch (e) {}
     if (state.session) refreshPeople(); else renderPeople();
   }
 
@@ -1727,6 +1736,11 @@
     return parts[0] + ' + ' + parts[1];
   }
 
+  function roomLangIcon(v) {
+    var s0 = roomLangPrimary(v) || 'أ';
+    return s0.trim().charAt(0).toUpperCase();
+  }
+
   function roomLangPrimary(v) {
     var raw = (v || '').trim();
     if (!raw) return 'أخرى';
@@ -1738,10 +1752,11 @@
     var card = el('div', 'rcard');
     card.setAttribute('data-room', String(r.id));
     var top = el('div', 'rctop');
+    top.appendChild(el('div', 'rclangico', roomLangIcon(r.language)));
     var lang = el('div', 'rclang');
     lang.appendChild(el('span', 'rclangname', roomLangDisplay(r.language)));
     lang.appendChild(el('span', 'rclevel', roomLevelLabel(r.level)));
-    lang.appendChild(el('span', r.kind === 'voice' ? 'rckind' : 'rckind off', r.kind === 'voice' ? '🎙 صوتية' : 'نصية'));
+    lang.appendChild(el('span', r.kind === 'voice' ? 'rckind' : 'rckind off', r.kind === 'voice' ? '· صوتية' : '· نصية'));
     top.appendChild(lang);
     if (state.session && r.owner_id === state.session.user.id) {
       var gear = el('button', 'rcgear', '⚙');
@@ -1756,25 +1771,26 @@
       top.appendChild(gear);
     }
     card.appendChild(top);
-    card.appendChild(el('div', 'rctitle', r.title));
+    if (r.title) card.appendChild(el('div', 'rctopic', r.title));
 
-    var people = el('div', 'rcpeople');
-    var mem = (ROOM.members[r.id] || []).slice(0, 8);
+    var seats = el('div', 'rcseats');
+    var cap = Math.min(Math.max(Number(r.capacity) || 4, 2), 6);
+    var mem = (ROOM.members[r.id] || []).slice(0, cap);
     mem.forEach(function (m) {
-      var t = el('div', 'rcp');
+      var t = el('div', 'rcseat');
       t.title = m.display_name || '';
       t.appendChild(socAvatar(m.avatar_url, m.display_name));
-      t.appendChild(el('div', 'rcpc', String(m.followers || 0)));
-      people.appendChild(t);
+      var c = el('div', 'rcpc');
+      c.appendChild(document.createTextNode('♥ ' + String(m.followers || 0)));
+      t.appendChild(c);
+      seats.appendChild(t);
     });
-    var free = Math.max(0, (r.capacity || 0) - (r.members || 0));
-    var slots = Math.min(free, 3, Math.max(0, 8 - mem.length));
-    for (var i = 0; i < slots; i++) {
-      var e2 = el('div', 'rcp empty');
+    for (var i = mem.length; i < cap; i++) {
+      var e2 = el('div', 'rcseat');
       e2.appendChild(el('div', 'rcpe'));
-      people.appendChild(e2);
+      seats.appendChild(e2);
     }
-    card.appendChild(people);
+    card.appendChild(seats);
 
     if (!(r.members || 0) && !r.keep_alive) {
       card.appendChild(el('div', 'rcempty', r.empty_since ? roomGoneLabel(r.empty_since) : 'فاضية'));
@@ -1782,10 +1798,15 @@
 
     var full = (r.members || 0) >= r.capacity;
     if (full && !ROOM.mine[r.id]) {
-      card.appendChild(el('div', 'rcfull', 'الغرفة مليانة'));
+      var fu = el('div', 'rcfull');
+      fu.appendChild(el('span', null, '⃠'));
+      fu.appendChild(el('span', null, 'الغرفة مليانة'));
+      card.appendChild(fu);
     } else {
       var jbLabel = r.kind === 'voice' ? (ROOM.mine[r.id] ? 'ادخل الغرفة' : 'انضم واتكلم') : (ROOM.mine[r.id] ? 'ادخل الشات' : 'انضم للشات');
-      var jb = el('button', 'rcjoin', jbLabel);
+      var jb = el('button', 'rcjoin');
+      jb.appendChild(el('span', null, r.kind === 'voice' ? '☎' : '💬'));
+      jb.appendChild(el('span', null, jbLabel));
       jb.type = 'button';
       jb.setAttribute('data-join', String(r.id));
       jb.addEventListener('click', function () {
@@ -2045,13 +2066,14 @@
 
   async function vGo() {
     if (!V.room) return;
+    if (rrMyRole() === 'guest') { V.err = 'انت GUEST في الغرفة — المايك للمشرفين والأعضاء بس.'; roomPageRender(); return; }
     var rid = V.room;
     var gen = (V.gen = (V.gen || 0) + 1);
     V.needAllow = false;
     V.err = '';
     var got = null;
     try {
-      got = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true }, video: false });
+      got = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: !!RR.magic }, video: false });
     } catch (e) {
       got = null;
       V.err = 'المتصفح مش سامح بالمايك. اسمح بالمايك من إعدادات الموقع وجرب تاني. دلوقتي تقدر تسمع بس.';
@@ -2248,6 +2270,7 @@
     var a = document.getElementById('va-' + id);
     if (!a) { a = document.createElement('audio'); a.id = 'va-' + id; a.autoplay = true; box.appendChild(a); }
     try { a.srcObject = stream; } catch (e) {}
+    try { a.volume = rcMuted(id) ? 0 : Math.max(0, Math.min(1, rcVol(id) / 100)); } catch (e) {}
   }
 
   function vLevel(id, stream) {
@@ -2393,6 +2416,659 @@
     return '<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + d + '</svg>';
   }
 
+  /* ---------------- member card + presence ---------------- */
+  var RCP = { ov: null, uid: null };
+  var RS = { open: false };
+  var MUTE = {}, VOL = {}, BLK = {};
+  var PRES = {};
+  function rcpLoad() {
+    try { MUTE = JSON.parse(localStorage.getItem('dg_muted') || '{}') || {}; } catch (e) { MUTE = {}; }
+    try { VOL = JSON.parse(localStorage.getItem('dg_vol') || '{}') || {}; } catch (e) { VOL = {}; }
+    try { BLK = JSON.parse(localStorage.getItem('dg_blocked') || '{}') || {}; } catch (e) { BLK = {}; }
+  }
+  function rcpSave() {
+    try { localStorage.setItem('dg_muted', JSON.stringify(MUTE)); } catch (e) {}
+    try { localStorage.setItem('dg_vol', JSON.stringify(VOL)); } catch (e) {}
+    try { localStorage.setItem('dg_blocked', JSON.stringify(BLK)); } catch (e) {}
+  }
+  function rcMuted(id) { return !!MUTE[id]; }
+  function rcBlocked(id) { return !!BLK[id]; }
+  function rcVol(id) { var v = VOL[id]; return (v === undefined || v === null) ? 100 : v; }
+  function rcApplyAudio(id) {
+    var a = document.getElementById('va-' + id);
+    if (!a) return;
+    try { a.volume = rcMuted(id) ? 0 : Math.max(0, Math.min(1, rcVol(id) / 100)); } catch (e) {}
+  }
+  function rcShortId(id) { return String(id || '').replace(/-/g, '').slice(0, 10).toUpperCase(); }
+
+  function rrRoom() {
+    var r = ROOM.openRoom || null;
+    if (!r) { for (var i = 0; i < ROOM.list.length; i++) if (String(ROOM.list[i].id) === String(ROOM.open)) r = ROOM.list[i]; }
+    return r || null;
+  }
+  function rrRole(uid) {
+    var r = rrRoom();
+    if (r && String(r.owner_id) === String(uid)) return 'owner';
+    var mems = (r && ROOM.members[r.id]) || [];
+    var v = 'member';
+    for (var i = 0; i < mems.length; i++) if (String(mems[i].user_id) === String(uid)) v = mems[i].role || 'member';
+    if (v === 'owner') return 'owner';
+    if (v === 'cohost' || v === 'moderator' || v === 'admin') return 'moderator';
+    if (v === 'guest') return 'guest';
+    return 'member';
+  }
+  function rrMyRole() { return state.session ? rrRole(state.session.user.id) : 'member'; }
+  function rrRoleTag(uid) {
+    var r = rrRole(uid);
+    if (r === 'owner') return { t: 'OWNER', c: '' };
+    if (r === 'moderator') return { t: 'MODERATOR', c: ' mod' };
+    if (r === 'guest') return { t: 'GUEST', c: ' guest' };
+    return null;
+  }
+  function rrKicksKey() { return 'dg_kicks_' + String(ROOM.open || ''); }
+  function rrKicksGet() { try { return JSON.parse(localStorage.getItem(rrKicksKey()) || '[]'); } catch (e) { return []; } }
+  function rrKicksAdd(uid, name) {
+    try {
+      var a = rrKicksGet();
+      a.unshift({ id: uid, name: name || '', at: Date.now() });
+      localStorage.setItem(rrKicksKey(), JSON.stringify(a.slice(0, 50)));
+    } catch (e) {}
+  }
+
+  var RAP = { open: false, view: '', note: '' };
+  var RAP_APPS = [
+    { k: 'yt', ic: '\u25b6', n: 'يوتيوب' },
+    { k: 'sp', ic: '\u266b', n: 'سبوتيفاي' },
+    { k: 'screen', ic: '\u2934', n: 'مشاركة الشاشة' },
+    { k: 'wb', ic: '\u25ad', n: 'سبورة' },
+    { k: 'doc', ic: '\u25a4', n: 'مستند' },
+    { k: 'stream', ic: '\ud83c\udfac', n: 'بث' },
+    { k: 'game', ic: '\ud83c\udfae', n: 'لعبة فيديو' },
+    { k: 'party', ic: '\ud83e\udde9', n: 'ألعاب جماعية' },
+    { k: 'watch', ic: '\ud83d\udcfa', n: 'مشاهدة مع بعض' }
+  ];
+  var RAP_TOOLS = [
+    { k: 'magicmic', ic: '\ud83c\udf99', n: 'مايك ذكي' },
+    { k: 'magiccam', ic: '\u2728', n: 'كاميرا ذكية' },
+    { k: 'ip', ic: '\ud83d\udee1', n: 'حماية IP' },
+    { k: 'mods', ic: '\ud83d\udc64', n: 'قايمة المشرفين' },
+    { k: 'block', ic: '\ud83d\udeab', n: 'قايمة المحظورين' },
+    { k: 'kicks', ic: '\ud83d\udc5f', n: 'قايمة المطرودين' }
+  ];
+  var WB = { ch: null, ov: null, cv: null, ctx: null, on: false, color: '#ff8a3d', last: null };
+  function wbClose() {
+    if (WB.ch) { try { sb.removeChannel(WB.ch); } catch (e) {} WB.ch = null; }
+    if (WB.ov && WB.ov.parentNode) WB.ov.parentNode.removeChild(WB.ov);
+    WB.ov = null; WB.cv = null; WB.ctx = null; WB.on = false; WB.last = null;
+  }
+  function wbPaint(seg) {
+    var c = WB.ctx;
+    if (!c) return;
+    c.strokeStyle = seg.c || '#ff8a3d';
+    c.lineWidth = seg.w || 3;
+    c.lineCap = 'round';
+    c.lineJoin = 'round';
+    if (seg.clr) { c.clearRect(0, 0, WB.cv.width, WB.cv.height); return; }
+    c.beginPath();
+    c.moveTo(seg.x0 * WB.cv.width, seg.y0 * WB.cv.height);
+    c.lineTo(seg.x1 * WB.cv.width, seg.y1 * WB.cv.height);
+    c.stroke();
+  }
+  function wbSend(seg) {
+    if (!WB.ch) return;
+    try { WB.ch.send({ type: 'broadcast', event: 'draw', payload: seg }); } catch (e) {}
+  }
+  function wbOpen() {
+    if (WB.on) return;
+    rrAppsClose();
+    var ov = el('div', 'wbov'); ov.id = 'wbOv';
+    var top = el('div', 'wbbar');
+    top.appendChild(el('div', 'wbttl', 'السبورة'));
+    var cols = ['#ff8a3d', '#ffffff', '#7ee2a8', '#93c5fd', '#fca5a5'];
+    cols.forEach(function (c2) {
+      var sw = el('button', 'wbsw' + (c2 === WB.color ? ' on' : ''));
+      sw.type = 'button';
+      sw.style.background = c2;
+      sw.addEventListener('click', function () {
+        WB.color = c2;
+        [].forEach.call(top.querySelectorAll('.wbsw'), function (x) { x.classList.remove('on'); });
+        sw.classList.add('on');
+      });
+      top.appendChild(sw);
+    });
+    var clr = el('button', 'btn-s', 'امسح الكل');
+    clr.type = 'button'; clr.id = 'wbClear';
+    clr.addEventListener('click', function () {
+      if (WB.ctx) WB.ctx.clearRect(0, 0, WB.cv.width, WB.cv.height);
+      wbSend({ clr: 1 });
+    });
+    top.appendChild(clr);
+    var x = el('button', 'wbx', '\u00d7');
+    x.type = 'button';
+    x.addEventListener('click', wbClose);
+    top.appendChild(x);
+    ov.appendChild(top);
+    var cv = document.createElement('canvas');
+    cv.className = 'wbcv'; cv.id = 'wbCanvas';
+    ov.appendChild(cv);
+    document.body.appendChild(ov);
+    WB.ov = ov; WB.cv = cv; WB.ctx = cv.getContext('2d');
+    function fit() {
+      var r = cv.getBoundingClientRect();
+      var img = null;
+      try { img = cv.toDataURL(); } catch (e) {}
+      cv.width = Math.max(1, Math.round(r.width));
+      cv.height = Math.max(1, Math.round(r.height));
+      if (img) { var i2 = new Image(); i2.onload = function () { try { WB.ctx.drawImage(i2, 0, 0); } catch (e) {} }; i2.src = img; }
+    }
+    setTimeout(fit, 30);
+    window.addEventListener('resize', fit);
+    var down = false;
+    function pt(ev) {
+      var r = cv.getBoundingClientRect();
+      var t = ev.touches ? ev.touches[0] : ev;
+      return { x: (t.clientX - r.left) / r.width, y: (t.clientY - r.top) / r.height };
+    }
+    cv.addEventListener('pointerdown', function (ev) { ev.preventDefault(); down = true; WB.last = pt(ev); cv.setPointerCapture && cv.setPointerCapture(ev.pointerId); });
+    cv.addEventListener('pointermove', function (ev) {
+      if (!down) return;
+      ev.preventDefault();
+      var p2 = pt(ev);
+      var seg = { x0: WB.last.x, y0: WB.last.y, x1: p2.x, y1: p2.y, c: WB.color, w: 3 };
+      wbPaint(seg); wbSend(seg);
+      WB.last = p2;
+    });
+    window.addEventListener('pointerup', function () { down = false; });
+    cv.addEventListener('touchstart', function (ev) { ev.preventDefault(); down = true; WB.last = pt(ev); }, { passive: false });
+    cv.addEventListener('touchmove', function (ev) {
+      ev.preventDefault();
+      if (!down) return;
+      var p2 = pt(ev);
+      var seg = { x0: WB.last.x, y0: WB.last.y, x1: p2.x, y1: p2.y, c: WB.color, w: 3 };
+      wbPaint(seg); wbSend(seg);
+      WB.last = p2;
+    }, { passive: false });
+    cv.addEventListener('touchend', function () { down = false; });
+    WB.on = true;
+    try {
+      WB.ch = sb.channel('wb-' + ROOM.open, { config: { broadcast: { self: false } } });
+      WB.ch.on('broadcast', { event: 'draw' }, function (m) { if (m && m.payload) wbPaint(m.payload); });
+      WB.ch.subscribe();
+    } catch (e) { WB.ch = null; }
+  }
+
+  function rrAppsClose() {
+    var o = document.getElementById('rrAppsOv');
+    if (o && o.parentNode) o.parentNode.removeChild(o);
+    RAP.open = false; RAP.view = ''; RAP.note = '';
+  }
+  function rrAppsToggle() { if (RAP.open) { rrAppsClose(); return; } RAP.open = true; RAP.view = ''; RAP.note = ''; rrAppsRender(); }
+  function rrAppsNote(t) { RAP.note = t; rrAppsRender(); }
+  function rrAppsRender() {
+    var ov = document.getElementById('rrAppsOv');
+    if (!ov) {
+      ov = el('div', 'rapov'); ov.id = 'rrAppsOv';
+      ov.addEventListener('click', function (e) { if (e.target === ov) rrAppsClose(); });
+      document.body.appendChild(ov);
+    }
+    ov.innerHTML = '';
+    var box = el('div', 'rapbox');
+    ov.appendChild(box);
+    var head = el('div', 'raphead');
+    head.appendChild(el('div', 'rapttl', RAP.view === 'mods' ? 'قايمة المشرفين' : RAP.view === 'block' ? 'قايمة المحظورين' : RAP.view === 'kicks' ? 'قايمة المطرودين' : 'التطبيقات والأدوات'));
+    var x = el('button', 'rapx', '\u00d7');
+    x.type = 'button';
+    x.addEventListener('click', rrAppsClose);
+    head.appendChild(x);
+    box.appendChild(head);
+    if (RAP.view) {
+      var back = el('button', 'rapback', '\u2190 رجوع');
+      back.type = 'button';
+      back.addEventListener('click', function () { RAP.view = ''; RAP.note = ''; rrAppsRender(); });
+      box.appendChild(back);
+      var wrap = el('div', null); wrap.id = 'rapList';
+      box.appendChild(wrap);
+      rrAppsList(RAP.view, wrap);
+      return;
+    }
+    var g1 = el('div', 'rapgrid');
+    RAP_APPS.forEach(function (a) {
+      var b = el('button', 'rapt');
+      b.type = 'button';
+      b.setAttribute('data-app', a.k);
+      b.appendChild(el('div', 'rapic', a.ic));
+      b.appendChild(el('span', null, a.n));
+      b.addEventListener('click', function () { rrAppsAct(a.k); });
+      g1.appendChild(b);
+    });
+    box.appendChild(g1);
+    box.appendChild(el('div', 'rapdiv', 'أدوات'));
+    var g2 = el('div', 'rapgrid');
+    RAP_TOOLS.forEach(function (a) {
+      var b = el('button', 'rapt');
+      b.type = 'button';
+      b.setAttribute('data-tool', a.k);
+      var ic = el('div', 'rapic' + (a.k === 'magicmic' && RR.magic ? ' on' : ''), a.ic);
+      b.appendChild(ic);
+      b.appendChild(el('span', null, a.n));
+      b.addEventListener('click', function () { rrAppsAct(a.k); });
+      g2.appendChild(b);
+    });
+    box.appendChild(g2);
+    if (RAP.note) box.appendChild(el('div', 'rapempty', RAP.note));
+  }
+  function rrAppsAct(k) {
+    if (k === 'screen') { rrAppsClose(); try { vToggleShare(); } catch (e) {} return; }
+    if (k === 'wb') { try { wbOpen(); } catch (e) { RAP.note = 'السبورة مش قادرة تفتح هنا.'; rrAppsRender(); } return; }
+    if (k === 'mods' || k === 'block' || k === 'kicks') { RAP.view = k; RAP.note = ''; rrAppsRender(); return; }
+    if (k === 'magicmic') {
+      RR.magic = !RR.magic;
+      try {
+        if (V.local) V.local.getAudioTracks().forEach(function (t) {
+          try { t.applyConstraints({ echoCancellation: true, noiseSuppression: !!RR.magic, autoGainControl: !!RR.magic }); } catch (e) {}
+        });
+      } catch (e) {}
+      RAP.note = RR.magic ? 'المايك الذكي شغال — بيقلل الضوضاء.' : 'المايك الذكي مقفول.';
+      rrAppsRender();
+      return;
+    }
+    if (k === 'magiccam') { RAP.note = 'الكاميرا الذكية لسه مش متاحة — محتاجة معالجة صورة في المتصفح.'; rrAppsRender(); return; }
+    if (k === 'ip') { RAP.note = 'حماية IP لسه مش متاحة.'; rrAppsRender(); return; }
+    RAP.note = 'ده لسه مكان فاضي — هيتوصل بعدين.';
+    rrAppsRender();
+  }
+  async function rrAppsList(kind, wrap) {
+    wrap.appendChild(el('div', 'rapempty', 'بنحمّل…'));
+    var rows = [];
+    if (kind === 'mods') {
+      var r = rrRoom();
+      var mems = (r && ROOM.members[r.id]) || [];
+      var ids = [];
+      if (r && r.owner_id) ids.push(String(r.owner_id));
+      mems.forEach(function (m) { if (m.role === 'moderator' || m.role === 'cohost') ids.push(String(m.user_id)); });
+      var names = {};
+      try {
+        if (ids.length) {
+          var pr = await sb.from('profiles_public').select('id,display_name').in('id', ids);
+          (pr.data || []).forEach(function (x) { names[x.id] = x.display_name; });
+        }
+      } catch (e) {}
+      ids.forEach(function (id) {
+        rows.push({ id: id, name: names[id] || ((roomWho(id) || {}).display_name) || 'عضو', tag: (r && String(r.owner_id) === id) ? 'OWNER' : 'MODERATOR' });
+      });
+      if (!ids.length) wrap.appendChild(el('div', 'rapempty', 'مفيش مشرفين غير مالك الغرفة.'));
+    } else if (kind === 'block') {
+      Object.keys(BLK || {}).forEach(function (id) {
+        rows.push({ id: id, name: ((roomWho(id) || {}).display_name) || rcShortId(id), tag: 'محظور' });
+      });
+      if (!rows.length) wrap.appendChild(el('div', 'rapempty', 'مفيش حد محظور عندك.'));
+    } else {
+      rrKicksGet().forEach(function (x) { rows.push({ id: x.id, name: x.name || rcShortId(x.id), tag: rcAgo(new Date(x.at).toISOString()) }); });
+      if (!rows.length) wrap.appendChild(el('div', 'rapempty', 'مفيش حد اتطرد من الغرفة دي.'));
+    }
+    if (!rows.length) return;
+    wrap.innerHTML = '';
+    rows.forEach(function (row) {
+      var line = el('div', 'raprow');
+      line.appendChild(el('div', 'rapnm', row.name));
+      var tg = el('span', 'rrtag' + (row.tag === 'MODERATOR' ? ' mod' : ' guest'), row.tag);
+      line.appendChild(tg);
+      if (kind === 'block') {
+        var un = el('button', 'rapback', 'شيل');
+        un.type = 'button';
+        un.addEventListener('click', function () { delete BLK[row.id]; rcpSave(); try { roomPageRender(); } catch (e) {} rrAppsRender(); });
+        line.appendChild(un);
+      }
+      wrap.appendChild(line);
+    });
+  }
+  function rcAgo(iso) {
+    if (!iso) return '';
+    var d = new Date(iso);
+    if (isNaN(d.getTime())) return '';
+    var diff = Date.now() - d.getTime();
+    if (diff < 60000) return 'دلوقتي';
+    if (diff < 3600000) return 'من ' + Math.round(diff / 60000) + ' دقيقة';
+    if (diff < 86400000) return 'من ' + Math.round(diff / 3600000) + ' ساعة';
+    if (diff < 2592000000) return 'من ' + Math.round(diff / 86400000) + ' يوم';
+    return d.toLocaleDateString('ar-EG');
+  }
+  function rcDate(iso) {
+    if (!iso) return '';
+    var d = new Date(iso);
+    if (isNaN(d.getTime())) return '';
+    return d.toLocaleDateString('ar-EG');
+  }
+  function rcBtn(label, cls, fn) {
+    var b = el('button', 'rcact' + (cls ? ' ' + cls : ''), label);
+    b.type = 'button';
+    b.addEventListener('click', function () { fn(b); });
+    return b;
+  }
+  function rcStat(msg) {
+    var st = document.getElementById('rcStat');
+    if (st) st.textContent = msg || '';
+  }
+  function memberCardClose() {
+    if (RCP.ov && RCP.ov.parentNode) RCP.ov.parentNode.removeChild(RCP.ov);
+    RCP.ov = null;
+    RCP.uid = null;
+  }
+  function rrInfoRender(ids) {
+    var box = document.getElementById('rrInfo');
+    if (!box) return;
+    if (RS.open) { rrRoomSettings(); return; }
+    var r = ROOM.openRoom || null;
+    if (!r) { for (var i = 0; i < ROOM.list.length; i++) if (String(ROOM.list[i].id) === String(ROOM.open)) r = ROOM.list[i]; }
+    r = r || {};
+    box.innerHTML = '';
+    var head = el('div', 'rctop');
+    head.appendChild(el('div', 'rclangico', roomLangIcon(r.language)));
+    var hw = el('div', 'rclang');
+    hw.appendChild(el('span', 'rclangname', roomLangDisplay(r.language)));
+    hw.appendChild(el('span', 'rclevel', roomLevelLabel(r.level)));
+    hw.appendChild(el('span', r.kind === 'voice' ? 'rckind' : 'rckind off', r.kind === 'voice' ? '· صوتية' : '· نصية'));
+    head.appendChild(hw);
+    if (state.session && r.owner_id === state.session.user.id) {
+      var gb2 = el('button', 'rcgear', '⚙');
+      gb2.type = 'button';
+      gb2.id = 'rrEditRoom';
+      gb2.title = 'إعدادات الغرفة';
+      gb2.addEventListener('click', function () { RS.open = true; rrInfoRender([]); });
+      head.appendChild(gb2);
+    }
+    box.appendChild(head);
+    box.appendChild(el('div', 'rctopic', r.title || 'غرفة'));
+    var n = (ids || []).length;
+    box.appendChild(el('div', 'rrminfo', n + ' في الغرفة دلوقتي'));
+
+  }
+  function rrRoomSettings() {
+    var box = document.getElementById('rrInfo');
+    if (!box) return;
+    var r = ROOM.openRoom || {};
+    if (!r.id) { for (var i = 0; i < ROOM.list.length; i++) if (String(ROOM.list[i].id) === String(ROOM.open)) r = ROOM.list[i]; }
+    box.innerHTML = '';
+    box.appendChild(el('div', 'rrttl', 'تعديل الغرفة'));
+    box.appendChild(el('label', null, 'اسم الغرفة'));
+    var ti = document.createElement('input');
+    ti.type = 'text'; ti.id = 'rsTitle'; ti.maxLength = 60; ti.value = r.title || '';
+    box.appendChild(ti);
+    box.appendChild(el('label', null, 'اللغة'));
+    var lg = document.createElement('select');
+    lg.id = 'rsLang';
+    LANGS.forEach(function (x) { lg.appendChild(new Option(x, x)); });
+    var curL = String(r.language || '').split(/\s*\+\s*/)[0];
+    lg.value = LANGS.indexOf(curL) >= 0 ? curL : (LANGS.indexOf('Deutsch') >= 0 ? 'Deutsch' : LANGS[0]);
+    box.appendChild(lg);
+    box.appendChild(el('label', null, 'المستوى'));
+    var lv = document.createElement('select');
+    lv.id = 'rsLevel';
+    RLEVELS.forEach(function (x) { lv.appendChild(new Option(x[1], x[0])); });
+    lv.value = r.level || 'any';
+    box.appendChild(lv);
+    box.appendChild(el('label', null, 'نوع الغرفة'));
+    var kd = document.createElement('select');
+    kd.id = 'rsKind';
+    kd.appendChild(new Option('نصية بس', 'text'));
+    kd.appendChild(new Option('صوتية', 'voice'));
+    kd.value = r.kind === 'voice' ? 'voice' : 'text';
+    box.appendChild(kd);
+    var row = el('div', 'rcacts');
+    var sv = el('button', 'rcact pri', 'احفظ');
+    sv.type = 'button'; sv.id = 'rsSave';
+    var cn = el('button', 'rcact', 'إلغاء');
+    cn.type = 'button'; cn.id = 'rsCancel';
+    row.appendChild(sv); row.appendChild(cn);
+    box.appendChild(row);
+    var st = el('div', 'rcstat', '');
+    st.id = 'rsStat';
+    box.appendChild(st);
+    cn.addEventListener('click', function () { RS.open = false; rrInfoRender([]); });
+    sv.addEventListener('click', async function () {
+      sv.disabled = true;
+      st.textContent = 'بنحفظ…';
+      var patch = { title: (ti.value || '').trim() || r.title, language: lg.value, level: lv.value };
+      var rr = await sb.from('rooms').update(patch).eq('id', ROOM.open);
+      if (rr.error) { sv.disabled = false; st.textContent = rr.error.message; return; }
+      var wantKind = (kd.value === 'voice') ? 'voice' : 'text';
+      var hadKind = (r.kind === 'voice') ? 'voice' : 'text';
+      if (wantKind !== hadKind) {
+        try { await roomSetKind(ROOM.open, wantKind); } catch (e) {}
+      }
+      try { await roomsLoad(); } catch (e) {}
+      sv.disabled = false;
+      RS.open = false;
+      try { roomPageRender(); } catch (e) {}
+    });
+  }
+  async function presenceRefresh() {
+    if (!state.session || !sb) return;
+    try {
+      var since = new Date(Date.now() - 90000).toISOString();
+      var r = await sb.from('room_members').select('room_id,user_id,last_seen').gt('last_seen', since).limit(500);
+      if (r.error) return;
+      var titles = {};
+      try {
+        var rp = await sb.from('rooms_public').select('id,title');
+        (rp.data || []).forEach(function (x) { titles[x.id] = x.title; });
+      } catch (e) {}
+      var next = {};
+      (r.data || []).forEach(function (x) {
+        if (!titles[x.room_id] && ROOM.list.length) {
+          for (var i = 0; i < ROOM.list.length; i++) if (ROOM.list[i].id === x.room_id) titles[x.room_id] = ROOM.list[i].title;
+        }
+        next[x.user_id] = { room_id: x.room_id, title: titles[x.room_id] || '', last_seen: x.last_seen };
+      });
+      PRES = next;
+      try { renderPeople(); } catch (e) {}
+    } catch (e) {}
+  }
+  async function memberCard(uid) {
+    if (!uid || !state.session) return;
+    memberCardClose();
+    RCP.uid = uid;
+    var me = state.session.user.id;
+    var ov = el('div', 'rcov');
+    ov.id = 'rcOv';
+    ov.addEventListener('click', function (ev) { if (ev.target === ov) memberCardClose(); });
+    var box = el('div', 'rcbox');
+    box.id = 'rcBox';
+    ov.appendChild(box);
+    document.body.appendChild(ov);
+    RCP.ov = ov;
+    box.appendChild(el('div', 'rcload', 'بنحمّل الكارت…'));
+
+    var prof = null, mem = null, stt = null, room = null;
+    try { var r1 = await sb.from('profiles_public').select('id,display_name,avatar_url,bio,german_level,native_language,country,level_de,level_fr,level_es,created_at').eq('id', uid).maybeSingle(); prof = r1.data || null; } catch (e) {}
+    try { var r2 = await sb.from('room_members').select('room_id,user_id,joined_at,last_seen,role').eq('room_id', ROOM.open).eq('user_id', uid).maybeSingle(); mem = r2.data || null; } catch (e) {}
+    try { var r3 = await sb.from('profile_stats').select('followers,following,friends').eq('id', uid).maybeSingle(); stt = r3.data || null; } catch (e) {}
+    try { var r4 = await sb.from('rooms').select('id,owner_id,title,kind').eq('id', ROOM.open).maybeSingle(); room = r4.data || null; } catch (e) {}
+    if (!RCP.ov || RCP.uid !== uid) return;
+
+    var p = prof || roomWho(uid) || { id: uid };
+    var isMe = uid === me;
+    var ownerId = room && room.owner_id;
+    var iAmOwner = ownerId === me;
+    var role = (mem && mem.role) || 'member';
+    box.innerHTML = '';
+
+    var head = el('div', 'rchead');
+    head.appendChild(socAvatar(p.avatar_url, p.display_name || 'عضو', true));
+    var hw = el('div', 'rcwho');
+    hw.appendChild(el('div', 'rcname', (p.display_name || 'عضو') + (isMe ? ' (انت)' : '')));
+    var myRole = rrMyRole();
+    var tRole = rrRole(uid);
+    var roleTxt = tRole === 'owner' ? 'OWNER' : (tRole === 'moderator' ? 'MODERATOR' : (tRole === 'guest' ? 'GUEST' : 'MEMBER'));
+    hw.appendChild(el('span', 'rcrole' + (tRole === 'owner' ? ' own' : ''), roleTxt));
+    var idRow = el('div', 'rcid');
+    idRow.appendChild(el('span', null, 'ID: ' + rcShortId(uid)));
+    var cp = el('button', 'rcmini', 'انسخ');
+    cp.type = 'button';
+    cp.addEventListener('click', async function () {
+      try { await navigator.clipboard.writeText(rcShortId(uid)); cp.textContent = 'اتنسخ'; setTimeout(function () { cp.textContent = 'انسخ'; }, 1600); }
+      catch (e) { cp.textContent = 'مش قادر'; }
+    });
+    idRow.appendChild(cp);
+    hw.appendChild(idRow);
+    var lv = PRES[uid];
+    if (lv && lv.room_id && String(lv.room_id) === String(ROOM.open)) hw.appendChild(el('div', 'rcpres', 'دلوقتي في الغرفة'));
+    head.appendChild(hw);
+    var xb = el('button', 'rcx', '×');
+    xb.type = 'button';
+    xb.setAttribute('aria-label', 'اقفل');
+    xb.addEventListener('click', memberCardClose);
+    head.appendChild(xb);
+    box.appendChild(head);
+
+    if (p.bio) box.appendChild(el('div', 'rcbio', p.bio));
+
+    var chips = [];
+    COURSE_LANGS.forEach(function (cl) { var l2 = levelOf(p, cl[0]); if (l2) chips.push({ flag: cl[2], text: cl[1] + ' ' + l2 }); });
+    if (p.native_language) chips.push({ flag: LANG_FLAGS[p.native_language] || '', text: p.native_language });
+    if (p.country) chips.push({ flag: countryISO(p.country), text: p.country });
+    if (chips.length) {
+      var cw = el('div', 'pchips');
+      chips.forEach(function (t) { cw.appendChild(chipNode(t)); });
+      box.appendChild(cw);
+    }
+
+    var meta = el('div', 'rcmeta');
+    function mrow(k, v) {
+      if (!v) return;
+      var r = el('div', 'rcmrow');
+      r.appendChild(el('span', 'rck', k));
+      r.appendChild(el('span', 'rcv', v));
+      meta.appendChild(r);
+    }
+    mrow('في الغرفة من', rcAgo(mem && mem.joined_at));
+    mrow('عضو في الموقع من', rcDate(p.created_at));
+    mrow('آخر ظهور', mem && mem.last_seen ? rcAgo(mem.last_seen) : '');
+    if (stt) mrow('متابع / يتابع / صديق', (stt.followers || 0) + ' / ' + (stt.following || 0) + ' / ' + (stt.friends || 0));
+    box.appendChild(meta);
+
+    if (isMe) {
+      box.appendChild(el('div', 'rcnote', 'ده انت. تعديل بياناتك من البروفايل.'));
+    } else {
+      var acts = el('div', 'rcacts');
+      var fol = !!SOC.following[uid];
+      acts.appendChild(rcBtn(fol ? 'إلغاء المتابعة' : 'متابعة', fol ? 'on' : 'pri', async function (b) {
+        b.disabled = true;
+        try { await toggleFollow(uid); } catch (e) {}
+        var f2 = !!SOC.following[uid];
+        b.textContent = f2 ? 'إلغاء المتابعة' : 'متابعة';
+        b.className = 'rcact ' + (f2 ? 'on' : 'pri');
+        b.disabled = false;
+      }));
+      acts.appendChild(rcBtn('رسالة خاصة', '', function () {
+        memberCardClose();
+        try { panelOpen('dms'); dmOpen(uid); } catch (e) {}
+      }));
+      var muted = rcMuted(uid);
+      acts.appendChild(rcBtn(muted ? 'شيل الكتم' : 'اكتم', muted ? 'on' : '', function (b) {
+        if (MUTE[uid]) delete MUTE[uid]; else MUTE[uid] = 1;
+        rcpSave();
+        rcApplyAudio(uid);
+        var m2 = rcMuted(uid);
+        b.textContent = m2 ? 'شيل الكتم' : 'اكتم';
+        b.className = 'rcact' + (m2 ? ' on' : '');
+        try { roomPageRender(); } catch (e) {}
+      }));
+      var blocked = rcBlocked(uid);
+      acts.appendChild(rcBtn(blocked ? 'شيل الحظر' : 'احظر', blocked ? 'on' : 'warn', function (b) {
+        if (!blocked && b.getAttribute('data-armed') !== '1') { b.setAttribute('data-armed', '1'); b.textContent = 'متأكد؟ اضغط تاني'; return; }
+        if (BLK[uid]) delete BLK[uid]; else BLK[uid] = 1;
+        rcpSave();
+        var b2 = rcBlocked(uid);
+        b.textContent = b2 ? 'شيل الحظر' : 'احظر';
+        b.className = 'rcact' + (b2 ? ' on' : ' warn');
+        try { roomPageRender(); } catch (e) {}
+        rcStat(b2 ? 'اتحظر — مش هتشوف رسايله' : 'اتشال الحظر');
+      }));
+      acts.appendChild(rcBtn('امسح الشات عندي', '', function () {
+        ROOM.msgs = [];
+        try { roomPageRender(); } catch (e) {}
+        memberCardClose();
+      }));
+      acts.appendChild(rcBtn('إبلاغ', 'warn', async function (b) {
+        if (b.getAttribute('data-armed') !== '1') { b.setAttribute('data-armed', '1'); b.textContent = 'متأكد؟ اضغط تاني'; return; }
+        b.disabled = true;
+        var body = 'بلاغ عن ' + (p.display_name || 'عضو') + ' (ID ' + rcShortId(uid) + ') في غرفة ' + ((room && room.title) || '') + ' — ' + new Date().toISOString();
+        var rr = await sb.from('admin_messages').insert({ user_id: me, email: (state.session.user.email || ''), body: body });
+        if (rr.error) { rcStat(rr.error.message); b.disabled = false; return; }
+        b.textContent = 'اتبعت';
+        rcStat('وصل البلاغ للإدارة');
+      }));
+      var canMod = iAmOwner || myRole === 'moderator';
+      var canTouch = canMod && !(tRole === 'owner') && !(tRole === 'moderator' && !iAmOwner);
+      if (canTouch) {
+        if (iAmOwner) acts.appendChild(rcBtn(tRole === 'moderator' ? 'شيل MODERATOR' : 'خليه MODERATOR', '', async function (b) {
+          b.disabled = true;
+          var nr = (tRole === 'moderator') ? 'member' : 'moderator';
+          var rr = await sb.from('room_members').update({ role: nr }).eq('room_id', ROOM.open).eq('user_id', uid);
+          b.disabled = false;
+          if (rr.error) { rcStat(rr.error.message); return; }
+          rcStat(nr === 'moderator' ? 'بقى MODERATOR' : 'بقى عضو عادي');
+          try { await roomsLoad(); } catch (e) {}
+          setTimeout(function () { memberCard(uid); }, 800);
+        }));
+        acts.appendChild(rcBtn(tRole === 'guest' ? 'شيل GUEST' : 'خليه GUEST', '', async function (b) {
+          b.disabled = true;
+          var nr = (tRole === 'guest') ? 'member' : 'guest';
+          var rr = await sb.from('room_members').update({ role: nr }).eq('room_id', ROOM.open).eq('user_id', uid);
+          b.disabled = false;
+          if (rr.error) { rcStat(rr.error.message); return; }
+          rcStat(nr === 'guest' ? 'بقى GUEST — مش هيعرف يفتح المايك' : 'بقى عضو عادي');
+          try { await roomsLoad(); } catch (e) {}
+          setTimeout(function () { memberCard(uid); }, 800);
+        }));
+      }
+      if (iAmOwner) {
+        acts.appendChild(rcBtn('اطرده', 'warn', async function (b) {
+          if (b.getAttribute('data-armed') !== '1') { b.setAttribute('data-armed', '1'); b.textContent = 'متأكد؟ اضغط تاني'; return; }
+          b.disabled = true;
+          var rr = await sb.from('room_members').delete().eq('room_id', ROOM.open).eq('user_id', uid);
+          b.disabled = false;
+          if (rr.error) { rcStat(rr.error.message); return; }
+          rrKicksAdd(uid, p.display_name || '');
+          rcStat('اتطرد من الغرفة');
+          setTimeout(function () { memberCardClose(); try { roomPageRender(); } catch (e) {} }, 900);
+        }));
+        acts.appendChild(rcBtn('انقل الغرفة ليه', 'warn', async function (b) {
+          if (b.getAttribute('data-armed') !== '1') { b.setAttribute('data-armed', '1'); b.textContent = 'متأكد؟ اضغط تاني'; return; }
+          b.disabled = true;
+          await sb.from('room_members').update({ role: 'cohost' }).eq('room_id', ROOM.open).eq('user_id', me);
+          await sb.from('room_members').update({ role: 'owner' }).eq('room_id', ROOM.open).eq('user_id', uid);
+          var rr = await sb.from('rooms').update({ owner_id: uid }).eq('id', ROOM.open);
+          b.disabled = false;
+          if (rr.error) { rcStat(rr.error.message); return; }
+          rcStat('الغرفة بقت باسمه');
+          setTimeout(function () { memberCardClose(); try { roomPageRender(); } catch (e) {} }, 900);
+        }));
+      }
+      box.appendChild(acts);
+      if (room && room.kind === 'voice') {
+        var vw = el('div', 'rcvol');
+        vw.appendChild(el('span', 'rck', 'الصوت'));
+        var sl = document.createElement('input');
+        sl.type = 'range'; sl.min = '0'; sl.max = '100'; sl.value = String(rcVol(uid));
+        var vlab = el('span', 'rcv', rcVol(uid) + '%');
+        sl.addEventListener('input', function () {
+          VOL[uid] = Number(sl.value);
+          rcpSave();
+          rcApplyAudio(uid);
+          vlab.textContent = sl.value + '%';
+        });
+        vw.appendChild(sl);
+        vw.appendChild(vlab);
+        box.appendChild(vw);
+      }
+    }
+    var stl = el('div', 'rcstat', '');
+    stl.id = 'rcStat';
+    box.appendChild(stl);
+  }
+
   function roomPageMount() {
     if (document.getElementById('pageRoom')) return;
     var main = document.querySelector('main');
@@ -2445,8 +3121,12 @@
     lv.type = 'button'; lv.id = 'rrLeave'; lv.title = 'خروج';
     lv.innerHTML = rrIcon('leave');
     lv.addEventListener('click', function () { lv.disabled = true; roomPageLeave(); });
+    var ap = el('button', 'rrbtn');
+    ap.type = 'button'; ap.id = 'rrApps'; ap.title = 'التطبيقات والأدوات';
+    ap.textContent = '\u25a6';
+    ap.addEventListener('click', function () { rrAppsToggle(); });
     bar.appendChild(mic); bar.appendChild(cam);
-    bar.appendChild(mir); bar.appendChild(sh); bar.appendChild(lv);
+    bar.appendChild(mir); bar.appendChild(sh); bar.appendChild(ap); bar.appendChild(lv);
 
     var meta = el('div', 'rrmeta');
     var nm = el('div', 'rrname'); nm.id = 'rrName'; meta.appendChild(nm);
@@ -2457,6 +3137,19 @@
     tm.id = 'rrTimer';
     bar.appendChild(tm);
     box.appendChild(bar);
+
+    var rrbody = el('div', 'rrbody');
+    rrbody.id = 'rrBody';
+    var rrside = el('div', 'rrside');
+    rrside.id = 'rrSide';
+    var rrInfo = el('div', 'rrinfo');
+    rrInfo.id = 'rrInfo';
+    rrside.appendChild(rrInfo);
+    var rrmain = el('div', 'rrmain');
+    rrmain.id = 'rrMain';
+    box.appendChild(rrbody);
+    rrbody.appendChild(rrside);
+    rrbody.appendChild(rrmain);
 
     var stage = el('div', 'rrstage');
     stage.id = 'rrStage';
@@ -2472,11 +3165,11 @@
     var act = el('div', 'rractions');
     act.id = 'rrActions';
     stage.appendChild(act);
-    box.appendChild(stage);
+    rrmain.appendChild(stage);
 
     var tiles = el('div', 'rrtiles');
     tiles.id = 'rrTiles';
-    box.appendChild(tiles);
+    /* tiles live in the side column now */
 
     var chat = el('div', 'rrchat');
     var cmsgs = el('div', 'rrchatmsgs');
@@ -2507,7 +3200,8 @@
     var st = el('div', 'status');
     st.id = 'rrStatus';
     chat.appendChild(st);
-    box.appendChild(chat);
+    rrside.appendChild(tiles);
+    rrside.appendChild(chat);
     return box;
   }
 
@@ -2630,7 +3324,7 @@
       rrPresenceIds().forEach(function (k) { if (ids.indexOf(k) < 0) ids.push(k); });
     }
     if (!voice && room && ROOM.members[room.id]) {
-      ids = ROOM.members[room.id].map(function (m) { return m.id; });
+      ids = ROOM.members[room.id].map(function (m) { return m.user_id; });
     }
     var active = null;
     for (var k = 0; k < ids.length; k++) if (V.speak[ids[k]]) { active = ids[k]; break; }
@@ -2782,6 +3476,8 @@
           t.appendChild(socAvatar(prof.avatar_url, isMe ? (displayName() || 'انت') : prof.display_name));
         }
         t.appendChild(el('div', 'rrtname', isMe ? 'انت' : (prof.display_name || 'عضو')));
+        var rtag = rrRoleTag(id);
+        if (rtag) t.appendChild(el('span', 'rrtag' + rtag.c, rtag.t));
         var stt = '';
         if (voice) {
           if (isMe ? V.muted : !!(row && row.muted)) stt = 'المايك مكتوم';
@@ -2790,9 +3486,20 @@
           stt = 'في الغرفة';
         }
         t.appendChild(el('div', 'rrtst', stt));
+        if (rcMuted(id)) t.classList.add('rmuted');
+        t.addEventListener('click', function () { memberCard(id); });
         tiles.appendChild(t);
       });
+      var seatCap = Math.min(Math.max(Number(room && room.capacity) || 4, 2), 6);
+      var seatFree = Math.max(0, seatCap - ids.length);
+      for (var si = 0; si < seatFree; si++) {
+        var se = el('div', 'rrtile empty');
+        se.appendChild(el('div', 'rrseatempty'));
+        tiles.appendChild(se);
+      }
     }
+
+    rrInfoRender(ids);
 
     var cm = document.getElementById('rrChatMsgs');
     if (cm) {
@@ -2800,8 +3507,13 @@
       if (ROOM.msgs.length < have) { cm.innerHTML = ''; have = 0; }
       for (var j = have; j < ROOM.msgs.length; j++) {
         var m = ROOM.msgs[j];
-        var b = el('div', 'dmb ' + (m.user_id === me ? 'me' : 'them'));
-        if (m.user_id !== me) b.appendChild(el('div', 'rmeta', (roomWho(m.user_id) || {}).display_name || 'عضو'));
+        var mu = (m.user_id !== me) && rcMuted(m.user_id);
+        var b = el('div', 'dmb ' + (m.user_id === me ? 'me' : 'them') + (mu ? ' rmuted' : '') + (rcBlocked(m.user_id) ? ' rblk' : ''));
+        if (m.user_id !== me) {
+          var meta2 = el('div', 'rmeta tap', ((roomWho(m.user_id) || {}).display_name || 'عضو') + (mu ? ' · مكتوم' : ''));
+          meta2.addEventListener('click', (function (u2) { return function () { memberCard(u2); }; })(m.user_id));
+          b.appendChild(meta2);
+        }
         b.appendChild(document.createTextNode(m.body));
         b.appendChild(el('time', null, fmtTime(m.created_at)));
         cm.appendChild(b);
@@ -2865,6 +3577,7 @@
   }
   async function vToggleCam() {
     if (!V.room) return;
+    if (rrMyRole() === 'guest') { V.camErr = 'انت ضيف في الغرفة — الكاميرا للمشرفين والأعضاء بس.'; roomPageRender(); return; }
     if (V.camOn) { vStopCam(); vMediaState(); return; }
     try {
       V.cam = await navigator.mediaDevices.getUserMedia({ video: { width: 640, height: 480 } });
@@ -2900,6 +3613,7 @@
 
   async function vToggleShare() {
     if (!V.room) return;
+    if (rrMyRole() === 'guest') { V.camErr = 'انت ضيف في الغرفة — مشاركة الشاشة للمشرفين والأعضاء بس.'; roomPageRender(); return; }
     if (V.shareOn) { vStopShare(); vMediaState(); return; }
     var s = null;
     try { s = await navigator.mediaDevices.getDisplayMedia({ video: true }); }
@@ -3056,20 +3770,22 @@
       '.rbar{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}',
       '.rgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:18px}',
       '.rcard{position:relative;display:flex;flex-direction:column;gap:12px;padding:18px;border-radius:20px;background:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,.02));border:1px solid rgba(255,255,255,.08)}',
-      '.rctop{display:flex;align-items:center;gap:8px}',
-      '.rclang{flex:1;display:flex;align-items:center;gap:8px;font-size:16px;font-weight:800;color:#fff;min-width:0}',
-      '.rclangname{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
-      '.rclevel{font-size:13px;font-weight:600;color:#ffb083;background:rgba(255,106,26,.14);border:1px solid rgba(255,106,26,.25);border-radius:999px;padding:4px 10px;white-space:nowrap}',
-      '.rckind{font-size:14px;font-weight:700}',
-      '.rcgear{font:inherit;font-size:20px;line-height:1;background:transparent;border:none;color:#9a9a9a;cursor:pointer;padding:6px 8px;border-radius:10px}',
-      '.rctitle{font-size:19px;font-weight:700;line-height:1.45;color:#f2ece6;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;word-break:break-word}',
-      '.rcpeople{display:flex;flex-wrap:wrap;gap:12px;min-height:78px;align-content:flex-start}',
-      '.rcp{display:flex;flex-direction:column;align-items:center;gap:4px;width:62px}',
-      '.rcp .av{width:54px;height:54px;font-size:19px}',
-      '.rcpc{font-size:12px;color:#9a9a9a}',
-      '.rcpe{width:54px;height:54px;border-radius:50%;border:1px dashed rgba(255,255,255,.18)}',
-      '.rcjoin{margin-top:auto;font:inherit;font-weight:800;font-size:17px;padding:15px;border-radius:14px;border:1px solid rgba(34,197,94,.4);background:rgba(34,197,94,.16);color:#7ee2a8;cursor:pointer}',
-      '.rcfull{margin-top:auto;text-align:center;font-size:15px;padding:15px;border-radius:14px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.03);color:#8a8a8a}',
+      '.rctop{display:flex;align-items:center;gap:10px}',
+      '.rclangico{width:36px;height:36px;flex:0 0 36px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(255,106,26,.16);border:1px solid rgba(255,106,26,.32);color:#ffb083;font-weight:800;font-size:17px;line-height:1}',
+      '.rclang{flex:1;display:flex;align-items:baseline;gap:8px;min-width:0;flex-wrap:wrap}',
+      '.rclangname{font-size:17px;font-weight:800;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
+      '.rclevel{font-size:13px;font-weight:600;font-style:italic;color:#b6aca4;background:none;border:none;padding:0;white-space:nowrap}',
+      '.rckind{font-size:13px;font-weight:700;color:#9a9a9a;white-space:nowrap}',
+      '.rcgear{font:inherit;font-size:19px;line-height:1;flex:0 0 auto;background:transparent;border:none;color:#9a9a9a;cursor:pointer;padding:6px;border-radius:10px}',
+      '.rctopic{font-size:15px;font-weight:700;line-height:1.55;color:#ff8a3d;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;word-break:break-word}',
+      '.rcseats{display:flex;gap:14px;align-items:flex-start;padding:6px 2px 2px;overflow-x:auto;scrollbar-width:none;min-height:96px}',
+      '.rcseats::-webkit-scrollbar{display:none}',
+      '.rcseat{flex:0 0 74px;width:74px;display:flex;flex-direction:column;align-items:center;gap:6px}',
+      '.rcseat .av{width:64px;height:64px;flex:0 0 64px;font-size:23px;box-shadow:0 0 0 2px rgba(255,255,255,.08)}',
+      '.rcseat .rcpe{width:64px;height:64px;flex:0 0 64px;border-radius:50%;border:1px dashed rgba(255,255,255,.2)}',
+      '.rcpc{font-size:12px;color:#8f8f8f;line-height:1;display:flex;align-items:center;gap:3px}',
+      '.rcjoin{margin-top:auto;display:flex;align-items:center;justify-content:center;gap:8px;font:inherit;font-weight:800;font-size:16px;padding:14px;border-radius:14px;border:1px dashed rgba(34,197,94,.55);background:rgba(34,197,94,.10);color:#7ee2a8;cursor:pointer}',
+      '.rcfull{margin-top:auto;display:flex;align-items:center;justify-content:center;gap:8px;font-size:15px;font-weight:700;padding:14px;border-radius:14px;border:1px dashed rgba(255,255,255,.22);background:rgba(255,255,255,.02);color:#8a8a8a}',
       '.rcmenu{position:absolute;top:34px;left:10px;z-index:3;display:flex;gap:6px;padding:6px;border-radius:12px;background:#201a16;border:1px solid rgba(255,255,255,.12)}',
       '.rrwrap{display:flex;flex-direction:column;gap:14px;padding:0 0 30px;min-height:calc(100vh - 110px)}',
       '.rrbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:rgba(20,17,16,.96);border-bottom:1px solid rgba(255,255,255,.12);border-radius:0;padding:10px 14px;width:100%;margin:0;flex:0 0 auto}',
@@ -3094,6 +3810,49 @@
       '.rrwho{font-size:20px;font-weight:700;color:#fff}',
       '.rrsub{font-size:13px;color:#9a9a9a}',
       '.rrsub.bad{color:#ffb4b4}',
+      '.rrbody{display:grid;grid-template-columns:1fr;gap:10px;align-items:start}',
+      '#rrMain{order:1}#rrSide{order:2}',
+      '@media(min-width:900px){#rrMain{order:0}#rrSide{order:0}}',
+      '.rrmain{min-width:0}',
+      '.rrside{display:flex;flex-direction:column;gap:8px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07);border-radius:16px;padding:10px}',
+      '.rrinfo{display:flex;flex-direction:column;gap:6px;border-bottom:1px solid rgba(255,255,255,.07);padding-bottom:8px}',
+      '.rrttl{font-size:15px;font-weight:800;color:#fff}',
+      '.rrminfo{font-size:11.5px;color:#a99c93}',
+      '.rrplist{display:flex;flex-wrap:wrap;gap:6px;margin-top:2px}',
+      '.rrpchip{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.10);border-radius:999px;padding:3px 8px 3px 4px;font:inherit;font-size:11.5px;color:#f3e8de;cursor:pointer}',
+      '.rrpchip .av{width:20px;height:20px;font-size:10px}',
+      '@media(min-width:900px){.rrbody{grid-template-columns:340px 1fr}.rrside{position:sticky;top:56px;height:calc(100vh - 84px)}.rrchat{flex:1;min-height:0;display:flex;flex-direction:column}.rrchatmsgs{flex:1;overflow-y:auto;max-height:none!important}.rrcompose{flex:0 0 auto}}',
+      '.pres{display:flex;align-items:center;gap:5px;font-size:11px;color:#7ee0a3;margin-top:2px}',
+      '.pres .pdot{width:6px;height:6px;border-radius:50%;background:#37d67a;box-shadow:0 0 0 3px rgba(55,214,122,.18)}',
+      '.rmeta.tap{cursor:pointer;text-decoration:underline dotted}',
+      '.rmuted{opacity:.55;font-style:italic}',
+      '.rblk{display:none!important}',
+      '.rcov{position:fixed;inset:0;background:rgba(0,0,0,.62);z-index:400;display:flex;align-items:flex-end;justify-content:center;padding:0}',
+      '.rcbox{width:100%;max-width:460px;max-height:88vh;overflow-y:auto;background:#191310;border:1px solid rgba(255,255,255,.10);border-radius:18px 18px 0 0;padding:14px;display:flex;flex-direction:column;gap:10px}',
+      '@media(min-width:640px){.rcov{align-items:center}.rcbox{border-radius:18px}}',
+      '.rchead{display:flex;align-items:flex-start;gap:10px}',
+      '.rcwho{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px;align-items:flex-start}',
+      '.rcname{font-size:17px;font-weight:800;color:#fff}',
+      '.rcrole{font-size:10.5px;font-weight:800;padding:2px 8px;border-radius:999px;background:rgba(255,255,255,.10);color:#f0d9c8}',
+      '.rcrole.own{background:linear-gradient(135deg,#ff6a1a,#ffb066);color:#1c0f08}',
+      '.rcid{display:flex;align-items:center;gap:8px;font-size:11.5px;color:#a99c93;direction:ltr}',
+      '.rcx{margin-inline-start:auto;background:transparent;border:0;color:#c9bdb4;font-size:18px;cursor:pointer;line-height:1}',
+      '.rcpres{font-size:11px;color:#7ee0a3}',
+      '.rcbio{font-size:13px;color:#d9cec6;line-height:1.6}',
+      '.rcmeta{display:flex;flex-direction:column;gap:4px;border-top:1px solid rgba(255,255,255,.07);padding-top:8px}',
+      '.rcmrow{display:flex;justify-content:space-between;gap:10px;font-size:12px}',
+      '.rck{color:#a99c93}.rcv{color:#f3e8de;font-weight:700}',
+      '.rcacts{display:grid;grid-template-columns:1fr 1fr;gap:8px}',
+      '.rcact{font:inherit;font-size:12.5px;font-weight:800;padding:10px 8px;border-radius:12px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.05);color:#f3e8de;cursor:pointer}',
+      '.rcact.pri{background:linear-gradient(135deg,#ff6a1a,#ffb066);color:#1c0f08;border:0}',
+      '.rcact.on{background:rgba(55,214,122,.16);border-color:rgba(55,214,122,.5);color:#9ff0c1}',
+      '.rcact.warn{background:rgba(255,80,80,.12);border-color:rgba(255,80,80,.4);color:#ffb4b4}',
+      '.rcmini{font:inherit;font-size:10.5px;padding:2px 8px;border-radius:8px;border:1px solid rgba(255,255,255,.18);background:transparent;color:#e9ded6;cursor:pointer}',
+      '.rcvol{display:flex;align-items:center;gap:8px;font-size:12px}',
+      '.rcvol input[type=range]{flex:1;accent-color:#ff7a2a}',
+      '.rcnote{font-size:11.5px;color:#a99c93}',
+      '.rcload{font-size:12px;color:#a99c93;text-align:center;padding:14px 0}',
+      '.rcstat{font-size:11.5px;color:#9ff0c1;min-height:14px}',
       '.rcempty{font-size:11px;color:#8d8d8d;margin:6px 0 2px}',
       '.rrbig.fs{position:fixed;inset:0;width:100vw;height:100vh;max-width:none;border-radius:0;background:#000;z-index:120;margin:0}',
       '.rrbig.fs video{width:100%;height:100%;object-fit:contain;border-radius:0}',
@@ -3109,13 +3868,42 @@
       '.rrtextsub{font-size:13px;color:#b9b9b9;line-height:1.7}',
       '.rckind.off{color:#8d8d8d}',
       '.rractions{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}',
-      '.rrtiles{display:flex;gap:10px;overflow-x:auto;padding:2px 0 6px;justify-content:center}',
-      '.rrtile{flex:0 0 106px;display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 8px;border-radius:16px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08)}',
-      '.rrtile.speak{border-color:rgba(34,197,94,.55);background:rgba(34,197,94,.1);box-shadow:0 0 0 2px rgba(34,197,94,.16)}',
-      '.rrtile .av{width:52px;height:52px;font-size:20px}',
-      '.rrtvid{width:56px;height:56px;border-radius:50%;object-fit:cover;background:#000;display:block}',
+      '.rrtiles{display:flex;gap:16px;overflow-x:auto;padding:4px 2px 8px;justify-content:flex-start;scrollbar-width:none}',
+      '.rrtiles::-webkit-scrollbar{display:none}',
+      '.rrtile{flex:0 0 82px;display:flex;flex-direction:column;align-items:center;gap:6px;padding:0;border-radius:0;background:none;border:none}',
+      '.rrtile.speak .av,.rrtile.speak .rrtvid{box-shadow:0 0 0 3px rgba(34,197,94,.65)}',
+      '.rrtile .av{width:76px;height:76px;flex:0 0 76px;font-size:27px;box-shadow:0 0 0 2px rgba(255,255,255,.08)}',
+      '.rrseatempty{width:76px;height:76px;flex:0 0 76px;border-radius:50%;border:1px dashed rgba(255,255,255,.2)}',
+      '.rrtvid{width:76px;height:76px;border-radius:50%;object-fit:cover;background:#000;display:block}',
       '.rrtname{font-size:12px;color:#f2ece6;max-width:92px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}',
       '.rrtst{font-size:10px;color:#9a9a9a;text-align:center}',
+      '.rrtag{font-size:9px;font-weight:800;letter-spacing:.04em;padding:2px 6px;border-radius:999px;border:1px solid rgba(255,106,26,.45);color:#ffb083;background:rgba(255,106,26,.12);line-height:1.2}',
+      '.rrtag.mod{border-color:rgba(96,165,250,.5);color:#93c5fd;background:rgba(96,165,250,.12)}',
+      '.rrtag.guest{border-color:rgba(255,255,255,.25);color:#c9c2bb;background:rgba(255,255,255,.06)}',
+      '.rapov{position:fixed;inset:0;z-index:520;background:rgba(0,0,0,.55);display:flex;align-items:flex-start;justify-content:flex-start;padding:12px}',
+      '.rapbox{width:min(340px,94vw);max-height:88vh;overflow:auto;background:#15110e;border:1px solid rgba(255,255,255,.12);border-radius:18px;padding:14px}',
+      '.raphead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}',
+      '.rapttl{font-size:16px;font-weight:800;color:#f2ece6}',
+      '.rapx{font:inherit;font-size:22px;line-height:1;background:transparent;border:none;color:#9a9a9a;cursor:pointer;padding:2px 8px}',
+      '.rapgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px 8px}',
+      '.rapt{display:flex;flex-direction:column;align-items:center;gap:6px;background:none;border:none;color:#e7e1db;font:inherit;font-size:11px;font-weight:700;cursor:pointer;padding:4px 2px;border-radius:12px}',
+      '.rapt:active{background:rgba(255,255,255,.06)}',
+      '.rapic{width:44px;height:44px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:20px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.09)}',
+      '.rapic.on{background:rgba(255,106,26,.18);border-color:rgba(255,106,26,.45);color:#ffb083}',
+      '.rapdiv{display:flex;align-items:center;gap:10px;margin:16px 0 12px;color:#9a9a9a;font-size:13px;font-weight:700}',
+      '.rapdiv:before,.rapdiv:after{content:"";flex:1;height:1px;background:rgba(255,255,255,.12)}',
+      '.raprow{display:flex;align-items:center;gap:8px;padding:8px 6px;border-bottom:1px solid rgba(255,255,255,.07)}',
+      '.raprow:last-child{border-bottom:none}',
+      '.rapnm{flex:1;font-size:13px;color:#e7e1db;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}',
+      '.rapback{font:inherit;font-size:13px;font-weight:700;background:none;border:none;color:#ffb083;cursor:pointer;padding:4px 0}',
+      '.rapempty{font-size:12px;color:#8a8a8a;padding:8px 2px}',
+      '.wbov{position:fixed;inset:0;z-index:600;background:#0d0b09;display:flex;flex-direction:column}',
+      '.wbbar{display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid rgba(255,255,255,.1);flex-wrap:wrap}',
+      '.wbttl{font-weight:800;font-size:15px;color:#f2ece6;flex:1}',
+      '.wbsw{width:26px;height:26px;border-radius:50%;border:2px solid transparent;cursor:pointer;padding:0}',
+      '.wbsw.on{border-color:#fff}',
+      '.wbx{font:inherit;font-size:24px;line-height:1;background:none;border:none;color:#9a9a9a;cursor:pointer;padding:0 6px}',
+      '.wbcv{flex:1;width:100%;display:block;touch-action:none;background:#0d0b09;cursor:crosshair}',
       '.rrchat{border-top:1px solid rgba(255,255,255,.08);padding-top:10px;display:flex;flex-direction:column;gap:8px}',
       '.rrchatmsgs{max-height:150px;overflow:auto;display:flex;flex-direction:column;gap:6px}',
       '.rrwrap .dmb{align-self:flex-end}',
