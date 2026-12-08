@@ -2176,7 +2176,7 @@
     return h;
   }
 
-  var RING_ALIAS = { sunset: 'rose', neon: 'sapphire', royal: 'sapphire' };
+  var RING_ALIAS = { silver: 'metal', gold: 'metal', sunset: 'flame', neon: 'arcs', royal: 'crystal', emerald: 'crystal' };
 
   function ringTint(id) {
     var k = RING_ALIAS[id] || id;
@@ -2185,6 +2185,79 @@
   }
 
   var RING_SEQ = 0;
+  function ringDefs(k, t) {
+    return '<defs>' +
+      '<linearGradient id="' + k + 'm" x1="0" y1="0" x2="1" y2="1">' +
+        '<stop offset="0" stop-color="' + t.dark + '"/>' +
+        '<stop offset=".33" stop-color="' + t.light + '"/>' +
+        '<stop offset=".5" stop-color="#ffffff"/>' +
+        '<stop offset=".68" stop-color="' + t.light + '"/>' +
+        '<stop offset="1" stop-color="' + t.dark + '"/>' +
+      '</linearGradient>' +
+      '<linearGradient id="' + k + 'f" x1="0" y1="0" x2="0" y2="1">' +
+        '<stop offset="0" stop-color="' + t.dark + '"/>' +
+        '<stop offset=".55" stop-color="' + t.light + '"/>' +
+        '<stop offset="1" stop-color="#ffffff"/>' +
+      '</linearGradient>' +
+      '<filter id="' + k + 'b" x="-45%" y="-45%" width="190%" height="190%">' +
+        '<feGaussianBlur stdDeviation="2.2"/>' +
+      '</filter>' +
+    '</defs>';
+  }
+
+  function ringBody(t, k) {
+    var i, a, out = '';
+    if (t.type === 'arcs') {
+      out += '<g class="rgBreath"><circle cx="50" cy="50" r="45" fill="none" stroke="' + t.light + '" stroke-width="4" opacity=".35" filter="url(#' + k + 'b)"/></g>';
+      out += '<g class="rgSpin"><circle cx="50" cy="50" r="45" fill="none" stroke="url(#' + k + 'm)" stroke-width="3.4" stroke-linecap="round" stroke-dasharray="20 13" pathLength="100"/></g>';
+      out += '<g class="rgSpinRev"><circle cx="50" cy="50" r="37" fill="none" stroke="' + t.light + '" stroke-width="1.8" stroke-linecap="round" stroke-dasharray="10 22" pathLength="100" opacity=".85"/></g>';
+      return out;
+    }
+    if (t.type === 'flame') {
+      out += '<g class="rgBreath"><circle cx="50" cy="50" r="45" fill="none" stroke="' + t.light + '" stroke-width="7" opacity=".45" filter="url(#' + k + 'b)"/></g>';
+      out += '<g class="rgSpinSlow">';
+      for (i = 0; i < 14; i++) {
+        a = (360 / 14) * i;
+        out += '<g transform="rotate(' + a + ' 50 50)"><g class="rgFlick" style="animation-delay:-' + (i * 0.11).toFixed(2) + 's">' +
+          '<path d="M50 2 C55 9 53.5 13 50 17 C46.5 13 45 9 50 2 Z" fill="url(#' + k + 'f)" opacity=".95"/>' +
+        '</g></g>';
+      }
+      out += '</g>';
+      out += '<circle cx="50" cy="50" r="45" fill="none" stroke="' + t.dark + '" stroke-width="1.2" opacity=".55"/>';
+      return out;
+    }
+    if (t.type === 'stars') {
+      out += '<g class="rgBreath"><circle cx="50" cy="50" r="45" fill="none" stroke="' + t.light + '" stroke-width="2" opacity=".35" filter="url(#' + k + 'b)"/></g>';
+      out += '<circle cx="50" cy="50" r="45" fill="none" stroke="' + t.light + '" stroke-width="1.1" opacity=".45"/>';
+      for (i = 0; i < 7; i++) {
+        a = (360 / 7) * i;
+        var big = i % 2 === 0;
+        out += '<g transform="rotate(' + a + ' 50 50)"><g class="rgTwinkle" style="animation-delay:-' + (i * 0.31).toFixed(2) + 's">' +
+          '<path d="M50 2 l' + (big ? 2.6 : 1.9) + ' ' + (big ? 6.4 : 5) + ' L' + (big ? 59 : 56.9) + ' 12 l-' + (big ? 6.4 : 5) + ' ' + (big ? 2.6 : 1.9) + ' L50 ' + (big ? 21.6 : 18.8) + ' l-' + (big ? 2.6 : 1.9) + ' -' + (big ? 6.4 : 5) + ' L' + (big ? 41 : 43.1) + ' 12 l' + (big ? 6.4 : 5) + ' -' + (big ? 2.6 : 1.9) + ' Z" fill="#ffffff" opacity=".95"/>' +
+        '</g></g>';
+      }
+      return out;
+    }
+    if (t.type === 'crystal') {
+      out += '<g class="rgBreath"><circle cx="50" cy="50" r="45" fill="none" stroke="' + t.light + '" stroke-width="5" opacity=".4" filter="url(#' + k + 'b)"/></g>';
+      out += '<g class="rgSpinSlow">';
+      for (i = 0; i < 8; i++) {
+        a = (360 / 8) * i;
+        out += '<g transform="rotate(' + a + ' 50 50)">' +
+          '<path d="M50 1.5 L56.5 11 L50 22 L43.5 11 Z" fill="url(#' + k + 'f)" opacity=".9"/>' +
+          '<path d="M50 1.5 L56.5 11 L50 22" fill="none" stroke="#ffffff" stroke-width=".9" opacity=".8"/>' +
+        '</g>';
+      }
+      out += '</g>';
+      out += '<circle cx="50" cy="50" r="45" fill="none" stroke="' + t.light + '" stroke-width="1.2" opacity=".5"/>';
+      return out;
+    }
+    out += '<g class="rgBreath"><circle cx="50" cy="50" r="45" fill="none" stroke="' + t.light + '" stroke-width="4.2" filter="url(#' + k + 'b)"/></g>';
+    out += '<circle cx="50" cy="50" r="45" fill="none" stroke="url(#' + k + 'm)" stroke-width="2.6"/>';
+    out += '<g class="rgArc"><path d="M50 5 A45 45 0 0 1 79 17.5" fill="none" stroke="#ffffff" stroke-width="2.8" stroke-linecap="round" filter="url(#' + k + 'b)"/></g>';
+    return out;
+  }
+
   function buildRingSvg(t) {
     if (!t) return null;
     RING_SEQ++;
@@ -2194,26 +2267,7 @@
     svg.setAttribute('viewBox', '0 0 100 100');
     svg.setAttribute('class', 'heroSvg');
     svg.setAttribute('aria-hidden', 'true');
-    svg.innerHTML =
-      '<defs>' +
-        '<linearGradient id="' + k + '" x1="0" y1="0" x2="1" y2="1">' +
-          '<stop offset="0" stop-color="' + t.dark + '"/>' +
-          '<stop offset=".33" stop-color="' + t.light + '"/>' +
-          '<stop offset=".5" stop-color="#ffffff"/>' +
-          '<stop offset=".68" stop-color="' + t.light + '"/>' +
-          '<stop offset="1" stop-color="' + t.dark + '"/>' +
-        '</linearGradient>' +
-        '<filter id="' + k + 'b" x="-45%" y="-45%" width="190%" height="190%">' +
-          '<feGaussianBlur stdDeviation="2.4"/>' +
-        '</filter>' +
-      '</defs>' +
-      '<g class="rgGlow" filter="url(#' + k + 'b)">' +
-        '<circle cx="50" cy="50" r="45" fill="none" stroke="' + t.light + '" stroke-width="4.2"/>' +
-      '</g>' +
-      '<circle cx="50" cy="50" r="45" fill="none" stroke="url(#' + k + ')" stroke-width="2.4"/>' +
-      '<g class="rgArc">' +
-        '<path d="M50 5 A45 45 0 0 1 79 17.5" fill="none" stroke="#ffffff" stroke-width="2.8" stroke-linecap="round" filter="url(#' + k + 'b)"/>' +
-      '</g>';
+    svg.innerHTML = ringDefs(k, t) + ringBody(t, k);
     return svg;
   }
 
