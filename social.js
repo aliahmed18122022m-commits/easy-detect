@@ -2183,12 +2183,22 @@
 
   function paintHeroRing(elm, uid) {
     if (!elm || !uid) return;
+    elm.setAttribute('data-hero-uid', String(uid));
     var h = heroInfo(uid);
-    if (!h || !h.hero) return;
-    var css = ringCss(h.ring) || (RINGS[0] && RINGS[0].css) || '';
-    if (!css) return;
+    var css = (h && h.hero) ? (ringCss(h.ring) || (RINGS[0] && RINGS[0].css) || '') : '';
+    if (!css) {
+      elm.classList.remove('heroring');
+      elm.style.removeProperty('--ring');
+      return;
+    }
     elm.classList.add('heroring');
-    elm.style.background = css;
+    elm.style.removeProperty('background');
+    elm.style.setProperty('--ring', css);
+  }
+
+  function repaintRings() {
+    var els = document.querySelectorAll('[data-hero-uid]');
+    for (var i = 0; i < els.length; i++) paintHeroRing(els[i], els[i].getAttribute('data-hero-uid'));
   }
 
   function heroPanel() {
@@ -2212,9 +2222,10 @@
         sw.type = 'button';
         sw.title = rg.name;
         sw.style.background = rg.css;
+        sw.style.setProperty('--ring', rg.css);
         sw.addEventListener('click', async function () {
           var r = await sb.rpc('hero_set_ring', { p_ring: rg.id });
-          if (r && !r.error) { h.ring = rg.id; HERO.info[String(me.id)] = h; if (state.me) state.me.hero_ring = rg.id; heroPanel(); try { pbPaint(); } catch (e) {} }
+          if (r && !r.error) { h.ring = rg.id; HERO.info[String(me.id)] = h; if (state.me) state.me.hero_ring = rg.id; heroPanel(); try { pbPaint(); } catch (e) {} try { repaintRings(); } catch (e2) {} }
           else if (r && r.error) modFlash(r.error.message);
         });
         gal.appendChild(sw);
@@ -4593,7 +4604,8 @@
       '.av.heroring,.pbav.heroring{padding:3px}',
       '.av.heroring img,.pbav.heroring img{border-radius:50%}',
       '.heroGal{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:10px 0}',
-      '.heroSw{width:38px;height:38px;border-radius:50%;border:2px solid rgba(255,255,255,.25);cursor:pointer;padding:0}',
+      '.heroSw{width:38px;height:38px;border-radius:50%;border:2px solid rgba(255,255,255,.25);cursor:pointer;padding:0;position:relative;overflow:hidden}',
+      '.heroSw::before{content:"";position:absolute;inset:-25%;background:var(--ring);animation:heroSpin 3.2s linear infinite}',
       '.heroSw.on{border-color:#ff6a1a;box-shadow:0 0 0 2px rgba(255,106,26,.45)}',
       '.heroRow{display:flex;gap:8px;margin:10px 0}',
       '.heroRow input{flex:1 1 auto;min-width:0;font:inherit;font-size:.8rem;color:#f5efe9;background:#1d1815;border:1px solid rgba(255,255,255,.16);border-radius:10px;padding:8px 10px}',
@@ -5988,7 +6000,7 @@
       '#admPanel .aprow{display:flex;align-items:center;gap:10px;padding:10px;border-radius:14px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07)}',
       '#admPanel .apwho{flex:1;min-width:0}',
       '#admPanel .apnm{font-weight:700;color:#fff;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
-      '#admPanel .apmini{font-size:11px;color:#a99c93;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
+      '#admPanel .apmini{font-size:11px;color:#a99c93;margin-top:2px;white-space:normal;overflow-wrap:anywhere;line-height:1.6}',
       '#admPanel .apacts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}',
       '#admPanel .apbtn{font:inherit;font-size:11.5px;padding:6px 10px;border-radius:999px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.05);color:#eee;cursor:pointer;white-space:nowrap}',
       '#admPanel .apbtn.dan{background:rgba(255,59,59,.16);border-color:rgba(255,59,59,.5);color:#ffb3b3}',
