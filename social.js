@@ -1429,13 +1429,13 @@
     ROOM.members = {};
     var ids = ROOM.list.map(function (x) { return x.id; });
     if (!ids.length) return;
-    var mm = await sb.from('room_members').select('room_id,user_id,last_seen').in('room_id', ids);
+    var mm = await sb.from('room_members').select('room_id,user_id,last_seen,role').in('room_id', ids);
     var uids = {};
     var cutoff = Date.now() - PRESENCE_MS;
     ((mm.data) || []).forEach(function (x) {
       if (Date.parse(x.last_seen || 0) < cutoff) return;
       if (!ROOM.members[x.room_id]) ROOM.members[x.room_id] = [];
-      ROOM.members[x.room_id].push({ user_id: x.user_id });
+      ROOM.members[x.room_id].push({ user_id: x.user_id, role: x.role || 'member' });
       uids[x.user_id] = 1;
     });
     var uk = Object.keys(uids);
@@ -1449,7 +1449,7 @@
     Object.keys(ROOM.members).forEach(function (rid) {
       ROOM.members[rid] = ROOM.members[rid].map(function (mm2) {
         var p = byId[mm2.user_id] || {};
-        return { user_id: mm2.user_id, display_name: p.display_name || 'عضو', avatar_url: p.avatar_url || null, followers: fol[mm2.user_id] || 0 };
+        return { user_id: mm2.user_id, role: mm2.role || 'member', display_name: p.display_name || 'عضو', avatar_url: p.avatar_url || null, followers: fol[mm2.user_id] || 0 };
       });
     });
   }
@@ -1844,7 +1844,47 @@
         }
         roomsRender();
       })
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'room_members', filter: 'room_id=eq.' + rid }, function () {
+        roomsMembers().then(function () {
+          try { roomsRender(); } catch (e) {}
+          try { roomPageRender(); } catch (e) {}
+        });
+        rrRefreshRoom(rid);
+      })
+      .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'rooms', filter: 'id=eq.' + rid }, function (payload) {
+        rrApplyRoom(payload.new);
+      })
       .subscribe();
+  }
+
+  function rrApplyRoom(nr) {
+    if (!nr || nr.id == null) return;
+    for (var i = 0; i < ROOM.list.length; i++) {
+      if (String(ROOM.list[i].id) === String(nr.id)) {
+        ROOM.list[i].owner_id = nr.owner_id;
+        if (nr.title) ROOM.list[i].title = nr.title;
+        if (nr.kind) ROOM.list[i].kind = nr.kind;
+        if (nr.language) ROOM.list[i].language = nr.language;
+      }
+    }
+    if (ROOM.openRoom && String(ROOM.openRoom.id) === String(nr.id)) {
+      ROOM.openRoom.owner_id = nr.owner_id;
+      if (nr.title) ROOM.openRoom.title = nr.title;
+      if (nr.kind) ROOM.openRoom.kind = nr.kind;
+      if (nr.language) ROOM.openRoom.language = nr.language;
+    }
+    try { roomPageRender(); } catch (e) {}
+    try { roomsRender(); } catch (e) {}
+    try { rrInfoRender(rrPresenceIds()); } catch (e) {}
+  }
+
+  async function rrRefreshRoom(rid) {
+    try {
+      var r = await sb.from('rooms_public')
+        .select('id,owner_id,title,language,level,capacity,kind,created_at,members,owner_name,closed_at')
+        .eq('id', rid).maybeSingle();
+      if (r.data) rrApplyRoom(r.data);
+    } catch (e) {}
   }
 
   function roomRender() {
