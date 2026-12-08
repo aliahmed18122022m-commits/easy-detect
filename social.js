@@ -2360,6 +2360,26 @@
     if (t.type === 'bolt') {
       return g('<path d="M40 -22 L56 -22 L47 -8 L60 -8 L40 12 L47 -3 L34 -3 Z" fill="url(#' + k + 'v)" stroke="' + t.c1 + '" stroke-width="1.2"/>');
     }
+    if (t.type === 'scarf') {
+      return g('<path d="M28 -2 Q50 12 72 -2 Q50 4 28 -2 Z" fill="url(#' + k + 'm)" stroke="#ffffff" stroke-width="1.3"/>' +
+        '<path d="M64 -1 Q74 6 78 20 Q68 12 60 6 Z" fill="url(#' + k + 'v)" stroke="#ffffff" stroke-width="1.1"/>');
+    }
+    if (t.type === 'headband') {
+      return g('<path d="M8 -4 Q50 -14 92 -4 L92 3 Q50 -6 8 3 Z" fill="url(#' + k + 'm)" stroke="#ffffff" stroke-width="1.2"/>' +
+        '<path d="M10 -2 L-6 8 L2 -6 Z" fill="url(#' + k + 'v)" stroke="#ffffff" stroke-width="1"/>' +
+        '<path d="M10 2 L-4 16 L4 2 Z" fill="url(#' + k + 'v)" stroke="#ffffff" stroke-width="1"/>');
+    }
+    if (t.type === 'orb') {
+      return g('<circle cx="50" cy="-16" r="7" fill="url(#' + k + 'v)" stroke="#ffffff" stroke-width="1.4"/>' +
+        '<circle cx="47.6" cy="-18.4" r="2.2" fill="#ffffff" opacity=".9"/>');
+    }
+    if (t.type === 'spike') {
+      var sp = '';
+      for (var j = 0; j < 7; j++) {
+        sp += '<g transform="rotate(' + (-60 + j * 20) + ' 50 -6)"><path d="M50 -8 L54 -22 L50 -16 L46 -22 Z" fill="url(#' + k + 'v)" stroke="#ffffff" stroke-width=".9"/></g>';
+      }
+      return g(sp);
+    }
     return g('<path d="M50 -24 l4.6 12.4 l12.4 4.6 l-12.4 4.6 l-4.6 12.4 l-4.6 -12.4 l-12.4 -4.6 l12.4 -4.6 z" fill="url(#' + k + 'v)" stroke="#ffffff" stroke-width="1.2"/>');
   }
 
@@ -2367,6 +2387,10 @@
     if (t.type === 'heart') return '<path d="M0 -3 c-6 -8 -17 -1 -8 9 l8 9 l8 -9 c9 -10 -2 -17 -8 -9 z" fill="url(#' + k + 'm)" stroke="#ffffff" stroke-width="1"/>';
     if (t.type === 'bolt') return '<path d="M3 -13 L12 -13 L5 -2 L13 -2 L-1 13 L3 1 L-5 1 Z" fill="url(#' + k + 'v)" stroke="#ffffff" stroke-width=".8"/>';
     if (t.type === 'flower' || t.type === 'ears' || t.type === 'ribbon') return '<path d="M0 -2 C-11 -9 -15 3 0 13 C15 3 11 -9 0 -2 Z" fill="url(#' + k + 'v)" stroke="#ffffff" stroke-width=".9"/>';
+    if (t.type === 'scarf') return '<path d="M0 -3 C-8 -10 -14 2 -6 10 C-2 14 2 12 4 6 Z" fill="url(#' + k + 'm)" stroke="#ffffff" stroke-width=".9"/>';
+    if (t.type === 'headband') return '<path d="M-9 -2 Q0 -8 9 -2 Q0 2 -9 -2 Z" fill="url(#' + k + 'v)" stroke="#ffffff" stroke-width=".8"/>';
+    if (t.type === 'orb') return '<circle r="6" fill="url(#' + k + 'v)" stroke="#ffffff" stroke-width=".9"/><circle cx="-2" cy="-2" r="1.8" fill="#ffffff" opacity=".85"/>';
+    if (t.type === 'spike') return '<path d="M0 -13 L4 -3 L0 4 L-4 -3 Z" fill="url(#' + k + 'v)" stroke="#ffffff" stroke-width=".8"/>';
     if (t.type === 'shield' || t.type === 'cap' || t.type === 'crown' || t.type === 'mask') return '<path d="M0 -13 L7 -1 L0 12 L-7 -1 Z" fill="url(#' + k + 'm)" stroke="#ffffff" stroke-width="1"/>';
     return '<path d="M0 -13 l3.2 9.8 l9.8 3.2 l-9.8 3.2 l-3.2 9.8 l-3.2 -9.8 l-9.8 -3.2 l9.8 -3.2 z" fill="url(#' + k + 'v)" stroke="#ffffff" stroke-width=".9"/>';
   }
@@ -2404,6 +2428,42 @@
       out += '<g class="decoGlow"><circle cx="50" cy="50" r="45" fill="none" stroke="' + t.c2 + '" stroke-width="6" opacity=".4" filter="url(#' + k + 'b)"/></g>';
       out += '<g class="rgSpin"><circle cx="50" cy="50" r="45" fill="none" stroke="url(#' + k + 'm)" stroke-width="4" stroke-linecap="round" stroke-dasharray="14 9" pathLength="100"/></g>';
       out += '<g class="rgSpinRev"><circle cx="50" cy="50" r="37" fill="none" stroke="' + t.c2 + '" stroke-width="2" stroke-linecap="round" stroke-dasharray="7 16" pathLength="100" opacity=".9"/></g>';
+      return out;
+    }
+    if (t.type === 'aura') {
+      out += '<g class="decoGlow"><circle cx="50" cy="50" r="45" fill="none" stroke="' + t.c2 + '" stroke-width="8" opacity=".35" filter="url(#' + k + 'b)"/></g>';
+      out += '<g class="rgSpinSlow">';
+      for (i = 0; i < 24; i++) {
+        out += '<g transform="rotate(' + (15 * i) + ' 50 50)"><g class="rgFlick" style="animation-delay:-' + (i * 0.07).toFixed(2) + 's"><path d="M50 3 C53 8 52 11 50 14 C48 11 47 8 50 3 Z" fill="url(#' + k + 'f)" opacity=".9"/></g></g>';
+      }
+      out += '</g>';
+      out += '<circle cx="50" cy="50" r="45" fill="none" stroke="' + t.c1 + '" stroke-width="1.6" opacity=".55"/>';
+      return out;
+    }
+    if (t.type === 'orbs') {
+      out += '<g class="decoGlow"><circle cx="50" cy="50" r="45" fill="none" stroke="' + t.c2 + '" stroke-width="5" opacity=".3" filter="url(#' + k + 'b)"/></g>';
+      out += '<g class="rgSpin">';
+      for (i = 0; i < 7; i++) {
+        out += '<g transform="rotate(' + ((360 / 7) * i) + ' 50 50)"><circle cx="50" cy="5" r="4.6" fill="url(#' + k + 'v)" stroke="#ffffff" stroke-width="1"/><circle cx="48.4" cy="3.4" r="1.5" fill="#ffffff" opacity=".9"/></g>';
+      }
+      out += '</g>';
+      out += '<circle cx="50" cy="50" r="45" fill="none" stroke="' + t.c1 + '" stroke-width="1.4" opacity=".45"/>';
+      return out;
+    }
+    if (t.type === 'spiral') {
+      out += '<g class="decoGlow"><circle cx="50" cy="50" r="45" fill="none" stroke="' + t.c2 + '" stroke-width="6" opacity=".3" filter="url(#' + k + 'b)"/></g>';
+      out += '<g class="rgSpin" style="animation-duration:6s"><path d="M50 5 A45 45 0 0 1 95 50 A45 45 0 0 1 50 95 A45 45 0 0 1 5 50 A45 45 0 0 1 50 5 A38 38 0 0 0 12 50" fill="none" stroke="url(#' + k + 'm)" stroke-width="3.6" stroke-linecap="round"/></g>';
+      out += '<g class="rgSpinRev"><circle cx="50" cy="50" r="41" fill="none" stroke="' + t.c2 + '" stroke-width="1.8" stroke-dasharray="3 9" pathLength="100"/></g>';
+      return out;
+    }
+    if (t.type === 'sakura') {
+      out += '<g class="decoGlow"><circle cx="50" cy="50" r="45" fill="none" stroke="' + t.c2 + '" stroke-width="6" opacity=".3" filter="url(#' + k + 'b)"/></g>';
+      out += '<g class="rgSpinSlow">';
+      for (i = 0; i < 10; i++) {
+        out += '<g transform="rotate(' + (36 * i) + ' 50 50)"><ellipse cx="50" cy="9" rx="4" ry="7.5" fill="url(#' + k + 'v)" opacity=".92"/></g>';
+      }
+      out += '</g>';
+      out += '<circle cx="50" cy="50" r="45" fill="none" stroke="' + t.c1 + '" stroke-width="1.4" opacity=".5"/>';
       return out;
     }
     if (t.type === 'crystal') {
