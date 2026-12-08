@@ -2642,20 +2642,20 @@
   try { window.DG_DEBUG = function () { return { sb: !!sb, sess: !!(state.session && state.session.user), open: ROOM.open, view: ROOM.view, roleMap: ROOM.roleMap, roles: ROOM.roles, members: ROOM.members }; }; } catch (e) {}
 
   var FABDOCK = null;
-  function rrFabDock(on) {
+  function rrFabDock(where) {
     try {
       var ids = ['circleBtn', 'admFab'];
-      if (on) {
-        var bar = document.querySelector('#pageRoom .rrbar');
-        if (!bar) return;
-        if (!FABDOCK) { FABDOCK = el('div'); FABDOCK.id = 'rrFabDock'; }
-        ids.forEach(function (id) { var b = document.getElementById(id); if (b && b.parentElement !== FABDOCK) FABDOCK.appendChild(b); });
-        if (FABDOCK.parentElement !== bar) bar.appendChild(FABDOCK);
-      } else {
-        if (!FABDOCK) return;
-        [].slice.call(FABDOCK.children).forEach(function (b) { document.body.appendChild(b); });
-        if (FABDOCK.parentElement) FABDOCK.parentElement.removeChild(FABDOCK);
+      var host = null;
+      if (where === 'room') host = document.querySelector('#pageRoom .rrbar');
+      else if (where) host = document.querySelector('#profBar .pbin');
+      if (!host) {
+        if (FABDOCK && FABDOCK.parentElement) FABDOCK.parentElement.removeChild(FABDOCK);
+        ids.forEach(function (id) { var b = document.getElementById(id); if (b && b.parentElement !== document.body) document.body.appendChild(b); });
+        return;
       }
+      if (!FABDOCK) { FABDOCK = el('div'); FABDOCK.id = 'fabDock'; }
+      ids.forEach(function (id) { var b = document.getElementById(id); if (b && b.parentElement !== FABDOCK) FABDOCK.appendChild(b); });
+      if (FABDOCK.parentElement !== host) host.appendChild(FABDOCK);
     } catch (e) {}
   }
 
@@ -3986,7 +3986,7 @@
     try { wbJoin(); } catch (e) {}
     vMaybeStart();
     roomPageRender();
-    rrFabDock(true);
+    rrFabDock('room');
   }
 
   function rrRoomLive(id) {
@@ -4022,7 +4022,7 @@
     }
     ROOM.open = null; ROOM.msgs = []; ROOM.view = 'grid'; ROOM.menu = null; ROOM.enteredAt = 0;
     try { document.body.classList.remove('rrpage'); } catch (e) {}
-    rrFabDock(false);
+    rrFabDock('page');
     try { wbLeave(); } catch (e) {}
     roomUnsubscribe();
     location.hash = '#/rooms';
@@ -4067,7 +4067,7 @@
     if (pg) pg.classList.toggle('on', isRoom);
     if (!isRoom) {
       try { document.body.classList.remove('rrpage'); } catch (e) {}
-      rrFabDock(false);
+      rrFabDock('page');
       document.body.style.paddingTop = '';
       if (ROOM.view === 'room') { ROOM.view = 'grid'; ROOM.open = null; }
       return;
@@ -5284,6 +5284,7 @@
     var nm = document.getElementById('pbName');
     var ed = document.getElementById('pbEdit');
     if (!av || !nm || !ed) return;
+    try { rrFabDock(ROOM.view === 'room' ? 'room' : 'page'); } catch (e) {}
     var signed = !!state.session;
     var url = pbUrl();
     var name = pbName();
@@ -5494,8 +5495,10 @@
       '#profBar .pbav.admring::after{content:"";position:absolute;inset:-3px;border-radius:50%;border:2px dashed #ff3b3b;box-shadow:0 0 7px rgba(255,59,59,.55);animation:admspin 4s linear infinite;pointer-events:none}',
       '#admFab{position:fixed;left:16px;bottom:calc(88px + env(safe-area-inset-bottom,0px));z-index:96;width:48px;height:48px;border-radius:50%;border:1px solid rgba(255,59,59,.55);background:rgba(22,15,13,.94);color:#ff9b9b;font-size:21px;line-height:1;display:flex;align-items:center;justify-content:center;box-shadow:0 8px 20px rgba(0,0,0,.5);cursor:pointer}',
       '#admFab svg{width:22px;height:22px;display:block}',
-      '#rrFabDock{display:flex;align-items:center;gap:8px;margin-inline-start:auto}',
-      '#rrFabDock #circleBtn,#rrFabDock #admFab{position:static;width:40px;height:40px;box-shadow:none;margin:0}',
+      '#fabDock{display:flex;align-items:center;gap:8px;margin-inline-start:6px;flex:0 0 auto}',
+      '#fabDock #circleBtn,#fabDock #admFab{position:static;width:36px;height:36px;box-shadow:none;margin:0}',
+      '#fabDock #circleBtn svg{width:20px;height:20px}',
+      '#fabDock #admFab svg{width:18px;height:18px}',
       '#admPanel{position:fixed;inset:0;z-index:210;background:rgba(8,6,5,.74);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);display:flex;align-items:flex-end;justify-content:center}',
       '#admPanel[hidden]{display:none}',
       '#admPanel .apbox{width:100%;max-width:740px;height:min(88vh,780px);max-height:calc(100vh - 16px);display:flex;flex-direction:column;overflow:hidden;background:#14100e;border:1px solid rgba(255,255,255,.1);border-radius:18px 18px 0 0;box-shadow:0 -12px 44px rgba(0,0,0,.65)}',
