@@ -7895,16 +7895,16 @@
 (function () {
   var TAB = 'online', Q = '';
   function me() { return state.session && state.session.user.id; }
-  function nmOf(u) {
+  function person(u) {
+    var arr = (typeof SOC !== 'undefined' && SOC && SOC.people) || [];
+    for (var i = 0; i < arr.length; i++) { var p = arr[i]; if (p && (p.id === u || p.user_id === u)) return p; }
     var pr = {};
     try { pr = (typeof rrProfile === 'function' ? rrProfile(u) : null) || {}; } catch (e) {}
-    return pr.display_name || 'عضو';
+    return pr;
   }
-  function avOf(u) {
-    var pr = {};
-    try { pr = (typeof rrProfile === 'function' ? rrProfile(u) : null) || {}; } catch (e) {}
-    return pr.avatar_url || null;
-  }
+  function nmOf(u) { var p = person(u); return p.display_name || 'عضو'; }
+  function avOf(u) { var p = person(u); return p.avatar_url || null; }
+
   function css() {
     if (document.getElementById('rrFrCss')) return;
     var st = document.createElement('style'); st.id = 'rrFrCss';
