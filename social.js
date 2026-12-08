@@ -7700,4 +7700,27 @@
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
+
+  /* room chat panel toggle: self-contained, never touches the room builders */
+  (function () {
+    function ensure() {
+      var bar = document.querySelector('#pageRoom .rrbar');
+      if (!bar || document.getElementById('rrChatToggle')) return;
+      var ct = document.createElement('button');
+      ct.type = 'button'; ct.className = 'rrbtn on'; ct.id = 'rrChatToggle'; ct.title = 'الشات';
+      ct.textContent = '\uD83D\uDCAC';
+      ct.setAttribute('aria-pressed', 'true');
+      ct.addEventListener('click', function () {
+        var sd = document.getElementById('rrSide');
+        if (!sd) return;
+        var closed = sd.classList.toggle('chatclosed');
+        ct.classList.toggle('on', !closed);
+        ct.setAttribute('aria-pressed', String(!closed));
+      });
+      var lv = document.getElementById('rrLeave');
+      if (lv && lv.parentNode === bar) bar.insertBefore(ct, lv); else bar.appendChild(ct);
+    }
+    try { setInterval(ensure, 1200); } catch (e) {}
+    document.addEventListener('click', function () { setTimeout(ensure, 400); }, true);
+  })();
 })();
