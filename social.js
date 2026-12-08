@@ -2423,6 +2423,16 @@
     } catch (e) {}
   }
 
+  var RRL = {};
+  function rrEnsureRoles(rid) {
+    if (!rid || RRL[rid]) return;
+    RRL[rid] = true;
+    rrLoadRoles(rid).then(function () {
+      RRL[rid] = false;
+      try { roomPageRender(); } catch (e) {}
+    });
+  }
+
   function rrRole(uid) {
     var r = rrRoom();
     if (r && uid && r.owner_id && String(r.owner_id) === String(uid)) return 'owner';
@@ -3478,6 +3488,7 @@
       if (stg) stg.classList.toggle('hide', !act.children.length);
     }
 
+    if (room && room.id) rrEnsureRoles(room.id);
     var tiles = document.getElementById('rrTiles');
     if (tiles) {
       tiles.innerHTML = '';
