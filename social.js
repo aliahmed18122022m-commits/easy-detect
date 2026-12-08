@@ -5614,7 +5614,6 @@
       '.rrtile .rrtag,.rrtile .rrtst{display:none!important}',
       '.rrside .rrchat{flex:1 1 auto;min-height:0;overflow:hidden!important;display:flex!important;flex-direction:column}',
       '.rrside .rrchat .rrchatmsgs{flex:1 1 auto!important;min-height:0;max-height:none!important;overflow-y:auto}',
-      '.rrside .rrchat .rrchatmsgs>*:first-child:not(.pnote){margin-top:auto!important}',
       '#rrStatus:empty{display:none!important}',
       '.rrside .rrchat .rrcompose{flex:0 0 auto!important;margin-top:auto!important;order:3!important}',
       '.rrside .rrchat .status{flex:0 0 auto!important;order:2!important}',
