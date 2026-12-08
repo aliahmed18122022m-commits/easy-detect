@@ -2140,7 +2140,7 @@
   async function ringsLoad() {
     if (RINGS.length) return RINGS;
     try {
-      var r = await fetch('rings.json?v=' + (window.DG_BUILD || '1'));
+      var r = await fetch('decos.json?v=' + (window.DG_BUILD || '1'));
       var d = await r.json();
       RINGS = Array.isArray(d) ? d : ((d && d.rings) || []);
     } catch (e) { RINGS = []; }
@@ -2176,7 +2176,15 @@
     return h;
   }
 
-  var RING_ALIAS = { silver: 'metal', gold: 'metal', sunset: 'flame', neon: 'arcs', royal: 'crystal', emerald: 'crystal' };
+  var DECO_CATS = [
+    { id: 'boys', name: 'أولاد' },
+    { id: 'girls', name: 'بنات' },
+    { id: 'moms', name: 'أمهات' },
+    { id: 'heroes', name: 'أبطال' },
+    { id: 'rings', name: 'حلقات' }
+  ];
+  var DECO_UI = { cat: 'boys' };
+  var RING_ALIAS = { silver: 'ring-metal', gold: 'ring-metal', sunset: 'ring-flame', neon: 'ring-crystal', royal: 'ring-crystal', emerald: 'ring-crystal', metal: 'ring-metal', flame: 'ring-flame', crystal: 'ring-crystal', arcs: 'ring-crystal', stars: 'star-silver' };
 
   function ringTint(id) {
     var k = RING_ALIAS[id] || id;
@@ -2185,104 +2193,162 @@
   }
 
   var RING_SEQ = 0;
-  function ringDefs(k, t) {
+  function decoDefs(k, t) {
     return '<defs>' +
       '<linearGradient id="' + k + 'm" x1="0" y1="0" x2="1" y2="1">' +
-        '<stop offset="0" stop-color="' + t.dark + '"/>' +
-        '<stop offset=".33" stop-color="' + t.light + '"/>' +
+        '<stop offset="0" stop-color="' + t.c1 + '"/>' +
+        '<stop offset=".34" stop-color="' + t.c2 + '"/>' +
         '<stop offset=".5" stop-color="#ffffff"/>' +
-        '<stop offset=".68" stop-color="' + t.light + '"/>' +
-        '<stop offset="1" stop-color="' + t.dark + '"/>' +
+        '<stop offset=".7" stop-color="' + t.c2 + '"/>' +
+        '<stop offset="1" stop-color="' + t.c1 + '"/>' +
+      '</linearGradient>' +
+      '<linearGradient id="' + k + 'v" x1="0" y1="0" x2="0" y2="1">' +
+        '<stop offset="0" stop-color="#ffffff"/>' +
+        '<stop offset="1" stop-color="' + t.c2 + '"/>' +
       '</linearGradient>' +
       '<linearGradient id="' + k + 'f" x1="0" y1="0" x2="0" y2="1">' +
-        '<stop offset="0" stop-color="' + t.dark + '"/>' +
-        '<stop offset=".55" stop-color="' + t.light + '"/>' +
+        '<stop offset="0" stop-color="' + t.c1 + '"/>' +
+        '<stop offset=".6" stop-color="' + t.c2 + '"/>' +
         '<stop offset="1" stop-color="#ffffff"/>' +
       '</linearGradient>' +
-      '<filter id="' + k + 'b" x="-45%" y="-45%" width="190%" height="190%">' +
-        '<feGaussianBlur stdDeviation="2.2"/>' +
+      '<filter id="' + k + 'b" x="-50%" y="-50%" width="200%" height="200%">' +
+        '<feGaussianBlur stdDeviation="2.6"/>' +
       '</filter>' +
     '</defs>';
   }
 
+  function decoFrame(k, t) {
+    var r = '<g class="decoGlow"><rect x="2" y="2" width="96" height="96" rx="26" fill="none" stroke="' + t.c2 + '" stroke-width="6" filter="url(#' + k + 'b)" opacity=".8"/></g>';
+    r += '<rect x="2" y="2" width="96" height="96" rx="26" fill="none" stroke="url(#' + k + 'm)" stroke-width="3.4"/>';
+    r += '<rect class="decoShine" x="2" y="2" width="96" height="96" rx="26" fill="none" stroke="#ffffff" stroke-width="3.4" stroke-dasharray="15 85" pathLength="100" opacity=".95"/>';
+    return r;
+  }
+
+  function decoTop(k, t) {
+    var g = function (s) { return '<g class="decoTop">' + s + '</g>'; };
+    if (t.type === 'ears') {
+      return g('<path d="M10 0 L19 -23 L35 -3 Z" fill="url(#' + k + 'm)" stroke="#ffffff" stroke-width="1.4"/>' +
+        '<path d="M16 -4 L21 -16 L29 -5 Z" fill="#ff9ec4"/>' +
+        '<path d="M90 0 L81 -23 L65 -3 Z" fill="url(#' + k + 'm)" stroke="#ffffff" stroke-width="1.4"/>' +
+        '<path d="M84 -4 L79 -16 L71 -5 Z" fill="#ff9ec4"/>');
+    }
+    if (t.type === 'crown') {
+      return g('<path d="M24 -4 L31 -21 L41 -9 L50 -25 L59 -9 L69 -21 L76 -4 Z" fill="url(#' + k + 'm)" stroke="#ffffff" stroke-width="1.6"/>' +
+        '<circle cx="31" cy="-14" r="2.6" fill="#ffffff"/><circle cx="50" cy="-18" r="3" fill="#ffffff"/><circle cx="69" cy="-14" r="2.6" fill="#ffffff"/>');
+    }
+    if (t.type === 'cap') {
+      return g('<path d="M6 0 Q50 -26 94 0 Q50 -13 6 0 Z" fill="url(#' + k + 'm)" stroke="#ffffff" stroke-width="1.4"/>' +
+        '<circle cx="50" cy="-12" r="5.5" fill="url(#' + k + 'v)" stroke="#ffffff" stroke-width="1.2"/>');
+    }
+    if (t.type === 'mask') {
+      return g('<path d="M4 2 Q16 -18 36 -8 Q22 2 4 2 Z" fill="url(#' + k + 'm)" stroke="#ffffff" stroke-width="1.2"/>' +
+        '<path d="M96 2 Q84 -18 64 -8 Q78 2 96 2 Z" fill="url(#' + k + 'm)" stroke="#ffffff" stroke-width="1.2"/>');
+    }
+    if (t.type === 'flower') {
+      var petals = '';
+      for (var i = 0; i < 6; i++) {
+        var a = 60 * i;
+        petals += '<ellipse cx="50" cy="-19" rx="4.4" ry="7" fill="url(#' + k + 'v)" transform="rotate(' + a + ' 50 -12)"/>';
+      }
+      return g(petals + '<circle cx="50" cy="-12" r="4" fill="' + t.c2 + '" stroke="#ffffff" stroke-width="1.1"/>');
+    }
+    if (t.type === 'heart') {
+      return g('<path d="M50 -22 c-9 -11 -26 -2 -13 13 l13 13 l13 -13 c13 -15 -4 -24 -13 -13 z" fill="url(#' + k + 'm)" stroke="#ffffff" stroke-width="1.6"/>');
+    }
+    if (t.type === 'ribbon') {
+      return g('<path d="M50 -8 L28 -22 L28 -2 Z" fill="url(#' + k + 'm)" stroke="#ffffff" stroke-width="1.3"/>' +
+        '<path d="M50 -8 L72 -22 L72 -2 Z" fill="url(#' + k + 'm)" stroke="#ffffff" stroke-width="1.3"/>' +
+        '<circle cx="50" cy="-8" r="5" fill="url(#' + k + 'v)" stroke="#ffffff" stroke-width="1.2"/>');
+    }
+    if (t.type === 'shield') {
+      return g('<path d="M50 -24 L72 -15 L67 4 L50 13 L33 4 L28 -15 Z" fill="url(#' + k + 'm)" stroke="#ffffff" stroke-width="1.8"/>' +
+        '<path d="M50 -14 l3.4 7.6 l8 1 l-6 5.6 l1.8 8 l-7.2 -4.2 l-7.2 4.2 l1.8 -8 l-6 -5.6 l8 -1 z" fill="#ffffff" opacity=".92"/>');
+    }
+    if (t.type === 'bolt') {
+      return g('<path d="M40 -22 L56 -22 L47 -8 L60 -8 L40 12 L47 -3 L34 -3 Z" fill="url(#' + k + 'v)" stroke="' + t.c1 + '" stroke-width="1.2"/>');
+    }
+    return g('<path d="M50 -24 l4.6 12.4 l12.4 4.6 l-12.4 4.6 l-4.6 12.4 l-4.6 -12.4 l-12.4 -4.6 l12.4 -4.6 z" fill="url(#' + k + 'v)" stroke="#ffffff" stroke-width="1.2"/>');
+  }
+
+  function decoShape(k, t) {
+    if (t.type === 'heart') return '<path d="M0 -3 c-6 -8 -17 -1 -8 9 l8 9 l8 -9 c9 -10 -2 -17 -8 -9 z" fill="url(#' + k + 'm)" stroke="#ffffff" stroke-width="1"/>';
+    if (t.type === 'bolt') return '<path d="M3 -13 L12 -13 L5 -2 L13 -2 L-1 13 L3 1 L-5 1 Z" fill="url(#' + k + 'v)" stroke="#ffffff" stroke-width=".8"/>';
+    if (t.type === 'flower' || t.type === 'ears' || t.type === 'ribbon') return '<path d="M0 -2 C-11 -9 -15 3 0 13 C15 3 11 -9 0 -2 Z" fill="url(#' + k + 'v)" stroke="#ffffff" stroke-width=".9"/>';
+    if (t.type === 'shield' || t.type === 'cap' || t.type === 'crown' || t.type === 'mask') return '<path d="M0 -13 L7 -1 L0 12 L-7 -1 Z" fill="url(#' + k + 'm)" stroke="#ffffff" stroke-width="1"/>';
+    return '<path d="M0 -13 l3.2 9.8 l9.8 3.2 l-9.8 3.2 l-3.2 9.8 l-3.2 -9.8 l-9.8 -3.2 l9.8 -3.2 z" fill="url(#' + k + 'v)" stroke="#ffffff" stroke-width=".9"/>';
+  }
+
+  function decoCorners(k, t) {
+    var pos = [[3, 3, 0], [97, 3, 90], [97, 97, 180], [3, 97, 270]];
+    var out = '';
+    for (var i = 0; i < pos.length; i++) {
+      out += '<g transform="translate(' + pos[i][0] + ',' + pos[i][1] + ') rotate(' + pos[i][2] + ')">' +
+        '<g class="decoTw" style="animation-delay:-' + (i * 0.42).toFixed(2) + 's">' + decoShape(k, t) + '</g></g>';
+    }
+    return out;
+  }
+
   function ringBody(t, k) {
     var i, a, out = '';
-    if (t.type === 'arcs') {
-      out += '<g class="rgBreath"><circle cx="50" cy="50" r="45" fill="none" stroke="' + t.light + '" stroke-width="4" opacity=".35" filter="url(#' + k + 'b)"/></g>';
-      out += '<g class="rgSpin"><circle cx="50" cy="50" r="45" fill="none" stroke="url(#' + k + 'm)" stroke-width="3.4" stroke-linecap="round" stroke-dasharray="20 13" pathLength="100"/></g>';
-      out += '<g class="rgSpinRev"><circle cx="50" cy="50" r="37" fill="none" stroke="' + t.light + '" stroke-width="1.8" stroke-linecap="round" stroke-dasharray="10 22" pathLength="100" opacity=".85"/></g>';
-      return out;
-    }
     if (t.type === 'flame') {
-      out += '<g class="rgBreath"><circle cx="50" cy="50" r="45" fill="none" stroke="' + t.light + '" stroke-width="7" opacity=".45" filter="url(#' + k + 'b)"/></g>';
+      out += '<g class="decoGlow"><circle cx="50" cy="50" r="45" fill="none" stroke="' + t.c2 + '" stroke-width="7" opacity=".4" filter="url(#' + k + 'b)"/></g>';
       out += '<g class="rgSpinSlow">';
       for (i = 0; i < 14; i++) {
         a = (360 / 14) * i;
         out += '<g transform="rotate(' + a + ' 50 50)"><g class="rgFlick" style="animation-delay:-' + (i * 0.11).toFixed(2) + 's">' +
-          '<path d="M50 2 C55 9 53.5 13 50 17 C46.5 13 45 9 50 2 Z" fill="url(#' + k + 'f)" opacity=".95"/>' +
-        '</g></g>';
+          '<path d="M50 2 C55 9 53.5 13 50 17 C46.5 13 45 9 50 2 Z" fill="url(#' + k + 'f)" opacity=".95"/></g></g>';
       }
       out += '</g>';
-      out += '<circle cx="50" cy="50" r="45" fill="none" stroke="' + t.dark + '" stroke-width="1.2" opacity=".55"/>';
-      return out;
-    }
-    if (t.type === 'stars') {
-      out += '<g class="rgBreath"><circle cx="50" cy="50" r="45" fill="none" stroke="' + t.light + '" stroke-width="2" opacity=".35" filter="url(#' + k + 'b)"/></g>';
-      out += '<circle cx="50" cy="50" r="45" fill="none" stroke="' + t.light + '" stroke-width="1.1" opacity=".45"/>';
-      for (i = 0; i < 7; i++) {
-        a = (360 / 7) * i;
-        var big = i % 2 === 0;
-        out += '<g transform="rotate(' + a + ' 50 50)"><g class="rgTwinkle" style="animation-delay:-' + (i * 0.31).toFixed(2) + 's">' +
-          '<path d="M50 2 l' + (big ? 2.6 : 1.9) + ' ' + (big ? 6.4 : 5) + ' L' + (big ? 59 : 56.9) + ' 12 l-' + (big ? 6.4 : 5) + ' ' + (big ? 2.6 : 1.9) + ' L50 ' + (big ? 21.6 : 18.8) + ' l-' + (big ? 2.6 : 1.9) + ' -' + (big ? 6.4 : 5) + ' L' + (big ? 41 : 43.1) + ' 12 l' + (big ? 6.4 : 5) + ' -' + (big ? 2.6 : 1.9) + ' Z" fill="#ffffff" opacity=".95"/>' +
-        '</g></g>';
-      }
       return out;
     }
     if (t.type === 'crystal') {
-      out += '<g class="rgBreath"><circle cx="50" cy="50" r="45" fill="none" stroke="' + t.light + '" stroke-width="5" opacity=".4" filter="url(#' + k + 'b)"/></g>';
+      out += '<g class="decoGlow"><circle cx="50" cy="50" r="45" fill="none" stroke="' + t.c2 + '" stroke-width="5" opacity=".4" filter="url(#' + k + 'b)"/></g>';
       out += '<g class="rgSpinSlow">';
       for (i = 0; i < 8; i++) {
         a = (360 / 8) * i;
-        out += '<g transform="rotate(' + a + ' 50 50)">' +
-          '<path d="M50 1.5 L56.5 11 L50 22 L43.5 11 Z" fill="url(#' + k + 'f)" opacity=".9"/>' +
-          '<path d="M50 1.5 L56.5 11 L50 22" fill="none" stroke="#ffffff" stroke-width=".9" opacity=".8"/>' +
-        '</g>';
+        out += '<g transform="rotate(' + a + ' 50 50)"><path d="M50 1.5 L56.5 11 L50 22 L43.5 11 Z" fill="url(#' + k + 'f)" opacity=".92"/></g>';
       }
       out += '</g>';
-      out += '<circle cx="50" cy="50" r="45" fill="none" stroke="' + t.light + '" stroke-width="1.2" opacity=".5"/>';
+      out += '<circle cx="50" cy="50" r="45" fill="none" stroke="' + t.c2 + '" stroke-width="1.2" opacity=".5"/>';
       return out;
     }
-    out += '<g class="rgBreath"><circle cx="50" cy="50" r="45" fill="none" stroke="' + t.light + '" stroke-width="4.2" filter="url(#' + k + 'b)"/></g>';
-    out += '<circle cx="50" cy="50" r="45" fill="none" stroke="url(#' + k + 'm)" stroke-width="2.6"/>';
+    out += '<g class="decoGlow"><circle cx="50" cy="50" r="45" fill="none" stroke="' + t.c2 + '" stroke-width="4.2" filter="url(#' + k + 'b)"/></g>';
+    out += '<circle cx="50" cy="50" r="45" fill="none" stroke="url(#' + k + 'm)" stroke-width="2.8"/>';
     out += '<g class="rgArc"><path d="M50 5 A45 45 0 0 1 79 17.5" fill="none" stroke="#ffffff" stroke-width="2.8" stroke-linecap="round" filter="url(#' + k + 'b)"/></g>';
     return out;
   }
 
-  function buildRingSvg(t, hero) {
+  function buildDecoSvg(t, hero) {
     if (!t) return null;
     RING_SEQ++;
-    var k = 'rg' + RING_SEQ;
+    var k = 'dg' + RING_SEQ;
     var ns = 'http://www.w3.org/2000/svg';
     var svg = document.createElementNS(ns, 'svg');
-    svg.setAttribute('viewBox', '0 0 100 100');
-    svg.setAttribute('class', 'heroSvg' + (hero ? ' heroSvgBig' : ''));
+    svg.setAttribute('viewBox', '-22 -22 144 144');
+    svg.setAttribute('class', 'decoSvg' + (hero ? ' decoBig' : ''));
     svg.setAttribute('aria-hidden', 'true');
-    var body = ringDefs(k, t) + ringBody(t, k);
-    if (hero) body = '<g transform="translate(50 50) scale(0.82) translate(-50 -50)">' + body + '</g>';
+    var body = decoDefs(k, t);
+    if (t.cat === 'rings') {
+      body += '<g transform="translate(50 50) scale(1.02) translate(-50 -50)">' + ringBody(t, k) + '</g>';
+    } else {
+      body += decoFrame(k, t) + decoTop(k, t) + decoCorners(k, t);
+    }
     svg.innerHTML = body;
     return svg;
   }
 
+  function buildRingSvg(t, hero) { return buildDecoSvg(t, hero); }
   function paintHeroRing(elm, uid) {
     if (!elm || !uid) return;
     elm.setAttribute('data-hero-uid', String(uid));
     var h = heroInfo(uid);
-    var old = elm.querySelector('.heroSvg');
+    var old = elm.querySelector('.decoSvg');
     if (old && old.parentNode) old.parentNode.removeChild(old);
-    if (!h || !h.hero) { elm.classList.remove('heroring'); return; }
-    var svg = buildRingSvg(ringTint(h.ring), true);
+    if (!h || !h.hero) { elm.classList.remove('heroring'); elm.classList.remove('decod'); return; }
+    var svg = buildDecoSvg(ringTint(h.ring), true);
     if (!svg) return;
     elm.classList.add('heroring');
+    elm.classList.add('decod');
     elm.appendChild(svg);
   }
 
@@ -2306,16 +2372,24 @@
         ? ((en ? 'You are a hero until ' : 'انت هيرو لحد ') + new Date(h.until).toLocaleDateString('ar-EG'))
         : (en ? 'You are not a hero yet.' : 'انت مش هيرو دلوقتي.'))));
     if (h.hero) {
-      var gal = el('div', 'heroGal');
-      (RINGS.length ? RINGS : []).forEach(function (rg) {
-        var sw = el('button', 'heroSw' + (rg.id === h.ring ? ' on' : ''));
+      var tabs = el('div', 'decoTabs');
+      DECO_CATS.forEach(function (c) {
+        var tb = el('button', 'decoTab' + (DECO_UI.cat === c.id ? ' on' : ''), c.name);
+        tb.type = 'button';
+        tb.addEventListener('click', function () { DECO_UI.cat = c.id; heroPanel(); });
+        tabs.appendChild(tb);
+      });
+      bx.appendChild(tabs);
+      var gal = el('div', 'decoGal');
+      (RINGS.length ? RINGS : []).filter(function (d) { return d.cat === DECO_UI.cat; }).forEach(function (dg) {
+        var sw = el('button', 'decoSw' + (dg.id === h.ring ? ' on' : ''));
         sw.type = 'button';
-        sw.title = rg.name;
-        var swsvg = buildRingSvg(rg);
+        sw.title = dg.name;
+        var swsvg = buildDecoSvg(dg, false);
         if (swsvg) sw.appendChild(swsvg);
         sw.addEventListener('click', async function () {
-          var r = await sb.rpc('hero_set_ring', { p_ring: rg.id });
-          if (r && !r.error) { h.ring = rg.id; HERO.info[String(me.id)] = h; if (state.me) state.me.hero_ring = rg.id; heroPanel(); try { pbPaint(); } catch (e) {} try { repaintRings(); } catch (e2) {} }
+          var r = await sb.rpc('hero_set_ring', { p_ring: dg.id });
+          if (r && !r.error) { h.ring = dg.id; HERO.info[String(me.id)] = h; if (state.me) state.me.hero_ring = dg.id; heroPanel(); try { pbPaint(); } catch (e) {} try { repaintRings(); } catch (e2) {} }
           else if (r && r.error) modFlash(r.error.message);
         });
         gal.appendChild(sw);
