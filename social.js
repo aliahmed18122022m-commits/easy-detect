@@ -2631,6 +2631,19 @@
     return out;
   }
 
+  function decoTighten(svg, elm) {
+    if (!svg || !elm) return;
+    var set = function () { svg.classList.add('decoTight'); svg.setAttribute('viewBox', '-14 -14 128 128'); };
+    var w = 0;
+    try { w = elm.getBoundingClientRect().width; } catch (e0) {}
+    if (w) { if (w < 90) set(); return; }
+    requestAnimationFrame(function () {
+      var w2 = 0;
+      try { w2 = elm.getBoundingClientRect().width; } catch (e1) {}
+      if (w2 && w2 < 90) set();
+    });
+  }
+
   function buildDecoSvg(t, hero) {
     if (!t) return null;
     RING_SEQ++;
@@ -2689,6 +2702,7 @@
     elm.classList.remove('sqf');
     elm.classList.remove('admring');
     elm.appendChild(svg);
+    decoTighten(svg, elm);
   }
 
   function paintInsideDeco(elm, uid) {
@@ -2728,6 +2742,7 @@
     if (d.cat === 'rings') elm.classList.remove('sqf'); else elm.classList.add('sqf');
     elm.classList.remove('admring');
     elm.appendChild(svg);
+    decoTighten(svg, elm);
   }
 
   function paintProfileDeco(tries) {
