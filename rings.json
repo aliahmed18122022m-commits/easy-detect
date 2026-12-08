@@ -1,27 +1,37 @@
 [
   {
-    "id": "gold",
-    "name": "ذهبي",
-    "css": "conic-gradient(#f7d774,#b8860b,#f7d774,#8a6a12,#f7d774)"
+    "id": "metal",
+    "name": "معدني",
+    "type": "metal",
+    "dark": "#6f7276",
+    "light": "#f4f7fa"
   },
   {
-    "id": "neon",
-    "name": "نيون",
-    "css": "conic-gradient(#22d3ee,#a855f7,#22d3ee,#0ea5e9,#22d3ee)"
+    "id": "arcs",
+    "name": "أقواس",
+    "type": "arcs",
+    "dark": "#8a6a12",
+    "light": "#ffe9a8"
   },
   {
-    "id": "sunset",
-    "name": "غروب",
-    "css": "conic-gradient(#ff9a3c,#ff4e6a,#c81d77,#ff9a3c)"
+    "id": "flame",
+    "name": "لهب",
+    "type": "flame",
+    "dark": "#a63a08",
+    "light": "#ffd27a"
   },
   {
-    "id": "emerald",
-    "name": "زمرد",
-    "css": "conic-gradient(#34d399,#0f766e,#34d399,#065f46,#34d399)"
+    "id": "stars",
+    "name": "نجوم",
+    "type": "stars",
+    "dark": "#8a6a12",
+    "light": "#fff6d6"
   },
   {
-    "id": "royal",
-    "name": "ملكي",
-    "css": "conic-gradient(#818cf8,#4338ca,#c7d2fe,#3730a3,#818cf8)"
+    "id": "crystal",
+    "name": "كريستال",
+    "type": "crystal",
+    "dark": "#274a8a",
+    "light": "#cfe0ff"
   }
 ]
