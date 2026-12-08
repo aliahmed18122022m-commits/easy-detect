@@ -362,6 +362,10 @@
       try { pbPaint(); } catch (e) {}
     } };
 
+  function admNote(rows) {
+    (rows || []).forEach(function (r) { if (r && r.is_admin) ADM.add(r.id); });
+  }
+
   function socAvatar(url, name, big, uid) {
     var w = el('div', 'av' + (big ? ' big' : ''));
     if (uid && ADM.has(uid)) w.classList.add('admring');
@@ -429,9 +433,10 @@
     var uid = state.session.user.id;
     socStatus('بنجيب الأعضاء…');
     var pr = await sb.from('profiles_public')
-      .select('id,display_name,avatar_url,bio,created_at,german_level,native_language,country,level_de,level_fr,level_es')
+      .select('id,display_name,avatar_url,bio,created_at,german_level,native_language,country,level_de,level_fr,level_es,is_admin')
       .order('created_at', { ascending: true })
       .limit(300);
+    admNote(pr.data);
     if (pr.error) { socStatus(pr.error.message, 'no'); return; }
     SOC.people = pr.data || [];
     var st = await sb.from('profile_stats').select('id,followers,following,friends');
@@ -1436,7 +1441,8 @@
     var uk = Object.keys(uids);
     if (!uk.length) return;
     var byId = {}, fol = {};
-    var pp = await sb.from('profiles_public').select('id,display_name,avatar_url').in('id', uk);
+    var pp = await sb.from('profiles_public').select('id,display_name,avatar_url,is_admin').in('id', uk);
+    admNote(pp.data);
     ((pp.data) || []).forEach(function (p) { byId[p.id] = p; });
     var st = await sb.from('profile_stats').select('id,followers').in('id', uk);
     ((st.data) || []).forEach(function (x) { fol[x.id] = x.followers; });
@@ -2818,7 +2824,7 @@
     box.appendChild(el('div', 'rcload', 'بنحمّل الكارت…'));
 
     var prof = null, mem = null, stt = null, room = null;
-    try { var r1 = await sb.from('profiles_public').select('id,display_name,avatar_url,bio,german_level,native_language,country,level_de,level_fr,level_es,created_at').eq('id', uid).maybeSingle(); prof = r1.data || null; } catch (e) {}
+    try { var r1 = await sb.from('profiles_public').select('id,display_name,avatar_url,bio,german_level,native_language,country,level_de,level_fr,level_es,created_at,is_admin').eq('id', uid).maybeSingle(); prof = r1.data || null; admNote([prof]); } catch (e) {}
     try { var r2 = await sb.from('room_members').select('room_id,user_id,joined_at,last_seen,role').eq('room_id', ROOM.open).eq('user_id', uid).maybeSingle(); mem = r2.data || null; } catch (e) {}
     try { var r3 = await sb.from('profile_stats').select('followers,following,friends').eq('id', uid).maybeSingle(); stt = r3.data || null; } catch (e) {}
     try { var r4 = await sb.from('rooms').select('id,owner_id,title,kind').eq('id', ROOM.open).maybeSingle(); room = r4.data || null; } catch (e) {}
@@ -3165,7 +3171,8 @@
     if (!miss.length) return;
     miss.forEach(function (id) { RPROF[id] = RPROF[id] || { id: id }; });
     try {
-      var r = await sb.from('profiles_public').select('id,display_name,avatar_url').in('id', miss);
+      var r = await sb.from('profiles_public').select('id,display_name,avatar_url,is_admin').in('id', miss);
+      admNote(r.data);
       (r.data || []).forEach(function (p) { RPROF[p.id] = { id: p.id, display_name: p.display_name, avatar_url: p.avatar_url }; });
       try { roomPageRender(); } catch (e) {}
     } catch (e) {}
