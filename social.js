@@ -368,10 +368,10 @@
     (rows || []).forEach(function (r) { if (r && r.is_admin) ADM.add(r.id); });
   }
 
-  function socAvatar(url, name, big, uid) {
+  function socAvatar(url, name, big, uid, inside) {
     var w = el('div', 'av' + (big ? ' big' : ''));
     if (uid && ADM.has(uid)) w.classList.add('admring');
-    try { paintHeroRing(w, uid); } catch (e0) {}
+    try { if (inside) { paintInsideDeco(w, uid); } else { paintHeroRing(w, uid); } } catch (e0) {}
     try {
       var hi = heroInfo(uid);
       if (hi && hi.supporter) {
@@ -1663,7 +1663,7 @@
     var uk = Object.keys(uids);
     if (!uk.length) return;
     var byId = {}, fol = {};
-    var pp = await sb.from('profiles_public').select('id,display_name,avatar_url,is_admin,hero_until,hero_ring,supporter').in('id', uk);
+    var pp = await sb.from('profiles_public').select('id,display_name,avatar_url,is_admin,hero_until,hero_ring,hero_deco,supporter').in('id', uk);
     admNote(pp.data); heroNote(pp.data);
     ((pp.data) || []).forEach(function (p) { byId[p.id] = p; });
     var st = await sb.from('profile_stats').select('id,followers').in('id', uk);
@@ -2196,7 +2196,8 @@
     var h = (id && HERO.info[String(id)]) || null;
     if (id && ADM.has(String(id))) {
       var r2 = (h && h.ring) || (state.me && String(state.me.id) === String(id) && state.me.hero_ring) || '';
-      return { until: null, ring: r2, hero: true, supporter: true, admin: true };
+      var d2 = (h && h.deco) || (state.me && String(state.me.id) === String(id) && state.me.hero_deco) || '';
+      return { until: null, ring: r2, deco: d2, hero: true, supporter: true, admin: true };
     }
     return h;
   }
@@ -2204,7 +2205,7 @@
   function heroNote(rows) {
     (rows || []).forEach(function (p) {
       if (!p || !p.id) return;
-      HERO.info[String(p.id)] = { until: p.hero_until || null, ring: p.hero_ring || '', hero: !!p.is_hero, supporter: !!p.supporter };
+      HERO.info[String(p.id)] = { until: p.hero_until || null, ring: p.hero_ring || '', deco: p.hero_deco || '', hero: !!p.is_hero, supporter: !!p.supporter };
     });
   }
 
@@ -2212,11 +2213,11 @@
     var me = state.me;
     if (!me) return null;
     if (ADM.has(String(me.id))) {
-      return { until: null, ring: (HERO.info[String(me.id)] || {}).ring || me.hero_ring || '', hero: true, supporter: true, admin: true };
+      return { until: null, ring: (HERO.info[String(me.id)] || {}).ring || me.hero_ring || '', deco: (HERO.info[String(me.id)] || {}).deco || me.hero_deco || '', hero: true, supporter: true, admin: true };
     }
     var h = heroInfo(me.id);
     if (!h) {
-      h = { until: me.hero_until || null, ring: me.hero_ring || '', hero: !!(me.hero_until && new Date(me.hero_until) > new Date()), supporter: !!me.supporter };
+      h = { until: me.hero_until || null, ring: me.hero_ring || '', deco: me.hero_deco || '', hero: !!(me.hero_until && new Date(me.hero_until) > new Date()), supporter: !!me.supporter };
       HERO.info[String(me.id)] = h;
     }
     return h;
@@ -2404,6 +2405,7 @@
       h = {
         until: state.me.hero_until || null,
         ring: state.me.hero_ring || '',
+        deco: state.me.hero_deco || '',
         hero: !!(state.me.is_admin || (state.me.hero_until && new Date(state.me.hero_until) > new Date())),
         supporter: !!state.me.supporter,
         admin: !!state.me.is_admin
@@ -2431,6 +2433,41 @@
     elm.appendChild(svg);
   }
 
+  function paintInsideDeco(elm, uid) {
+    if (!elm || !uid) return;
+    elm.setAttribute('data-hero-uid', String(uid));
+    elm.setAttribute('data-deco-inside', '1');
+    var h = heroInfo(uid);
+    if (!h && state.me && String(state.me.id) === String(uid)) {
+      h = {
+        until: state.me.hero_until || null,
+        ring: state.me.hero_ring || '',
+        deco: state.me.hero_deco || '',
+        hero: !!(state.me.is_admin || (state.me.hero_until && new Date(state.me.hero_until) > new Date())),
+        supporter: !!state.me.supporter,
+        admin: !!state.me.is_admin
+      };
+    }
+    var old = elm.querySelector('.decoSvg');
+    var pick = (h && h.hero && h.deco) ? h.deco : '';
+    if (!pick) {
+      if (old && old.parentNode) old.parentNode.removeChild(old);
+      elm.classList.remove('heroring'); elm.classList.remove('decod');
+      return;
+    }
+    if (!RINGS.length) { try { ringsLoad().then(function () { repaintRings(); }); } catch (e0) {} return; }
+    var d = ringTint(pick);
+    if (!d) return;
+    if (old && old.parentNode) old.parentNode.removeChild(old);
+    var svg = buildDecoSvg(d, false);
+    if (!svg) return;
+    svg.classList.add('insideDeco');
+    elm.classList.add('heroring');
+    elm.classList.add('decod');
+    elm.classList.remove('admring');
+    elm.appendChild(svg);
+  }
+
   function paintProfileDeco(tries) {
     var av = document.getElementById('pbAv');
     if (!av || !state.me) { if (tries > 0) setTimeout(function () { paintProfileDeco(tries - 1); }, 500); return; }
@@ -2442,7 +2479,11 @@
 
   function repaintRings() {
     var els = document.querySelectorAll('[data-hero-uid]');
-    for (var i = 0; i < els.length; i++) paintHeroRing(els[i], els[i].getAttribute('data-hero-uid'));
+    for (var i = 0; i < els.length; i++) {
+      var el2 = els[i];
+      if (el2.getAttribute('data-deco-inside') === '1') paintInsideDeco(el2, el2.getAttribute('data-hero-uid'));
+      else paintHeroRing(el2, el2.getAttribute('data-hero-uid'));
+    }
   }
 
   function heroPanel() {
@@ -2460,31 +2501,44 @@
         ? ((en ? 'You are a hero until ' : 'انت هيرو لحد ') + new Date(h.until).toLocaleDateString('ar-EG'))
         : (en ? 'You are not a hero yet.' : 'انت مش هيرو دلوقتي.'))));
     if (h.hero) {
-      var gal = el('div', 'decoGal');
-      var noneSw = el('button', 'decoSw decoNone' + (!h.ring ? ' on' : ''));
-      noneSw.type = 'button';
-      noneSw.title = 'بدون إطار';
-      noneSw.textContent = 'بدون';
-      noneSw.addEventListener('click', async function () {
-        var r = await sb.rpc('hero_set_ring', { p_ring: '' });
-        if (r && !r.error) { h.ring = ''; HERO.info[String(me.id)] = h; if (state.me) state.me.hero_ring = ''; heroPanel(); try { pbPaint(); } catch (e) {} try { repaintRings(); } catch (e2) {} }
-        else if (r && r.error) modFlash(r.error.message);
-      });
-      gal.appendChild(noneSw);
-      (RINGS.length ? RINGS : []).forEach(function (dg) {
-        var sw = el('button', 'decoSw' + (dg.id === h.ring ? ' on' : ''));
-        sw.type = 'button';
-        sw.title = dg.name;
-        var swsvg = buildDecoSvg(dg, false);
-        if (swsvg) sw.appendChild(swsvg);
-        sw.addEventListener('click', async function () {
-          var r = await sb.rpc('hero_set_ring', { p_ring: dg.id });
-          if (r && !r.error) { h.ring = dg.id; HERO.info[String(me.id)] = h; if (state.me) state.me.hero_ring = dg.id; heroPanel(); try { pbPaint(); } catch (e) {} try { repaintRings(); } catch (e2) {} }
+      var mkGal = function (title, list, cur, rpcName, apply) {
+        bx.appendChild(el('div', 'adt2', title));
+        var g = el('div', 'decoGal');
+        var n = el('button', 'decoSw decoNone' + (!cur ? ' on' : ''));
+        n.type = 'button';
+        n.title = en ? 'None' : 'بدون';
+        n.textContent = 'بدون';
+        n.addEventListener('click', async function () {
+          var args = rpcName === 'hero_set_ring' ? { p_ring: '' } : { p_deco: '' };
+          var r = await sb.rpc(rpcName, args);
+          if (r && !r.error) { apply(''); heroPanel(); try { pbPaint(); } catch (e) {} try { repaintRings(); } catch (e2) {} try { roomPageRender(); } catch (e3) {} }
           else if (r && r.error) modFlash(r.error.message);
         });
-        gal.appendChild(sw);
-      });
-      bx.appendChild(gal);
+        g.appendChild(n);
+        list.forEach(function (dg) {
+          var sw = el('button', 'decoSw' + (dg.id === cur ? ' on' : ''));
+          sw.type = 'button';
+          sw.title = dg.name;
+          var swsvg = buildDecoSvg(dg, false);
+          if (swsvg) sw.appendChild(swsvg);
+          sw.addEventListener('click', async function () {
+            var args = rpcName === 'hero_set_ring' ? { p_ring: dg.id } : { p_deco: dg.id };
+            var r = await sb.rpc(rpcName, args);
+            if (r && !r.error) { apply(dg.id); heroPanel(); try { pbPaint(); } catch (e) {} try { repaintRings(); } catch (e2) {} try { roomPageRender(); } catch (e3) {} }
+            else if (r && r.error) modFlash(r.error.message);
+          });
+          g.appendChild(sw);
+        });
+        bx.appendChild(g);
+      };
+      mkGal(en ? 'Ring outside the room' : 'الإطار بره الغرفة · حلقات فقط',
+        (RINGS || []).filter(function (d) { return d.cat === 'rings'; }), h.ring, 'hero_set_ring', function (v) {
+          h.ring = v; HERO.info[String(me.id)] = h; if (state.me) state.me.hero_ring = v;
+        });
+      mkGal(en ? 'Decoration inside the room' : 'الديكور جوه الغرفة · حلقات ومربعات',
+        (RINGS || []), h.deco, 'hero_set_deco', function (v) {
+          h.deco = v; HERO.info[String(me.id)] = h; if (state.me) state.me.hero_deco = v;
+        });
     }
     if (me.is_admin) {
       var row = el('div', 'heroRow');
@@ -3830,7 +3884,7 @@
     box.appendChild(el('div', 'rcload', 'بنحمّل الكارت…'));
 
     var prof = null, mem = null, stt = null, room = null;
-    try { var r1 = await sb.from('profiles_public').select('id,display_name,avatar_url,bio,german_level,native_language,country,level_de,level_fr,level_es,created_at,is_admin').eq('id', uid).maybeSingle(); prof = r1.data || null; admNote([prof]); heroNote([prof]); } catch (e) {}
+    try { var r1 = await sb.from('profiles_public').select('id,display_name,avatar_url,bio,german_level,native_language,country,level_de,level_fr,level_es,created_at,is_admin,hero_until,hero_ring,hero_deco,supporter').eq('id', uid).maybeSingle(); prof = r1.data || null; admNote([prof]); heroNote([prof]); } catch (e) {}
     try { var r2 = await sb.from('room_members').select('room_id,user_id,joined_at,last_seen,role').eq('room_id', ROOM.open).eq('user_id', uid).maybeSingle(); mem = r2.data || null; } catch (e) {}
     try { var r3 = await sb.from('profile_stats').select('followers,following,friends').eq('id', uid).maybeSingle(); stt = r3.data || null; } catch (e) {}
     try { var r4 = await sb.from('rooms').select('id,owner_id,title,kind').eq('id', ROOM.open).maybeSingle(); room = r4.data || null; } catch (e) {}
@@ -3844,7 +3898,7 @@
     box.innerHTML = '';
 
     var head = el('div', 'rchead');
-    head.appendChild(socAvatar(p.avatar_url, p.display_name || 'عضو', true, uid));
+    head.appendChild(socAvatar(p.avatar_url, p.display_name || 'عضو', true, uid, true));
     var hw = el('div', 'rcwho');
     hw.appendChild(el('div', 'rcname', (p.display_name || 'عضو') + (isMe ? ' (انت)' : '')));
     var myRole = rrMyRole();
@@ -4455,7 +4509,7 @@
           try { tv.srcObject = tstream; } catch (e) {}
           t.appendChild(tv);
         } else {
-          t.appendChild(socAvatar(prof.avatar_url, isMe ? (displayName() || 'انت') : prof.display_name, false, id));
+          t.appendChild(socAvatar(prof.avatar_url, isMe ? (displayName() || 'انت') : prof.display_name, false, id, true));
         }
         t.appendChild(el('div', 'rrtname', isMe ? 'انت' : (prof.display_name || 'عضو')));
         var rtag = rrRoleTag(id);
@@ -4495,7 +4549,7 @@
           var tg2 = rrRoleTag(m.user_id);
           var meta2 = el('div', 'rmeta tap');
           var who2 = roomWho(m.user_id) || {};
-          var av2 = socAvatar((rrProfile(m.user_id) || {}).avatar_url, who2.display_name || 'عضو');
+          var av2 = socAvatar((rrProfile(m.user_id) || {}).avatar_url, who2.display_name || 'عضو', false, m.user_id, true);
           av2.classList.add('avxs');
           meta2.appendChild(av2);
           meta2.appendChild(document.createTextNode((who2.display_name || 'عضو') + (tg2 ? ' · ' + tg2.t : '') + (mu ? ' · مكتوم' : '')));
