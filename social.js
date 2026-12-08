@@ -1421,7 +1421,7 @@
     if (!tok) return;
     var url = SUPABASE_URL + '/rest/v1/room_members?room_id=eq.' + encodeURIComponent(ROOM.open) + '&user_id=eq.' + encodeURIComponent(state.session.user.id);
     try {
-      fetch(url, { method: 'DELETE', keepalive: true, headers: { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + tok, Prefer: 'return=minimal' } });
+      fetch(url, { method: 'PATCH', keepalive: true, headers: { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + tok, 'Content-Type': 'application/json', Prefer: 'return=minimal' }, body: JSON.stringify({ last_seen: new Date(0).toISOString() }) });
     } catch (e) {}
   }
 
@@ -1911,7 +1911,7 @@
     lv.addEventListener('click', async function () {
       lv.disabled = true;
       await vStop();
-      await sb.from('room_members').delete().eq('room_id', ROOM.open).eq('user_id', uid);
+      await sb.from('room_members').update({ last_seen: new Date(0).toISOString() }).eq('room_id', ROOM.open).eq('user_id', uid);
       ROOM.open = null; ROOM.msgs = []; roomUnsubscribe(); roomsLoad();
     });
     head.appendChild(lv);
@@ -3760,7 +3760,7 @@
     roomPresenceStop();
     await vStop();
     if (id && state.session) {
-      try { await sb.from('room_members').delete().eq('room_id', id).eq('user_id', state.session.user.id); } catch (e) {}
+      try { await sb.from('room_members').update({ last_seen: new Date(0).toISOString() }).eq('room_id', id).eq('user_id', state.session.user.id); } catch (e) {}
     }
     ROOM.open = null; ROOM.msgs = []; ROOM.view = 'grid'; ROOM.menu = null; ROOM.enteredAt = 0;
     roomUnsubscribe();
