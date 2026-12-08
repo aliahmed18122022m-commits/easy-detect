@@ -5113,14 +5113,14 @@
       '#admFab{position:fixed;left:16px;bottom:calc(88px + env(safe-area-inset-bottom,0px));z-index:96;width:48px;height:48px;border-radius:50%;border:1px solid rgba(255,59,59,.55);background:rgba(22,15,13,.94);color:#ff9b9b;font-size:21px;line-height:1;display:flex;align-items:center;justify-content:center;box-shadow:0 8px 20px rgba(0,0,0,.5);cursor:pointer}',
       '#admPanel{position:fixed;inset:0;z-index:210;background:rgba(8,6,5,.74);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);display:flex;align-items:flex-end;justify-content:center}',
       '#admPanel[hidden]{display:none}',
-      '#admPanel .apbox{width:100%;max-width:740px;max-height:90vh;display:flex;flex-direction:column;background:#14100e;border:1px solid rgba(255,255,255,.1);border-radius:18px 18px 0 0;box-shadow:0 -12px 44px rgba(0,0,0,.65)}',
-      '#admPanel .aphead{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid rgba(255,255,255,.08)}',
+      '#admPanel .apbox{width:100%;max-width:740px;height:min(88vh,780px);max-height:calc(100vh - 16px);display:flex;flex-direction:column;overflow:hidden;background:#14100e;border:1px solid rgba(255,255,255,.1);border-radius:18px 18px 0 0;box-shadow:0 -12px 44px rgba(0,0,0,.65)}',
+      '#admPanel .aphead{flex:0 0 auto;display:flex;align-items:center;gap:10px;padding:calc(12px + env(safe-area-inset-top,0px)) 14px 12px;border-bottom:1px solid rgba(255,255,255,.08)}',
       '#admPanel .aptitle{font-weight:800;color:#fff;flex:1;font-size:15px}',
       '#admPanel .apx{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);color:#eee;border-radius:10px;width:32px;height:32px;cursor:pointer;font-size:15px;line-height:1}',
-      '#admPanel .aptabs{display:flex;gap:8px;padding:10px 14px 0}',
+      '#admPanel .aptabs{flex:0 0 auto;display:flex;gap:8px;padding:10px 14px 0}',
       '#admPanel .aptab{font:inherit;font-size:13px;padding:7px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.04);color:#ddd;cursor:pointer}',
       '#admPanel .aptab[aria-pressed="true"]{background:#ff6a1a;color:#1a0d05;border-color:#ff6a1a;font-weight:800}',
-      '#admPanel .apbody{padding:12px 14px calc(20px + env(safe-area-inset-bottom,0px));overflow:auto;display:flex;flex-direction:column;gap:10px}',
+      '#admPanel .apbody{flex:1 1 auto;min-height:0;padding:12px 14px calc(28px + env(safe-area-inset-bottom,0px));overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;display:flex;flex-direction:column;gap:10px}',
       '#admPanel .apsearch{display:flex;gap:8px}',
       '#admPanel .apin{flex:1;min-width:0;font:inherit;font-size:13px;padding:8px 12px;border-radius:10px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.05);color:#f5efe9}',
       '#admPanel .aplist{display:flex;flex-direction:column;gap:10px}',
@@ -5138,7 +5138,7 @@
       '#admPanel .apm{display:flex;align-items:center;gap:7px;font-size:12.5px;color:#e8ded6;flex-wrap:wrap}',
       '#admPanel .aptag{font-size:9.5px;font-weight:800;letter-spacing:.04em;padding:2px 7px;border-radius:999px;background:rgba(255,106,26,.2);color:#ffb083}',
       '#admPanel .apempty{font-size:12.5px;color:#a99c93;padding:14px;text-align:center}',
-      '@media(min-width:700px){#admPanel{align-items:center;padding:24px}#admPanel .apbox{border-radius:18px;max-height:82vh}}'
+      '@media(min-width:700px){#admPanel{align-items:center;padding:24px}#admPanel .apbox{border-radius:18px;height:min(84vh,780px)}}'
     ].join('\n');
     document.head.appendChild(st);
   }
@@ -5392,11 +5392,21 @@
       var who = el('div', 'apwho');
       who.appendChild(el('div', 'apnm', (p.display_name || '—') + (p.is_admin ? ' · ADMIN' : '')));
       var tags = [];
-      if (p.email) tags.push(p.email);
       if (p.hidden) tags.push(pbEn() ? 'hidden' : 'مخفي');
       var ban = AP.bans[p.id];
       if (ban) tags.push((pbEn() ? 'banned' : 'محظور') + (ban.expires_at ? ' → ' + new Date(ban.expires_at).toLocaleString() : (pbEn() ? ' (permanent)' : ' (دائم)')));
-      who.appendChild(el('div', 'apmini', tags.join(' · ')));
+      var mini = el('div', 'apmini');
+      if (p.email) {
+        var em = el('span', null, p.email);
+        em.setAttribute('dir', 'ltr');
+        em.style.display = 'inline-block';
+        mini.appendChild(em);
+      }
+      if (tags.length) {
+        if (p.email) mini.appendChild(document.createTextNode(' · '));
+        mini.appendChild(document.createTextNode(tags.join(' · ')));
+      }
+      who.appendChild(mini);
       row.appendChild(who);
       var acts = el('div', 'apacts');
       var hb = el('button', 'apbtn', p.hidden ? (pbEn() ? 'Show' : 'إظهار') : (pbEn() ? 'Hide' : 'إخفاء'));
