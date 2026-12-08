@@ -1339,7 +1339,7 @@
     bg.addEventListener('click', panelClose);
     fab.addEventListener('click', function () { panelOpen('dms'); });
     t2.addEventListener('click', function () { panelTab('dms'); });
-    t3.addEventListener('click', function () { panelClose(); location.hash = '#/rooms'; });
+    t3.addEventListener('click', function () { panelClose(); location.hash = '#/home'; });
   }
 
   function panelTab(which) {
@@ -3460,7 +3460,7 @@
     ok.type = 'button'; ok.id = 'rrKickOk';
     ok.addEventListener('click', function () {
       if (ov.parentNode) ov.parentNode.removeChild(ov);
-      try { roomPageLeave(); } catch (e) { location.hash = '#/rooms'; }
+      try { roomPageLeave(); } catch (e) { location.hash = '#/home'; }
     });
     bx.appendChild(ok);
     ov.appendChild(bx);
@@ -4796,7 +4796,7 @@
       ROOM.view = 'grid'; ROOM.open = null; V.startAt = 0; ROOM.enteredAt = 0;
       roomHeartbeatStop();
       rrStopClock();
-      location.hash = '#/rooms';
+      location.hash = '#/home';
       setTimeout(function () { setStatus(q('#roomStatus'), res.error, 'no'); }, 250);
       return;
     }
@@ -4848,7 +4848,7 @@
     rrFabDock('page');
     try { wbLeave(); } catch (e) {}
     roomUnsubscribe();
-    location.hash = '#/rooms';
+    location.hash = '#/home';
   }
 
   window.__rrState = function () {
@@ -4884,7 +4884,7 @@
     roomPageMount();
     roomPageUnloadWire();
     var r = routeName();
-    if (r === 'room') { location.hash = '#/rooms'; return; }
+    if (r === 'room') { location.hash = '#/home'; return; }
     var isRoom = r.indexOf('room/') === 0;
     var pg = document.getElementById('pageRoom');
     if (pg) pg.classList.toggle('on', isRoom);
@@ -4908,7 +4908,7 @@
       navLink.classList.add('active');
     }
     var id = Number(r.split('/')[1]);
-    if (!id) { location.hash = '#/rooms'; return; }
+    if (!id) { location.hash = '#/home'; return; }
     if (ROOM.view === 'room' && ROOM.open === id) { roomPageRender(); return; }
     roomPageEnter(id);
   }
@@ -5112,21 +5112,12 @@
       window.addEventListener('hashchange', function () { setTimeout(function () { roomsRoute(); roomRoute(); }, 30); });
       setTimeout(function () { roomsRoute(); roomRoute(); }, 120);
     }
-    var nav = document.querySelector('#nav .inner');
-    if (nav && !nav.querySelector('a[data-r="rooms"]')) {
-      var a = document.createElement('a');
-      a.href = '#/rooms';
-      a.setAttribute('data-r', 'rooms');
-      a.textContent = 'الغرف';
-      var admin = document.getElementById('navAdmin');
-      if (admin) nav.insertBefore(a, admin); else nav.appendChild(a);
-    }
     if (!document.getElementById('pageRooms')) {
       var main = document.querySelector('main');
       if (!main) return;
       var page = document.createElement('div');
       page.className = 'page';
-      page.setAttribute('data-route', 'rooms');
+      page.setAttribute('data-route', 'home');
       page.id = 'pageRooms';
       var sec = document.createElement('section');
       var wrap = el('div', 'wrap');
@@ -5140,13 +5131,20 @@
       wrap.appendChild(body);
       sec.appendChild(wrap);
       page.appendChild(sec);
+      var comm = document.querySelector('.page[data-route="community"]');
+      if (comm) {
+        while (comm.firstChild) page.appendChild(comm.firstChild);
+        if (comm.parentNode) comm.parentNode.removeChild(comm);
+      }
       main.appendChild(page);
     }
   }
 
   function roomsRoute() {
     roomsMount();
-    var on = routeName() === 'rooms';
+    var rn0 = routeName();
+    if (rn0 === 'rooms' || rn0 === 'community') { location.hash = '#/home'; return; }
+    var on = rn0 === 'home';
     var pg = document.getElementById('pageRooms');
     if (pg) pg.classList.toggle('on', on);
     if (on) {
@@ -5554,7 +5552,7 @@
   function homeTag() {
     var blocks = B_FILE && B_FILE.home;
     if (!blocks || HOME_TAGGED) return;
-    var sec = document.querySelector('.page[data-route="home"]');
+    var sec = document.querySelector('.page[data-route="intro"]');
     if (!sec) return;
     var n = 0;
     for (var i = 0; i < blocks.length; i++) {
@@ -5944,7 +5942,7 @@
     homeStatsApply();
     var blocks = B_FILE && B_FILE.home;
     if (!blocks || !blocks.length) return;
-    var sec = document.querySelector('.page[data-route="home"]');
+    var sec = document.querySelector('.page[data-route="intro"]');
     if (!sec) return;
     var en = I18N.lang === 'en';
     for (var i = 0; i < blocks.length; i++) {
