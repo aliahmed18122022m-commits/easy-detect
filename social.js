@@ -7759,7 +7759,8 @@
         + '#rrPeople .rrprow{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);font-size:13px;color:#eee5dd}'
         + '#rrPeople .rrpdot{width:8px;height:8px;border-radius:50%;background:#3ddc84;flex:0 0 auto}'
         + '#rrPeople .rrpname{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}'
-        + '#rrPeople .rrprow .av{width:26px;height:26px;border-radius:50%;flex:0 0 auto}'
+        + '#rrPeople .rrprow .av{width:26px;height:26px;border-radius:50%;flex:0 0 auto;order:-1}'
+        + '#rrPeople .rrprow .rrpdot{order:2}'
         + '#rrPeople .rrpempty{color:#9d9188}'
         + '@media (prefers-reduced-motion: reduce){#rrSide .rrtiles,#rrSide .rrchat{transition:none!important}}';
       document.head.appendChild(st);
