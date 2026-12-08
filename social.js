@@ -1921,7 +1921,8 @@
     { id: 'bloom', name: 'ورد', c: '#fb7185' },
     { id: 'star', name: 'نجوم', c: '#fbbf24' }
   ];
-  function bgUrl(id) { return 'https://eovyffjaeckqjcgiraks.supabase.co/storage/v1/object/public/room-bg/bg-' + id + '.mp4'; }
+  var BG_KEY = { ember: '1-bg-ember', aura: '2-bg-aura', wave: '3-bg-wave', grid: '4-bg-grid', bloom: '5-bg-bloom', star: '6-bg-star' };
+  function bgUrl(id) { return 'https://eovyffjaeckqjcgiraks.supabase.co/storage/v1/object/public/room-bg/' + (BG_KEY[id] || id) + '.mp4'; }
   function bgKnown(id) { for (var bi = 0; bi < ROOM_BG.length; bi++) if (ROOM_BG[bi].id === id) return true; return false; }
   function roomCard(r) {
     var card = el('div', 'rcard');
