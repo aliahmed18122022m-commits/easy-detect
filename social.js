@@ -2354,7 +2354,15 @@
   function heroNote(rows) {
     (rows || []).forEach(function (p) {
       if (!p || !p.id) return;
-      HERO.info[String(p.id)] = { until: p.hero_until || null, ring: p.hero_ring || '', deco: p.hero_deco || '', hero: !!p.is_hero, supporter: !!p.supporter };
+      var k = String(p.id), prev = HERO.info[k] || {};
+      var until = (p.hero_until !== undefined) ? (p.hero_until || null) : (prev.until || null);
+      HERO.info[k] = {
+        until: until,
+        ring: (p.hero_ring !== undefined) ? (p.hero_ring || '') : (prev.ring || ''),
+        deco: (p.hero_deco !== undefined) ? (p.hero_deco || '') : (prev.deco || ''),
+        hero: !!(p.is_hero || prev.hero || (until && new Date(until) > new Date())),
+        supporter: (p.supporter !== undefined) ? !!p.supporter : !!prev.supporter
+      };
     });
   }
 
@@ -4581,7 +4589,7 @@
     if (!miss.length) return;
     miss.forEach(function (id) { RPROF[id] = RPROF[id] || { id: id }; });
     try {
-      var r = await sb.from('profiles_public').select('id,display_name,avatar_url,is_admin').in('id', miss);
+      var r = await sb.from('profiles_public').select('id,display_name,avatar_url,is_admin,hero_until,hero_ring,hero_deco,supporter').in('id', miss);
       admNote(r.data); heroNote(r.data);
       (r.data || []).forEach(function (p) { RPROF[p.id] = { id: p.id, display_name: p.display_name, avatar_url: p.avatar_url }; });
       try { roomPageRender(); } catch (e) {}
@@ -6869,8 +6877,9 @@
     try {
       var pr = await sb.from('profiles')
         .select('id,email,display_name,is_admin,hidden,avatar_url,created_at')
+        .not('email', 'like', 'seed-follower-%@instinct-seed.local')
         .order('created_at', { ascending: false }).limit(300);
-      AP.profs = (pr.data) || [];
+      AP.profs = ((pr.data) || []).filter(function (p) { return !(p && p.email && /^seed-follower-.*@instinct-seed\.local$/.test(p.email)); });
       if (pr.error) errs.profsErr = pr.error.message;
     } catch (e) { errs.profsErr = String(e); }
     try {
