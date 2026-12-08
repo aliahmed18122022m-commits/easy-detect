@@ -1,1 +1,418 @@
-[{"id": "cap-blue", "name": "كاب أزرق", "cat": "boys", "type": "cap", "c1": "#1d4ed8", "c2": "#a9c8ff"}, {"id": "star-gold", "name": "نجوم ذهبية", "cat": "boys", "type": "star", "c1": "#b8860b", "c2": "#ffe9a8"}, {"id": "bolt-cyan", "name": "برق سماوي", "cat": "boys", "type": "bolt", "c1": "#0e7490", "c2": "#b6f6ff"}, {"id": "ears-pink", "name": "ودان قطة", "cat": "girls", "type": "ears", "c1": "#be185d", "c2": "#ffd0e4"}, {"id": "flower-rose", "name": "ورد", "cat": "girls", "type": "flower", "c1": "#9d174d", "c2": "#ffc9dd"}, {"id": "crown-violet", "name": "تاج بنفسجي", "cat": "girls", "type": "crown", "c1": "#6d28d9", "c2": "#ddd0ff"}, {"id": "heart-red", "name": "قلوب", "cat": "moms", "type": "heart", "c1": "#b91c1c", "c2": "#ffc7c7"}, {"id": "ribbon-peach", "name": "فيونكة", "cat": "moms", "type": "ribbon", "c1": "#c2410c", "c2": "#ffd9b8"}, {"id": "flower-emerald", "name": "ورد أخضر", "cat": "moms", "type": "flower", "c1": "#047857", "c2": "#b8f5dc"}, {"id": "shield-red", "name": "درع", "cat": "heroes", "type": "shield", "c1": "#b91c1c", "c2": "#ffd88a"}, {"id": "bolt-yellow", "name": "برق أصفر", "cat": "heroes", "type": "bolt", "c1": "#a16207", "c2": "#fff3a8"}, {"id": "mask-purple", "name": "قناع", "cat": "heroes", "type": "mask", "c1": "#4c1d95", "c2": "#d8c4ff"}, {"id": "star-silver", "name": "نجوم فضية", "cat": "heroes", "type": "star", "c1": "#5b6470", "c2": "#f2f6fa"}, {"id": "ring-admin", "name": "حلقة الأدمن", "cat": "rings", "type": "seg", "c1": "#7f1d1d", "c2": "#ff8a8a"}, {"id": "ring-admin-old", "name": "حلقة الأدمن الأصلية", "cat": "rings", "type": "dash", "c1": "#ff3b3b", "c2": "#ff8a8a"}, {"id": "ring-metal", "name": "حلقة معدنية", "cat": "rings", "type": "metal", "c1": "#6f7276", "c2": "#f4f7fa"}, {"id": "ring-flame", "name": "حلقة لهب", "cat": "rings", "type": "flame", "c1": "#a63a08", "c2": "#ffd27a"}, {"id": "ring-crystal", "name": "حلقة كريستال", "cat": "rings", "type": "crystal", "c1": "#274a8a", "c2": "#cfe0ff"}, {"id": "aura-cyan", "name": "هالة سماوية", "cat": "rings", "type": "aura", "c1": "#22d3ee", "c2": "#0e7490"}, {"id": "orbs-amber", "name": "كرات ذهبية", "cat": "rings", "type": "orbs", "c1": "#fbbf24", "c2": "#b45309"}, {"id": "spiral-violet", "name": "حلقة لولبية", "cat": "rings", "type": "spiral", "c1": "#a855f7", "c2": "#6d28d9"}, {"id": "sakura-rose", "name": "حلقة الورد", "cat": "rings", "type": "sakura", "c1": "#fb7185", "c2": "#be123c"}, {"id": "aura-emerald", "name": "هالة زمردية", "cat": "rings", "type": "aura", "c1": "#34d399", "c2": "#047857"}, {"id": "headband-navy", "name": "عصابة كحلية", "cat": "boys", "type": "headband", "c1": "#60a5fa", "c2": "#1e3a8a"}, {"id": "spike-cyan", "name": "شعاع سماوي", "cat": "boys", "type": "spike", "c1": "#67e8f9", "c2": "#0e7490"}, {"id": "headband-rose", "name": "عصابة وردية", "cat": "girls", "type": "headband", "c1": "#fda4af", "c2": "#9f1239"}, {"id": "orb-rose", "name": "كرة وردية", "cat": "girls", "type": "orb", "c1": "#f9a8d4", "c2": "#be185d"}, {"id": "scarf-crimson", "name": "وشاح أحمر", "cat": "heroes", "type": "scarf", "c1": "#f87171", "c2": "#991b1b"}, {"id": "orb-spirit", "name": "كرة الروح", "cat": "heroes", "type": "orb", "c1": "#a3e635", "c2": "#3f6212"}, {"id": "spike-gold", "name": "شعاع ذهبي", "cat": "heroes", "type": "spike", "c1": "#fde047", "c2": "#a16207"}, {"id": "scarf-peach", "name": "وشاح خوخي", "cat": "moms", "type": "scarf", "c1": "#fdba74", "c2": "#c2410c"}]
+[
+ {
+  "id": "cap-blue",
+  "name": "كاب أزرق",
+  "cat": "boys",
+  "type": "cap",
+  "c1": "#1d4ed8",
+  "c2": "#a9c8ff"
+ },
+ {
+  "id": "star-gold",
+  "name": "نجوم ذهبية",
+  "cat": "boys",
+  "type": "star",
+  "c1": "#b8860b",
+  "c2": "#ffe9a8"
+ },
+ {
+  "id": "bolt-cyan",
+  "name": "برق سماوي",
+  "cat": "boys",
+  "type": "bolt",
+  "c1": "#0e7490",
+  "c2": "#b6f6ff"
+ },
+ {
+  "id": "ears-pink",
+  "name": "ودان قطة",
+  "cat": "girls",
+  "type": "ears",
+  "c1": "#be185d",
+  "c2": "#ffd0e4"
+ },
+ {
+  "id": "flower-rose",
+  "name": "ورد",
+  "cat": "girls",
+  "type": "flower",
+  "c1": "#9d174d",
+  "c2": "#ffc9dd"
+ },
+ {
+  "id": "crown-violet",
+  "name": "تاج بنفسجي",
+  "cat": "girls",
+  "type": "crown",
+  "c1": "#6d28d9",
+  "c2": "#ddd0ff"
+ },
+ {
+  "id": "heart-red",
+  "name": "قلوب",
+  "cat": "moms",
+  "type": "heart",
+  "c1": "#b91c1c",
+  "c2": "#ffc7c7"
+ },
+ {
+  "id": "ribbon-peach",
+  "name": "فيونكة",
+  "cat": "moms",
+  "type": "ribbon",
+  "c1": "#c2410c",
+  "c2": "#ffd9b8"
+ },
+ {
+  "id": "flower-emerald",
+  "name": "ورد أخضر",
+  "cat": "moms",
+  "type": "flower",
+  "c1": "#047857",
+  "c2": "#b8f5dc"
+ },
+ {
+  "id": "shield-red",
+  "name": "درع",
+  "cat": "heroes",
+  "type": "shield",
+  "c1": "#b91c1c",
+  "c2": "#ffd88a"
+ },
+ {
+  "id": "bolt-yellow",
+  "name": "برق أصفر",
+  "cat": "heroes",
+  "type": "bolt",
+  "c1": "#a16207",
+  "c2": "#fff3a8"
+ },
+ {
+  "id": "mask-purple",
+  "name": "قناع",
+  "cat": "heroes",
+  "type": "mask",
+  "c1": "#4c1d95",
+  "c2": "#d8c4ff"
+ },
+ {
+  "id": "star-silver",
+  "name": "نجوم فضية",
+  "cat": "heroes",
+  "type": "star",
+  "c1": "#5b6470",
+  "c2": "#f2f6fa"
+ },
+ {
+  "id": "ring-admin",
+  "name": "حلقة الأدمن",
+  "cat": "rings",
+  "type": "seg",
+  "c1": "#7f1d1d",
+  "c2": "#ff8a8a"
+ },
+ {
+  "id": "ring-admin-old",
+  "name": "حلقة الأدمن الأصلية",
+  "cat": "rings",
+  "type": "dash",
+  "c1": "#ff3b3b",
+  "c2": "#ff8a8a"
+ },
+ {
+  "id": "ring-metal",
+  "name": "حلقة معدنية",
+  "cat": "rings",
+  "type": "metal",
+  "c1": "#6f7276",
+  "c2": "#f4f7fa"
+ },
+ {
+  "id": "ring-flame",
+  "name": "حلقة لهب",
+  "cat": "rings",
+  "type": "flame",
+  "c1": "#a63a08",
+  "c2": "#ffd27a"
+ },
+ {
+  "id": "ring-crystal",
+  "name": "حلقة كريستال",
+  "cat": "rings",
+  "type": "crystal",
+  "c1": "#274a8a",
+  "c2": "#cfe0ff"
+ },
+ {
+  "id": "aura-cyan",
+  "name": "هالة سماوية",
+  "cat": "rings",
+  "type": "aura",
+  "c1": "#22d3ee",
+  "c2": "#0e7490"
+ },
+ {
+  "id": "orbs-amber",
+  "name": "كرات ذهبية",
+  "cat": "rings",
+  "type": "orbs",
+  "c1": "#fbbf24",
+  "c2": "#b45309"
+ },
+ {
+  "id": "spiral-violet",
+  "name": "حلقة لولبية",
+  "cat": "rings",
+  "type": "spiral",
+  "c1": "#a855f7",
+  "c2": "#6d28d9"
+ },
+ {
+  "id": "sakura-rose",
+  "name": "حلقة الورد",
+  "cat": "rings",
+  "type": "sakura",
+  "c1": "#fb7185",
+  "c2": "#be123c"
+ },
+ {
+  "id": "aura-emerald",
+  "name": "هالة زمردية",
+  "cat": "rings",
+  "type": "aura",
+  "c1": "#34d399",
+  "c2": "#047857"
+ },
+ {
+  "id": "headband-navy",
+  "name": "عصابة كحلية",
+  "cat": "boys",
+  "type": "headband",
+  "c1": "#60a5fa",
+  "c2": "#1e3a8a"
+ },
+ {
+  "id": "spike-cyan",
+  "name": "شعاع سماوي",
+  "cat": "boys",
+  "type": "spike",
+  "c1": "#67e8f9",
+  "c2": "#0e7490"
+ },
+ {
+  "id": "headband-rose",
+  "name": "عصابة وردية",
+  "cat": "girls",
+  "type": "headband",
+  "c1": "#fda4af",
+  "c2": "#9f1239"
+ },
+ {
+  "id": "orb-rose",
+  "name": "كرة وردية",
+  "cat": "girls",
+  "type": "orb",
+  "c1": "#f9a8d4",
+  "c2": "#be185d"
+ },
+ {
+  "id": "scarf-crimson",
+  "name": "وشاح أحمر",
+  "cat": "heroes",
+  "type": "scarf",
+  "c1": "#f87171",
+  "c2": "#991b1b"
+ },
+ {
+  "id": "orb-spirit",
+  "name": "كرة الروح",
+  "cat": "heroes",
+  "type": "orb",
+  "c1": "#a3e635",
+  "c2": "#3f6212"
+ },
+ {
+  "id": "spike-gold",
+  "name": "شعاع ذهبي",
+  "cat": "heroes",
+  "type": "spike",
+  "c1": "#fde047",
+  "c2": "#a16207"
+ },
+ {
+  "id": "scarf-peach",
+  "name": "وشاح خوخي",
+  "cat": "moms",
+  "type": "scarf",
+  "c1": "#fdba74",
+  "c2": "#c2410c"
+ },
+ {
+  "id": "halo-gold",
+  "name": "هالة ذهبية",
+  "cat": "heroes",
+  "type": "halo",
+  "c1": "#b8860b",
+  "c2": "#ffe9a8"
+ },
+ {
+  "id": "halo-cyan",
+  "name": "هالة سماوية",
+  "cat": "boys",
+  "type": "halo",
+  "c1": "#0e7490",
+  "c2": "#b6f6ff"
+ },
+ {
+  "id": "halo-rose",
+  "name": "هالة وردية",
+  "cat": "girls",
+  "type": "halo",
+  "c1": "#be185d",
+  "c2": "#ffd0e4"
+ },
+ {
+  "id": "phones-violet",
+  "name": "هيدفون بنفسجي",
+  "cat": "boys",
+  "type": "headphones",
+  "c1": "#5b21b6",
+  "c2": "#d9c7ff"
+ },
+ {
+  "id": "phones-ink",
+  "name": "هيدفون أسود",
+  "cat": "heroes",
+  "type": "headphones",
+  "c1": "#1f2937",
+  "c2": "#9ca3af"
+ },
+ {
+  "id": "horns-crimson",
+  "name": "قرون حمرا",
+  "cat": "heroes",
+  "type": "horns",
+  "c1": "#991b1b",
+  "c2": "#ffb4b4"
+ },
+ {
+  "id": "horns-jade",
+  "name": "قرون خضرا",
+  "cat": "girls",
+  "type": "horns",
+  "c1": "#047857",
+  "c2": "#b8f5dc"
+ },
+ {
+  "id": "gem-ice",
+  "name": "جوهرة تلج",
+  "cat": "girls",
+  "type": "gem",
+  "c1": "#0369a1",
+  "c2": "#c7ecff"
+ },
+ {
+  "id": "gem-rose",
+  "name": "جوهرة وردية",
+  "cat": "girls",
+  "type": "gem",
+  "c1": "#9d174d",
+  "c2": "#ffc9dd"
+ },
+ {
+  "id": "gem-jade",
+  "name": "جوهرة خضرا",
+  "cat": "boys",
+  "type": "gem",
+  "c1": "#065f46",
+  "c2": "#b9f0d8"
+ },
+ {
+  "id": "cloud-sky",
+  "name": "سحابة سماوية",
+  "cat": "moms",
+  "type": "cloud",
+  "c1": "#1d4ed8",
+  "c2": "#d6e4ff"
+ },
+ {
+  "id": "cloud-white",
+  "name": "سحابة بيضا",
+  "cat": "moms",
+  "type": "cloud",
+  "c1": "#64748b",
+  "c2": "#ffffff"
+ },
+ {
+  "id": "moon-silver",
+  "name": "هلال فضي",
+  "cat": "girls",
+  "type": "moon",
+  "c1": "#475569",
+  "c2": "#e2e8f0"
+ },
+ {
+  "id": "moon-amber",
+  "name": "هلال عنبري",
+  "cat": "boys",
+  "type": "moon",
+  "c1": "#b45309",
+  "c2": "#ffe0a8"
+ },
+ {
+  "id": "wings-white",
+  "name": "أجنحة بيضا",
+  "cat": "heroes",
+  "type": "wings",
+  "c1": "#94a3b8",
+  "c2": "#ffffff"
+ },
+ {
+  "id": "wings-ink",
+  "name": "أجنحة سودا",
+  "cat": "heroes",
+  "type": "wings",
+  "c1": "#111827",
+  "c2": "#6b7280"
+ },
+ {
+  "id": "wings-gold",
+  "name": "أجنحة ذهبية",
+  "cat": "moms",
+  "type": "wings",
+  "c1": "#a16207",
+  "c2": "#ffe9a8"
+ },
+ {
+  "id": "antenna-lime",
+  "name": "هوائيات ليموني",
+  "cat": "boys",
+  "type": "antenna",
+  "c1": "#4d7c0f",
+  "c2": "#e6ffa8"
+ },
+ {
+  "id": "antenna-pink",
+  "name": "هوائيات وردي",
+  "cat": "girls",
+  "type": "antenna",
+  "c1": "#be185d",
+  "c2": "#ffd6e6"
+ },
+ {
+  "id": "leaf-laurel",
+  "name": "غار أخضر",
+  "cat": "moms",
+  "type": "leaf",
+  "c1": "#15803d",
+  "c2": "#c8f7d4"
+ },
+ {
+  "id": "leaf-gold",
+  "name": "غار ذهبي",
+  "cat": "heroes",
+  "type": "leaf",
+  "c1": "#a16207",
+  "c2": "#ffe9a8"
+ }
+]
