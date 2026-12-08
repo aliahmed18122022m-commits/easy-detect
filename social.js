@@ -5510,6 +5510,7 @@
       '.rcact.pri{background:#ff7a2a;border-color:#ff7a2a;color:#1c0f08}',
       '.rrresz{position:absolute;inset-inline-end:-8px;top:0;bottom:0;width:16px;cursor:col-resize;z-index:6;border-radius:8px}',
       '.rrresz:hover,.rrresz.on{background:rgba(255,122,42,.35)}',
+      '#roomPageBody{max-width:var(--rrcol-w,780px)!important;margin-inline:auto!important;width:100%}',
       '.rrbody.solo{grid-template-columns:minmax(0,1fr)!important}',
       '.rrbody.solo .rrside{position:static;top:auto;height:auto}',
       '@media(max-width:899px){.rrresz{display:none}}',
