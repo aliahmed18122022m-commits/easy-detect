@@ -2176,24 +2176,58 @@
     return h;
   }
 
-  function ringCss(id) {
-    for (var i = 0; i < RINGS.length; i++) if (RINGS[i].id === id) return RINGS[i].css;
-    return '';
+  var RING_ALIAS = { sunset: 'rose', neon: 'sapphire', royal: 'sapphire' };
+
+  function ringTint(id) {
+    var k = RING_ALIAS[id] || id;
+    for (var i = 0; i < RINGS.length; i++) if (RINGS[i].id === k) return RINGS[i];
+    return RINGS[0] || null;
+  }
+
+  var RING_SEQ = 0;
+  function buildRingSvg(t) {
+    if (!t) return null;
+    RING_SEQ++;
+    var k = 'rg' + RING_SEQ;
+    var ns = 'http://www.w3.org/2000/svg';
+    var svg = document.createElementNS(ns, 'svg');
+    svg.setAttribute('viewBox', '0 0 100 100');
+    svg.setAttribute('class', 'heroSvg');
+    svg.setAttribute('aria-hidden', 'true');
+    svg.innerHTML =
+      '<defs>' +
+        '<linearGradient id="' + k + '" x1="0" y1="0" x2="1" y2="1">' +
+          '<stop offset="0" stop-color="' + t.dark + '"/>' +
+          '<stop offset=".33" stop-color="' + t.light + '"/>' +
+          '<stop offset=".5" stop-color="#ffffff"/>' +
+          '<stop offset=".68" stop-color="' + t.light + '"/>' +
+          '<stop offset="1" stop-color="' + t.dark + '"/>' +
+        '</linearGradient>' +
+        '<filter id="' + k + 'b" x="-45%" y="-45%" width="190%" height="190%">' +
+          '<feGaussianBlur stdDeviation="2.4"/>' +
+        '</filter>' +
+      '</defs>' +
+      '<g class="rgGlow" filter="url(#' + k + 'b)">' +
+        '<circle cx="50" cy="50" r="45" fill="none" stroke="' + t.light + '" stroke-width="4.2"/>' +
+      '</g>' +
+      '<circle cx="50" cy="50" r="45" fill="none" stroke="url(#' + k + ')" stroke-width="2.4"/>' +
+      '<g class="rgArc">' +
+        '<path d="M50 5 A45 45 0 0 1 79 17.5" fill="none" stroke="#ffffff" stroke-width="2.8" stroke-linecap="round" filter="url(#' + k + 'b)"/>' +
+      '</g>';
+    return svg;
   }
 
   function paintHeroRing(elm, uid) {
     if (!elm || !uid) return;
     elm.setAttribute('data-hero-uid', String(uid));
     var h = heroInfo(uid);
-    var css = (h && h.hero) ? (ringCss(h.ring) || (RINGS[0] && RINGS[0].css) || '') : '';
-    if (!css) {
-      elm.classList.remove('heroring');
-      elm.style.removeProperty('--ring');
-      return;
-    }
+    var old = elm.querySelector('.heroSvg');
+    if (old && old.parentNode) old.parentNode.removeChild(old);
+    if (!h || !h.hero) { elm.classList.remove('heroring'); return; }
+    var svg = buildRingSvg(ringTint(h.ring));
+    if (!svg) return;
     elm.classList.add('heroring');
-    elm.style.removeProperty('background');
-    elm.style.setProperty('--ring', css);
+    elm.appendChild(svg);
   }
 
   function repaintRings() {
@@ -2221,8 +2255,8 @@
         var sw = el('button', 'heroSw' + (rg.id === h.ring ? ' on' : ''));
         sw.type = 'button';
         sw.title = rg.name;
-        sw.style.background = rg.css;
-        sw.style.setProperty('--ring', rg.css);
+        var swsvg = buildRingSvg(rg);
+        if (swsvg) sw.appendChild(swsvg);
         sw.addEventListener('click', async function () {
           var r = await sb.rpc('hero_set_ring', { p_ring: rg.id });
           if (r && !r.error) { h.ring = rg.id; HERO.info[String(me.id)] = h; if (state.me) state.me.hero_ring = rg.id; heroPanel(); try { pbPaint(); } catch (e) {} try { repaintRings(); } catch (e2) {} }
@@ -4604,8 +4638,7 @@
       '.av.heroring,.pbav.heroring{padding:3px}',
       '.av.heroring img,.pbav.heroring img{border-radius:50%}',
       '.heroGal{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:10px 0}',
-      '.heroSw{width:38px;height:38px;border-radius:50%;border:2px solid rgba(255,255,255,.25);cursor:pointer;padding:0;position:relative;overflow:hidden}',
-      '.heroSw::before{content:"";position:absolute;inset:-25%;background:var(--ring);animation:heroSpin 3.2s linear infinite}',
+      '.heroSw{width:42px;height:42px;border-radius:50%;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.04);cursor:pointer;padding:0;position:relative}',
       '.heroSw.on{border-color:#ff6a1a;box-shadow:0 0 0 2px rgba(255,106,26,.45)}',
       '.heroRow{display:flex;gap:8px;margin:10px 0}',
       '.heroRow input{flex:1 1 auto;min-width:0;font:inherit;font-size:.8rem;color:#f5efe9;background:#1d1815;border:1px solid rgba(255,255,255,.16);border-radius:10px;padding:8px 10px}',
@@ -5761,8 +5794,11 @@
     av.classList.toggle('admring', !!(state.me && state.me.is_admin));
     try {
       var hm = signed ? heroMine() : null;
-      if (hm && hm.hero) { av.classList.add('heroring'); av.style.background = ringCss(hm.ring) || (RINGS[0] && RINGS[0].css) || ''; }
-      else { av.classList.remove('heroring'); av.style.background = ''; }
+      if (hm && hm.hero && state.me) { av.style.background = ''; paintHeroRing(av, state.me.id); }
+      else {
+        av.classList.remove('heroring'); av.style.background = '';
+        var oldsvg = av.querySelector('.heroSvg'); if (oldsvg) oldsvg.remove();
+      }
       if (signed && !document.getElementById('pbHero')) {
         var host0 = document.querySelector('#profBar .pbin');
         if (host0) {
