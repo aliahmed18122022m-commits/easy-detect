@@ -1701,6 +1701,21 @@
       JOIN_REQ = {};
       ((jr && jr.data) || []).forEach(function (x) { JOIN_REQ[x.room_id] = x.status; });
     } catch (e5) {}
+    try {
+      var jp = await sb.from('join_requests').select('id,room_id,user_id,status,created_at').eq('status', 'pending').order('created_at', { ascending: true }).limit(100);
+      JOIN_PEND = {};
+      var pids = [];
+      ((jp && jp.data) || []).forEach(function (x) {
+        if (!JOIN_PEND[x.room_id]) JOIN_PEND[x.room_id] = [];
+        JOIN_PEND[x.room_id].push(x);
+        if (pids.indexOf(x.user_id) < 0) pids.push(x.user_id);
+      });
+      if (pids.length) {
+        var prq = await sb.from('profiles_public').select('id,display_name,avatar_url').in('id', pids);
+        JP_NAMES = {};
+        ((prq && prq.data) || []).forEach(function (p) { JP_NAMES[p.id] = p.display_name || ''; });
+      }
+    } catch (e6) {}
     var m = await sb.from('room_members').select('room_id').eq('user_id', uid);
     ROOM.mine = {};
     ((m.data) || []).forEach(function (x) { ROOM.mine[x.room_id] = true; });
@@ -1895,6 +1910,8 @@
   }
 
   var JOIN_REQ = {};
+  var JOIN_PEND = {};
+  var JP_NAMES = {};
 
   function roomCard(r) {
     var card = el('div', 'rcard');
@@ -1929,6 +1946,7 @@
         ROOM.menu = ROOM.menu === r.id ? null : r.id;
         roomsRender();
       });
+      if ((JOIN_PEND[r.id] || []).length) gear.classList.add('hasreq');
       top.appendChild(gear);
     }
     card.appendChild(top);
@@ -1952,6 +1970,34 @@
       seats.appendChild(e2);
     }
     card.appendChild(seats);
+    if (state.session && r.owner_id === state.session.user.id && (JOIN_PEND[r.id] || []).length) {
+      var pends = JOIN_PEND[r.id];
+      var pbx = el('div', 'rcpend');
+      pbx.appendChild(el('div', 'rcpendt', '\u0637\u0644\u0628\u0627\u062a \u0627\u0646\u0636\u0645\u0627\u0645 \u00b7 ' + pends.length));
+      pends.forEach(function (q) {
+        var rowq = el('div', 'rcpendr');
+        rowq.appendChild(el('span', 'rcpendn', JP_NAMES[q.user_id] || String(q.user_id).slice(0, 8)));
+        var okb = el('button', 'apbtn good', '\u0642\u0628\u0648\u0644');
+        okb.type = 'button';
+        okb.setAttribute('data-acc', String(q.id));
+        var nob = el('button', 'apbtn dan', '\u0631\u0641\u0636');
+        nob.type = 'button';
+        nob.setAttribute('data-dec', String(q.id));
+        var decide = async function (acc) {
+          okb.disabled = true; nob.disabled = true;
+          var res = await sb.rpc('join_decide', { p_req: q.id, p_ok: acc });
+          if (res && res.error) { modFlash(res.error.message); okb.disabled = false; nob.disabled = false; return; }
+          modFlash(acc ? '\u0627\u062a\u0642\u0628\u0644 \u0627\u0644\u0637\u0644\u0628' : '\u0627\u0644\u0637\u0644\u0628 \u0627\u062a\u0631\u0641\u0636');
+          try { await roomsLoad(); } catch (e7) {}
+        };
+        okb.addEventListener('click', function (e8) { e8.stopPropagation(); decide(true); });
+        nob.addEventListener('click', function (e9) { e9.stopPropagation(); decide(false); });
+        rowq.appendChild(okb);
+        rowq.appendChild(nob);
+        pbx.appendChild(rowq);
+      });
+      card.appendChild(pbx);
+    }
 
     if (!(r.members || 0) && !r.keep_alive) {
       card.appendChild(el('div', 'rcempty', r.empty_since ? roomGoneLabel(r.empty_since) : 'فاضية'));
