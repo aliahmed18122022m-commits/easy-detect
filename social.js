@@ -1680,7 +1680,7 @@
     if (!state.session) { roomsRender(); return; }
     var uid = state.session.user.id;
     var r = await sb.from('rooms_public')
-      .select('id,owner_id,title,language,level,capacity,kind,created_at,members,owner_name')
+      .select('id,owner_id,title,language,level,capacity,kind,bg,created_at,members,owner_name')
       .is('closed_at', null)
       .order('created_at', { ascending: false })
       .limit(100);
@@ -1913,9 +1913,36 @@
   var JOIN_PEND = {};
   var JP_NAMES = {};
 
+  var ROOM_BG = [
+    { id: 'ember', name: 'جمر', c: '#ff6a1a' },
+    { id: 'aura', name: 'هالة', c: '#a855f7' },
+    { id: 'wave', name: 'موج', c: '#22d3ee' },
+    { id: 'grid', name: 'شبكة', c: '#5b8def' },
+    { id: 'bloom', name: 'ورد', c: '#fb7185' },
+    { id: 'star', name: 'نجوم', c: '#fbbf24' }
+  ];
+  function bgUrl(id) { return 'https://eovyffjaeckqjcgiraks.supabase.co/storage/v1/object/public/room-bg/bg-' + id + '.mp4'; }
+  function bgKnown(id) { for (var bi = 0; bi < ROOM_BG.length; bi++) if (ROOM_BG[bi].id === id) return true; return false; }
   function roomCard(r) {
     var card = el('div', 'rcard');
     card.setAttribute('data-room', String(r.id));
+    if (r.bg && bgKnown(r.bg)) {
+      card.classList.add('hasbg');
+      var bgv = document.createElement('video');
+      bgv.className = 'rcbg';
+      bgv.src = bgUrl(r.bg);
+      bgv.muted = true;
+      bgv.loop = true;
+      bgv.autoplay = true;
+      bgv.playsInline = true;
+      bgv.setAttribute('muted', '');
+      bgv.setAttribute('playsinline', '');
+      bgv.setAttribute('aria-hidden', 'true');
+      bgv.preload = 'auto';
+      card.appendChild(bgv);
+      card.appendChild(el('div', 'rcbgscrim'));
+      try { var pr9 = bgv.play(); if (pr9 && pr9.catch) pr9.catch(function () {}); } catch (e9) {}
+    }
     var ringPick = '';
     (ROOM.members[r.id] || []).forEach(function (m) {
       if (ringPick) return;
@@ -2057,6 +2084,19 @@
       cx.type = 'button';
       cx.addEventListener('click', function () { ROOM.menu = null; roomsRender(); });
       menu.appendChild(cl); menu.appendChild(cx);
+      var bgr = el('div', 'rcbgpick');
+      var bgNone = el('button', 'bgchip' + (r.bg ? '' : ' on'), 'بدون');
+      bgNone.type = 'button';
+      bgNone.addEventListener('click', function (e10) { e10.stopPropagation(); roomSetBg(r.id, ''); });
+      bgr.appendChild(bgNone);
+      ROOM_BG.forEach(function (b) {
+        var chip = el('button', 'bgchip' + (r.bg === b.id ? ' on' : ''), b.name);
+        chip.type = 'button';
+        chip.style.setProperty('--bgc', b.c);
+        chip.addEventListener('click', function (e11) { e11.stopPropagation(); roomSetBg(r.id, b.id); });
+        bgr.appendChild(chip);
+      });
+      menu.appendChild(bgr);
       card.appendChild(menu);
     }
     return card;
@@ -2074,6 +2114,14 @@
     if (ROOM.open === id) { vMaybeStart(); roomPageRender(); }
   }
 
+  async function roomSetBg(id, bg) {
+    if (!state.session) return;
+    var r = await sb.from('rooms').update({ bg: bg || null }).eq('id', id).eq('owner_id', state.session.user.id);
+    if (r.error) { modFlash(r.error.message); return; }
+    ROOM.menu = null;
+    await roomsLoad();
+    roomsRender();
+  }
   async function roomClose(id) {
     ROOM.menu = null;
     if (!state.session) return;
@@ -5017,6 +5065,15 @@
       '.rrwrap{display:flex;flex-direction:column;gap:14px;padding:0 0 30px;min-height:calc(100vh - 110px)}',
       '.rrbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:rgba(20,17,16,.96);border-bottom:1px solid rgba(255,255,255,.12);border-radius:0;padding:10px 14px;width:100%;margin:0;flex:0 0 auto}',
       '.rrbar.fsbar{position:fixed;top:0;left:0;right:0;width:100%;z-index:140}',
+      '.rcmenu{flex-wrap:wrap;max-width:min(340px,86vw)}',
+      '.rcbgpick{display:flex;gap:6px;flex-wrap:wrap;width:100%;padding:4px 2px 0}',
+      '.bgchip{font:inherit;font-size:.72rem;font-weight:800;color:#f7f0ea;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);border-radius:999px;padding:5px 10px;cursor:pointer;position:relative;padding-inline-start:20px}',
+      '.bgchip::before{content:"";position:absolute;inset-inline-start:8px;top:50%;transform:translateY(-50%);width:8px;height:8px;border-radius:50%;background:var(--bgc,#888)}',
+      '.bgchip.on{background:linear-gradient(135deg,#ff6a1a,#ffb066);color:#1c0f08;border-color:transparent}',
+      '.bgchip.on::before{background:#1c0f08}',
+      '.rcard .rcbg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:inherit;z-index:0;pointer-events:none}',
+      '.rcard .rcbgscrim{position:absolute;inset:0;border-radius:inherit;z-index:1;pointer-events:none;background:linear-gradient(180deg,rgba(12,9,8,.5) 0%,rgba(12,9,8,.74) 55%,rgba(12,9,8,.9) 100%)}',
+      '.rcard.hasbg>*:not(.rcbg):not(.rcbgscrim){position:relative;z-index:2}',
       '@media(max-width:520px){.rgrid{grid-template-columns:1fr}.rcard{padding:16px}.rrbtn{width:52px;height:52px}}',
       '.rrbtn{width:56px;height:56px;border-radius:16px;border:1.5px solid rgba(255,255,255,.16);background:rgba(255,255,255,.06);color:#e8e0d8;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:22px}',
       '.rrbtn:hover{border-color:rgba(255,255,255,.28)}',
