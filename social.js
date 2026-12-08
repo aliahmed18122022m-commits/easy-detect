@@ -2833,10 +2833,20 @@
       r.setAttribute('width', '100'); r.setAttribute('height', '100');
       r.setAttribute('rx', '9');
     }
-    var top = svg.querySelector('.decoTop');
-    if (top) top.setAttribute('transform', 'translate(50 22) scale(0.9) translate(-50 0)');
+    // The art groups carry a CSS animation, and a computed CSS transform beats an
+    // SVG transform attribute, so the clamp has to live on a plain wrapper above them.
+    var NS = 'http://www.w3.org/2000/svg';
+    var wrapIt = function (node, tf) {
+      if (!node || !node.parentNode) return null;
+      var w = document.createElementNS(NS, 'g');
+      w.setAttribute('transform', tf);
+      node.parentNode.insertBefore(w, node);
+      w.appendChild(node);
+      return w;
+    };
+    wrapIt(svg.querySelector('.decoTop'), 'translate(50 22) scale(0.9) translate(-50 0)');
     var cg = svg.querySelectorAll('g[transform^="translate(3"],g[transform^="translate(97"]'), ci;
-    for (ci = 0; ci < cg.length; ci++) { cg[ci].setAttribute('transform', cg[ci].getAttribute('transform') + ' scale(0.88)'); }
+    for (ci = 0; ci < cg.length; ci++) { wrapIt(cg[ci], 'translate(50 46) scale(0.88) translate(-50 -46)'); }
     calmRoomDeco(svg);
     svg.classList.add('sqTile');
   }
