@@ -51,7 +51,7 @@
         .select('id,email,display_name,is_admin,avatar_url,bio,german_level,native_language,country,level_de,level_fr,level_es,hero_until,hero_ring,hero_deco,supporter')
         .eq('id', state.session.user.id)
         .maybeSingle();
-      if (res.data) { state.me = res.data; try { pbPaint(); repaintRings(); paintProfileDeco(25); } catch (e1) {} return; }
+      if (res.data) { state.me = res.data; try { pbPaint(); repaintRings(); paintProfileDeco(25); } catch (e1) {} try { renderPeople(); } catch (e2) {} return; }
       if (res.error) return;
       var email = state.session.user.email || null;
       var meta = (state.session.user.user_metadata || {});
