@@ -7902,8 +7902,30 @@
     try { pr = (typeof rrProfile === 'function' ? rrProfile(u) : null) || {}; } catch (e) {}
     return pr;
   }
-  function nmOf(u) { var p = person(u); return p.display_name || 'عضو'; }
-  function avOf(u) { var p = person(u); return p.avatar_url || null; }
+  function tileFor(u) { return document.querySelector('.rrtile[data-user="' + u + '"]'); }
+  function nmOf(u) {
+    if (u === me()) return displayName() || 'انت';
+    var t = tileFor(u);
+    if (t) {
+      var e = t.querySelector('.rrtname');
+      var tx = e ? (e.textContent || '').trim() : '';
+      if (tx && ['OWNER', 'MODERATOR', 'GUEST', 'MEMBER'].indexOf(tx) < 0) return tx;
+    }
+    var p = person(u);
+    if (p && p.display_name) return p.display_name;
+    var w = {};
+    try { w = (typeof roomWho === 'function' ? roomWho(u) : null) || {}; } catch (e2) {}
+    return w.display_name || 'عضو';
+  }
+  function avOf(u) {
+    var t = tileFor(u);
+    if (t) { var im = t.querySelector('.av img'); if (im) return im.getAttribute('src'); }
+    var p = person(u);
+    if (p && p.avatar_url) return p.avatar_url;
+    var w = {};
+    try { w = (typeof roomWho === 'function' ? roomWho(u) : null) || {}; } catch (e3) {}
+    return w.avatar_url || null;
+  }
 
   function css() {
     if (document.getElementById('rrFrCss')) return;
