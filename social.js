@@ -7894,7 +7894,11 @@
 /* ---- friends view + profile message box (self-contained, appended) ---- */
 (function () {
   var TAB = 'online', Q = '';
-  function me() { return state.session && state.session.user.id; }
+  function me() {
+    try { if (state.session && state.session.user && state.session.user.id) return state.session.user.id; } catch (e) {}
+    try { if (typeof SOC !== 'undefined' && SOC && SOC.me) return SOC.me.id || SOC.me.user_id || null; } catch (e) {}
+    return null;
+  }
   function person(u) {
     var arr = (typeof SOC !== 'undefined' && SOC && SOC.people) || [];
     for (var i = 0; i < arr.length; i++) { var p = arr[i]; if (p && (p.id === u || p.user_id === u)) return p; }
@@ -7904,6 +7908,8 @@
   }
   function tileFor(u) { return document.querySelector('.rrtile[data-user="' + u + '"]'); }
   function nmOf(u) {
+    var p = person(u);
+    if (p && p.display_name) return p.display_name;
     if (u === me()) return displayName() || 'انت';
     var t = tileFor(u);
     if (t) {
@@ -7911,17 +7917,15 @@
       var tx = e ? (e.textContent || '').trim() : '';
       if (tx && ['OWNER', 'MODERATOR', 'GUEST', 'MEMBER'].indexOf(tx) < 0) return tx;
     }
-    var p = person(u);
-    if (p && p.display_name) return p.display_name;
     var w = {};
     try { w = (typeof roomWho === 'function' ? roomWho(u) : null) || {}; } catch (e2) {}
     return w.display_name || 'عضو';
   }
   function avOf(u) {
-    var t = tileFor(u);
-    if (t) { var im = t.querySelector('.av img'); if (im) return im.getAttribute('src'); }
     var p = person(u);
     if (p && p.avatar_url) return p.avatar_url;
+    var t = tileFor(u);
+    if (t) { var im = t.querySelector('.av img'); if (im) return im.getAttribute('src'); }
     var w = {};
     try { w = (typeof roomWho === 'function' ? roomWho(u) : null) || {}; } catch (e3) {}
     return w.avatar_url || null;
