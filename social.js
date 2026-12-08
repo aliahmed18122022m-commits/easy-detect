@@ -5529,6 +5529,8 @@
       '.rrtile .rrtmic.off{opacity:.55}',
       '.rrtile .rrtgear{position:absolute;top:3px;inset-inline-end:5px;font-size:13px;z-index:5;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.7)}',
       '.rrtile.speak{outline:2px solid #ff7a2a;outline-offset:-2px;border-radius:12px}',
+      '.rrtile .av.admring::after{border-radius:8px!important;inset:-4px!important;border-width:2px!important}',
+      '.rrtile .av.admring>img{border-radius:8px!important}',
       '.rrtile .rrtag,.rrtile .rrtst{display:none!important}',
       '.rrside .rrchat{flex:1 1 auto;min-height:0;overflow:hidden!important;display:flex!important;flex-direction:column}',
       '.rrside .rrchat .rrchatmsgs{flex:1 1 auto!important;min-height:0;overflow-y:auto}',
