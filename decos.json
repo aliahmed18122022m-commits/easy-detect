@@ -1,0 +1,130 @@
+[
+  {
+    "id": "cap-blue",
+    "name": "كاب أزرق",
+    "cat": "boys",
+    "type": "cap",
+    "c1": "#1d4ed8",
+    "c2": "#a9c8ff"
+  },
+  {
+    "id": "star-gold",
+    "name": "نجوم ذهبية",
+    "cat": "boys",
+    "type": "star",
+    "c1": "#b8860b",
+    "c2": "#ffe9a8"
+  },
+  {
+    "id": "bolt-cyan",
+    "name": "برق سماوي",
+    "cat": "boys",
+    "type": "bolt",
+    "c1": "#0e7490",
+    "c2": "#b6f6ff"
+  },
+  {
+    "id": "ears-pink",
+    "name": "ودان قطة",
+    "cat": "girls",
+    "type": "ears",
+    "c1": "#be185d",
+    "c2": "#ffd0e4"
+  },
+  {
+    "id": "flower-rose",
+    "name": "ورد",
+    "cat": "girls",
+    "type": "flower",
+    "c1": "#9d174d",
+    "c2": "#ffc9dd"
+  },
+  {
+    "id": "crown-violet",
+    "name": "تاج بنفسجي",
+    "cat": "girls",
+    "type": "crown",
+    "c1": "#6d28d9",
+    "c2": "#ddd0ff"
+  },
+  {
+    "id": "heart-red",
+    "name": "قلوب",
+    "cat": "moms",
+    "type": "heart",
+    "c1": "#b91c1c",
+    "c2": "#ffc7c7"
+  },
+  {
+    "id": "ribbon-peach",
+    "name": "فيونكة",
+    "cat": "moms",
+    "type": "ribbon",
+    "c1": "#c2410c",
+    "c2": "#ffd9b8"
+  },
+  {
+    "id": "flower-emerald",
+    "name": "ورد أخضر",
+    "cat": "moms",
+    "type": "flower",
+    "c1": "#047857",
+    "c2": "#b8f5dc"
+  },
+  {
+    "id": "shield-red",
+    "name": "درع",
+    "cat": "heroes",
+    "type": "shield",
+    "c1": "#b91c1c",
+    "c2": "#ffd88a"
+  },
+  {
+    "id": "bolt-yellow",
+    "name": "برق أصفر",
+    "cat": "heroes",
+    "type": "bolt",
+    "c1": "#a16207",
+    "c2": "#fff3a8"
+  },
+  {
+    "id": "mask-purple",
+    "name": "قناع",
+    "cat": "heroes",
+    "type": "mask",
+    "c1": "#4c1d95",
+    "c2": "#d8c4ff"
+  },
+  {
+    "id": "star-silver",
+    "name": "نجوم فضية",
+    "cat": "heroes",
+    "type": "star",
+    "c1": "#5b6470",
+    "c2": "#f2f6fa"
+  },
+  {
+    "id": "ring-metal",
+    "name": "حلقة معدنية",
+    "cat": "rings",
+    "type": "metal",
+    "c1": "#6f7276",
+    "c2": "#f4f7fa"
+  },
+  {
+    "id": "ring-flame",
+    "name": "حلقة لهب",
+    "cat": "rings",
+    "type": "flame",
+    "c1": "#a63a08",
+    "c2": "#ffd27a"
+  },
+  {
+    "id": "ring-crystal",
+    "name": "حلقة كريستال",
+    "cat": "rings",
+    "type": "crystal",
+    "c1": "#274a8a",
+    "c2": "#cfe0ff"
+  }
+]
