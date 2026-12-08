@@ -420,13 +420,13 @@
     <a href="#/quiz" data-r="quiz">الاختبار</a>
     <a href="#/progress" data-r="progress">تقدمي</a>
     <a href="#/assistant" data-r="assistant">المساعد</a>
-    <a href="#/community" data-r="community">المجتمع</a>
     <a href="#/admin" data-r="admin" id="navAdmin" hidden style="display:none">الأدمن</a>
+    <a href="#/intro" data-r="intro">نبذة</a>
   </div>
 </nav>
 
 <main>
-<div class="page on" data-route="home">
+<div class="page on" data-route="intro">
 <section id="hero">
   <div class="wrap">
     <span class="kicker rv" style="--i:0">A1 · كلمات من دفترك</span>
@@ -1589,13 +1589,13 @@ $('#reset').addEventListener('click', () => {
   save(); renderOverview(); renderWeak(); renderQuizMeta();
 });
 
-const ROUTES = ['home', 'words', 'topics', 'basics', 'alphabet', 'verbs', 'grammar', 'quiz', 'assistant', 'progress', 'community', 'admin'];
+const ROUTES = ['home', 'words', 'topics', 'basics', 'alphabet', 'verbs', 'grammar', 'quiz', 'assistant', 'progress', 'intro', 'admin'];
 const pages = [...document.querySelectorAll('.page')];
 const navLinks = [...document.querySelectorAll('#nav a')];
 function route(){
   let r = (location.hash || '').replace(/^#\/?/, '').trim();
   if (!ROUTES.includes(r)) r = 'home';
-  pages.forEach(p => p.classList.toggle('on', p.dataset.route === r));
+  if (pages.some(p => p.dataset.route === r)) pages.forEach(p => p.classList.toggle('on', p.dataset.route === r));
   navLinks.forEach(a => a.classList.toggle('active', a.dataset.r === r));
   window.scrollTo(0, 0);
   if (r === 'quiz' && !quiz.cur) newQuestion();
@@ -1617,6 +1617,6 @@ window.__DQ = { newQuestion, answer, pool, store: () => store, speak };
 </script>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script>window.DG_BUILD='2512081750';document.write('<scr' + 'ipt src="social.js?v=' + (window.DG_BUILD==='__BUILD__'?Date.now():window.DG_BUILD) + '"><\/scr' + 'ipt>');</script>
+<script>window.DG_BUILD='2512081760';document.write('<scr' + 'ipt src="social.js?v=' + (window.DG_BUILD==='__BUILD__'?Date.now():window.DG_BUILD) + '"><\/scr' + 'ipt>');</script>
 </body>
   </html>
