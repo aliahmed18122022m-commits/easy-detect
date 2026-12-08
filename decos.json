@@ -104,6 +104,14 @@
     "c2": "#f2f6fa"
   },
   {
+    "id": "ring-admin",
+    "name": "حلقة الأدمن",
+    "cat": "rings",
+    "type": "seg",
+    "c1": "#7f1d1d",
+    "c2": "#ff8a8a"
+  },
+  {
     "id": "ring-metal",
     "name": "حلقة معدنية",
     "cat": "rings",
