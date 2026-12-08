@@ -2302,6 +2302,12 @@
       out += '</g>';
       return out;
     }
+    if (t.type === 'seg') {
+      out += '<g class="decoGlow"><circle cx="50" cy="50" r="45" fill="none" stroke="' + t.c2 + '" stroke-width="6" opacity=".4" filter="url(#' + k + 'b)"/></g>';
+      out += '<g class="rgSpin"><circle cx="50" cy="50" r="45" fill="none" stroke="url(#' + k + 'm)" stroke-width="4" stroke-linecap="round" stroke-dasharray="14 9" pathLength="100"/></g>';
+      out += '<g class="rgSpinRev"><circle cx="50" cy="50" r="37" fill="none" stroke="' + t.c2 + '" stroke-width="2" stroke-linecap="round" stroke-dasharray="7 16" pathLength="100" opacity=".9"/></g>';
+      return out;
+    }
     if (t.type === 'crystal') {
       out += '<g class="decoGlow"><circle cx="50" cy="50" r="45" fill="none" stroke="' + t.c2 + '" stroke-width="5" opacity=".4" filter="url(#' + k + 'b)"/></g>';
       out += '<g class="rgSpinSlow">';
@@ -2364,6 +2370,7 @@
     if (!svg) return;
     elm.classList.add('heroring');
     elm.classList.add('decod');
+    elm.classList.remove('admring');
     elm.appendChild(svg);
   }
 
@@ -2396,14 +2403,6 @@
         ? ((en ? 'You are a hero until ' : 'انت هيرو لحد ') + new Date(h.until).toLocaleDateString('ar-EG'))
         : (en ? 'You are not a hero yet.' : 'انت مش هيرو دلوقتي.'))));
     if (h.hero) {
-      var tabs = el('div', 'decoTabs');
-      DECO_CATS.forEach(function (c) {
-        var tb = el('button', 'decoTab' + (DECO_UI.cat === c.id ? ' on' : ''), c.name);
-        tb.type = 'button';
-        tb.addEventListener('click', function () { DECO_UI.cat = c.id; heroPanel(); });
-        tabs.appendChild(tb);
-      });
-      bx.appendChild(tabs);
       var gal = el('div', 'decoGal');
       var noneSw = el('button', 'decoSw decoNone' + (!h.ring ? ' on' : ''));
       noneSw.type = 'button';
@@ -2415,7 +2414,7 @@
         else if (r && r.error) modFlash(r.error.message);
       });
       gal.appendChild(noneSw);
-      (RINGS.length ? RINGS : []).filter(function (d) { return d.cat === DECO_UI.cat; }).forEach(function (dg) {
+      (RINGS.length ? RINGS : []).forEach(function (dg) {
         var sw = el('button', 'decoSw' + (dg.id === h.ring ? ' on' : ''));
         sw.type = 'button';
         sw.title = dg.name;
