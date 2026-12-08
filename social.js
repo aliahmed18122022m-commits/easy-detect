@@ -5323,11 +5323,11 @@
     rrStartClock();
     if (!V.startAt) V.startAt = Date.now();
     try {
-      var rr = await sb.from('rooms_public').select('id,owner_id,title,language,level,capacity,kind,created_at,members,owner_name,empty_since,keep_alive').eq('id', id).maybeSingle();
-      if (rr && rr.data) ROOM.openRoom = rr.data;
+      sb.from('rooms_public').select('id,owner_id,title,language,level,capacity,kind,created_at,members,owner_name,empty_since,keep_alive').eq('id', id).maybeSingle().then(function (rr2) {
+        if (rr2 && rr2.data && ROOM.open === id) { ROOM.openRoom = rr2.data; try { roomPageRender(); } catch (eR) {} }
+      }).catch(function () {});
     } catch (e) {}
     roomsRender();
-    await roomsLoad();
     var res = await roomEnter(id);
     if (res && res.error && !state.session) { ROOM.view = 'grid'; ROOM.open = null; return; }
     if (res && res.error) {
