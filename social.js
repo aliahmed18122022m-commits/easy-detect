@@ -1001,6 +1001,7 @@
   function stEn() { return I18N.lang === 'en'; }
   function stAge(iso) {
     var m = Math.max(0, Math.round((Date.now() - Date.parse(iso)) / 60000));
+    if (m < 1) return stEn() ? 'just now' : 'دلوقتي';
     if (m < 60) return stEn() ? (m + 'm ago') : ('قبل ' + m + ' د');
     var h = Math.round(m / 60);
     return stEn() ? (h + 'h ago') : ('قبل ' + h + ' س');
