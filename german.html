@@ -737,7 +737,8 @@
 .decoTabs{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin:10px 0 6px}
 .decoTab{font:inherit;font-size:12px;padding:6px 12px;border-radius:999px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.05);color:#eee;cursor:pointer}
 .decoTab.on{background:#ff6a1a;border-color:#ff6a1a;color:#1a1208;font-weight:700}
-.decoGal{display:grid;grid-template-columns:repeat(3,64px);gap:10px;justify-content:center;margin:8px 0}
+.decoGal{display:grid;grid-template-columns:repeat(auto-fill,minmax(72px,1fr));gap:12px;justify-content:center;margin:10px 0;max-height:52vh;overflow:auto;padding:4px}
+#heroPanel .adbox{max-width:min(780px,94vw);width:min(780px,94vw);max-height:88vh;overflow:auto}
 .decoSw{width:64px;height:64px;border-radius:16px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.04);position:relative;cursor:pointer;padding:0;overflow:hidden}
 .decoSw.on{border-color:#ff6a1a;box-shadow:0 0 0 2px rgba(255,106,26,.4)}
 .decoNone{display:flex;align-items:center;justify-content:center;font:inherit;font-size:12px;color:#a99c93;background:rgba(255,255,255,.03)}
@@ -1604,6 +1605,6 @@ window.__DQ = { newQuestion, answer, pool, store: () => store, speak };
 </script>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script>window.DG_BUILD='2512081612';document.write('<scr' + 'ipt src="social.js?v=' + (window.DG_BUILD==='__BUILD__'?Date.now():window.DG_BUILD) + '"><\/scr' + 'ipt>');</script>
+<script>window.DG_BUILD='2512081628';document.write('<scr' + 'ipt src="social.js?v=' + (window.DG_BUILD==='__BUILD__'?Date.now():window.DG_BUILD) + '"><\/scr' + 'ipt>');</script>
 </body>
   </html>
