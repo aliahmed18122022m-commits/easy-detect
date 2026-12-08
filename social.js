@@ -5014,9 +5014,9 @@
         } else {
           t.appendChild(socAvatar(prof.avatar_url, isMe ? (displayName() || 'انت') : prof.display_name, false, id, true));
         }
-        t.appendChild(el('div', 'rrtname', isMe ? 'انت' : (prof.display_name || 'عضو')));
         var rtag = rrRoleTag(id);
-        if (rtag) t.appendChild(el('span', 'rrtag' + rtag.c, rtag.t));
+        t.appendChild(el('div', 'rrtname', rtag ? rtag.t : (isMe ? 'انت' : (prof.display_name || 'عضو'))));
+        if (rtag) t.classList.add('hasrole');
         var stt = '';
         if (voice) {
           if (isMe ? V.muted : !!(row && row.muted)) stt = 'المايك مكتوم';
@@ -5024,7 +5024,9 @@
         } else {
           stt = 'في الغرفة';
         }
-        t.appendChild(el('div', 'rrtst', stt));
+        var mutedNow = isMe ? !!V.muted : !!(row && row.muted);
+        t.appendChild(el('div', 'rrtmic' + (mutedNow ? ' off' : ''), mutedNow ? '\uD83D\uDD07' : '\uD83C\uDFA4'));
+        if (room && String(room.owner_id) === String(id)) t.appendChild(el('div', 'rrtgear', '\u2699'));
         if (rcMuted(id)) t.classList.add('rmuted');
         t.addEventListener('click', function () { memberCard(id); });
         tiles.appendChild(t);
@@ -5516,7 +5518,16 @@
       '.rrmain{display:flex;flex-direction:column;justify-content:flex-start!important;align-self:start!important;gap:10px;min-width:0;grid-column:1!important;grid-row:1!important;order:0}',
       '.rrside{position:sticky!important;top:56px;height:calc(100vh - 96px)!important;display:flex!important;flex-direction:column;gap:8px;grid-column:2!important;grid-row:1!important;order:1;min-width:0}',
       '.rrtiles{display:flex!important;flex-wrap:nowrap!important;overflow-x:auto!important;overflow-y:hidden;gap:8px;padding:2px 2px 6px;scrollbar-width:thin}',
-      '.rrtiles>*{flex:0 0 96px!important;width:96px!important;min-width:96px!important;max-width:96px!important}',
+      '.rrtiles>*{flex:0 0 112px!important;width:112px!important;min-width:112px!important;max-width:112px!important;height:112px!important}',
+      '.rrtile{position:relative!important;overflow:hidden;border-radius:12px;background:#160f0c;border:1px solid rgba(255,255,255,.10);padding:0!important;display:block!important}',
+      '.rrtile .av,.rrtile .rrtvid{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;border-radius:12px!important;font-size:34px!important;line-height:112px;text-align:center}',
+      '.rrtile .rrtname{position:absolute;left:0;right:0;bottom:0;height:24px;line-height:24px;background:#ff7a2a;color:#1a0f08;font-size:11px;font-weight:800;text-align:center;z-index:4;border-radius:0 0 11px 11px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;padding:0 4px}',
+      '.rrtile.hasrole .rrtname{background:#2f6bff;color:#fff}',
+      '.rrtile .rrtmic{position:absolute;top:4px;inset-inline-start:5px;font-size:12px;z-index:5;filter:drop-shadow(0 1px 2px rgba(0,0,0,.6));opacity:.95}',
+      '.rrtile .rrtmic.off{opacity:.55}',
+      '.rrtile .rrtgear{position:absolute;top:3px;inset-inline-end:5px;font-size:13px;z-index:5;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.7)}',
+      '.rrtile.speak{outline:2px solid #ff7a2a;outline-offset:-2px;border-radius:12px}',
+      '.rrtile .rrtag,.rrtile .rrtst{display:none!important}',
       '.rrside .rrchat{flex:1 1 auto;min-height:0;overflow:hidden!important;display:flex!important;flex-direction:column}',
       '.rrside .rrchat .rrchatmsgs{flex:1 1 auto!important;min-height:0;overflow-y:auto}',
       '.rrside .rrchat .rrcompose{flex:0 0 auto!important;margin-top:auto!important;order:3!important}',
