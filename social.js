@@ -1239,6 +1239,12 @@
       '.dmb.them{background:rgba(255,255,255,.06);color:#eee;align-self:flex-start;border-bottom-right-radius:4px}',
       '.dmb.me{background:linear-gradient(180deg,#ff8a3d,#ff6a1a);color:#1a0d05;align-self:flex-end;border-bottom-left-radius:4px}',
       '.dmb time{display:block;font-size:10px;opacity:.65;margin-top:3px}',
+      '.dmb .modact{display:flex;gap:6px;justify-content:flex-end;margin-top:5px}',
+      '.dmb .modbtn{font:inherit;font-size:10px;font-weight:800;line-height:1;padding:4px 7px;border-radius:8px;border:1px solid rgba(255,255,255,.18);background:rgba(0,0,0,.25);color:#f3e8de;cursor:pointer}',
+      '.dmb.me .modbtn{border-color:rgba(0,0,0,.22);background:rgba(0,0,0,.16);color:#1a0d05}',
+      '.dmb .modbtn.arm{border-color:#ff6a1a;background:rgba(255,106,26,.25);color:#ffb066}',
+      '.dmb .modbtn:disabled{opacity:.5}',
+      '.pnote.modflash{background:rgba(255,106,26,.16);border:1px solid rgba(255,106,26,.4);color:#ffd0ac}',
       '.dmcompose{display:flex;gap:8px;padding-top:8px;border-top:1px solid rgba(255,255,255,.08);flex:0 0 auto;position:relative;z-index:3;background:#141110}',
       '.dmcompose textarea{flex:1;font:inherit;font-size:14px;padding:10px;border-radius:12px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);color:#fff;resize:none;max-height:110px}',
       '.dmcompose button{font:inherit;font-weight:700;padding:0 16px;border-radius:12px;border:none;background:var(--accent,#ff6a1a);color:#1a0d05;cursor:pointer}',
@@ -2012,6 +2018,51 @@
     });
   }
 
+  function rrChatRebuild() {
+    var cm = document.getElementById('rrChatMsgs');
+    if (cm) { cm.innerHTML = ''; cm.setAttribute('data-count', '0'); }
+    try { roomPageRender(); } catch (e) {}
+  }
+
+  function modFlash(txt) {
+    try {
+      var cm = document.getElementById('rrChatMsgs');
+      if (!cm) return;
+      var n = el('div', 'pnote modflash', txt);
+      cm.appendChild(n);
+      cm.scrollTop = cm.scrollHeight;
+      setTimeout(function () { if (n.parentElement) n.parentElement.removeChild(n); }, 3200);
+    } catch (e) {}
+  }
+
+  async function modDelMsg(id) {
+    if (!sb || !state.session) return;
+    try {
+      var r = await sb.from('room_messages').delete().eq('id', id).select('id');
+      if (r.error) { modFlash((pbEn() ? 'Could not delete: ' : 'مش عارف أحذف: ') + r.error.message); return; }
+      if (!r.data || !r.data.length) { modFlash(pbEn() ? 'Not allowed to delete this message' : 'مش مسموح لك تحذف الرسالة دي'); return; }
+      ROOM.msgs = ROOM.msgs.filter(function (x) { return String(x.id) !== String(id); });
+      rrChatRebuild();
+      modFlash(pbEn() ? 'Message deleted' : 'الرسالة اتحذفت');
+    } catch (e) { modFlash(String(e)); }
+  }
+
+  async function modReport(m) {
+    if (!sb || !state.session) return;
+    try {
+      var r = await sb.from('reports').insert({
+        reporter: state.session.user.id,
+        target_user: m.user_id,
+        room_id: ROOM.open,
+        message_id: m.id,
+        kind: 'room_msg',
+        snippet: String(m.body || '').slice(0, 400)
+      });
+      if (r.error) { modFlash((pbEn() ? 'Report failed: ' : 'البلاغ مطلعش: ') + r.error.message); return; }
+      modFlash(pbEn() ? 'Report sent to the admin' : 'البلاغ وصل للأدمن');
+    } catch (e) { modFlash(String(e)); }
+  }
+
   function roomUnsubscribe() {
     if (ROOM.chan) { try { sb.removeChannel(ROOM.chan); } catch (e) {} ROOM.chan = null; }
   }
@@ -2042,6 +2093,13 @@
       })
       .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'rooms', filter: 'id=eq.' + rid }, function (payload) {
         rrApplyRoom(payload.new);
+      })
+      .on('postgres_changes', { event: 'DELETE', schema: 'public', table: 'room_messages' }, function (payload) {
+        var old = payload.old || {};
+        if (!old.id) return;
+        var before = ROOM.msgs.length;
+        ROOM.msgs = ROOM.msgs.filter(function (x) { return String(x.id) !== String(old.id); });
+        if (ROOM.msgs.length !== before) { try { rrChatRebuild(); } catch (e) {} }
       })
       .subscribe();
   }
@@ -3825,6 +3883,50 @@
         }
         b.appendChild(document.createTextNode(m.body));
         b.appendChild(el('time', null, fmtTime(m.created_at)));
+        var mrole = rrMyRole();
+        var canDel = (m.user_id === me) || mrole === 'owner' || mrole === 'moderator' || !!(state.me && state.me.is_admin);
+        if (canDel || m.user_id !== me) {
+          var mact = el('div', 'modact');
+          if (canDel) {
+            var dbtn = el('button', 'modbtn', '✕');
+            dbtn.type = 'button';
+            dbtn.title = pbEn() ? 'Delete message' : 'احذف الرسالة';
+            dbtn.addEventListener('click', (function (mm, bt) {
+              return function (ev) {
+                ev.stopPropagation();
+                if (bt.getAttribute('data-armed') !== '1') {
+                  bt.setAttribute('data-armed', '1');
+                  bt.classList.add('arm');
+                  bt.textContent = pbEn() ? 'sure?' : 'متأكد؟';
+                  return;
+                }
+                bt.disabled = true;
+                modDelMsg(mm.id);
+              };
+            })(m, dbtn));
+            mact.appendChild(dbtn);
+          }
+          if (m.user_id !== me) {
+            var rbtn = el('button', 'modbtn', '⚑');
+            rbtn.type = 'button';
+            rbtn.title = pbEn() ? 'Report to admin' : 'بلّغ الأدمن';
+            rbtn.addEventListener('click', (function (mm, bt) {
+              return function (ev) {
+                ev.stopPropagation();
+                if (bt.getAttribute('data-armed') !== '1') {
+                  bt.setAttribute('data-armed', '1');
+                  bt.classList.add('arm');
+                  bt.textContent = pbEn() ? 'report?' : 'بلّغ؟';
+                  return;
+                }
+                bt.disabled = true;
+                modReport(mm);
+              };
+            })(m, rbtn));
+            mact.appendChild(rbtn);
+          }
+          b.appendChild(mact);
+        }
         cm.appendChild(b);
       }
       if (!ROOM.msgs.length && !cm.querySelector('.pnote')) cm.appendChild(roomNote('لسه مفيش كلام. ابدأ انت.'));
@@ -5582,7 +5684,7 @@
     head.appendChild(x);
     box.appendChild(head);
     var tabs = el('div', 'aptabs');
-    [['rooms', pbEn() ? 'Rooms' : 'الغرف'], ['accs', pbEn() ? 'Accounts' : 'الحسابات']].forEach(function (t) {
+    [['rooms', pbEn() ? 'Rooms' : 'الغرف'], ['accs', pbEn() ? 'Accounts' : 'الحسابات'], ['reps', pbEn() ? 'Reports' : 'البلاغات']].forEach(function (t) {
       var b = el('button', 'aptab', t[1]);
       b.type = 'button';
       b.setAttribute('data-aptab', t[0]);
@@ -5629,6 +5731,13 @@
       ((bn.data) || []).forEach(function (b) { AP.bans[b.user_id] = b; });
       if (bn.error) errs.bansErr = bn.error.message;
     } catch (e) { errs.bansErr = String(e); }
+    try {
+      var rp = await sb.from('reports')
+        .select('id,reporter,target_user,room_id,message_id,kind,snippet,status,created_at')
+        .order('created_at', { ascending: false }).limit(200);
+      AP.reps = (rp.data) || [];
+      if (rp.error) errs.repsErr = rp.error.message;
+    } catch (e) { errs.repsErr = String(e); }
     AP.errs = errs;
     admRender();
     apStat(errs.roomsErr || errs.profsErr || errs.bansErr || '');
@@ -5661,7 +5770,47 @@
     if (!w) return;
     w.innerHTML = '';
     var q = (AP.q || '').toLowerCase();
-    if (AP.tab === 'rooms') apRooms(w, q); else apAccs(w, q);
+    if (AP.tab === 'rooms') apRooms(w, q); else if (AP.tab === 'reps') apReports(w, q); else apAccs(w, q);
+  }
+
+  function apReports(w, q) {
+    var list = (AP.reps || []).filter(function (r) {
+      if (!q) return true;
+      return ((r.snippet || '') + ' ' + (r.kind || '') + ' #' + r.id).toLowerCase().indexOf(q) >= 0;
+    });
+    if (!list.length) { w.appendChild(el('div', 'apempty', pbEn() ? 'No reports' : 'مفيش بلاغات')); return; }
+    list.forEach(function (r) {
+      var item = el('div', 'apitem');
+      var row = el('div', 'aprow');
+      var who = el('div', 'apwho');
+      who.appendChild(el('div', 'apnm', (r.status === 'open' ? (pbEn() ? 'Open · #' : 'مفتوح · #') : (pbEn() ? 'Closed · #' : 'مقفول · #')) + r.id));
+      who.appendChild(el('div', 'apmini', (pbEn() ? 'from ' : 'من ') + apName(r.reporter) + (r.target_user ? (pbEn() ? ' · about ' : ' · عن ') + apName(r.target_user) : '') + (r.room_id ? ' · #' + r.room_id : '')));
+      if (r.snippet) who.appendChild(el('div', 'apmini', '«' + String(r.snippet).slice(0, 160) + '»'));
+      row.appendChild(who);
+      if (r.status === 'open') {
+        var acts = el('div', 'apacts');
+        var bd = el('button', 'apbtn dan', pbEn() ? 'Delete msg' : 'حذف الرسالة');
+        bd.type = 'button';
+        bd.addEventListener('click', async function () {
+          bd.disabled = true;
+          if (r.message_id) { try { await sb.from('room_messages').delete().eq('id', r.message_id); } catch (e) {} }
+          try { await sb.from('reports').update({ status: 'closed' }).eq('id', r.id); } catch (e) {}
+          admLoad();
+        });
+        acts.appendChild(bd);
+        var bk = el('button', 'apbtn', pbEn() ? 'Dismiss' : 'تجاهل');
+        bk.type = 'button';
+        bk.addEventListener('click', async function () {
+          bk.disabled = true;
+          try { await sb.from('reports').update({ status: 'closed' }).eq('id', r.id); } catch (e) {}
+          admLoad();
+        });
+        acts.appendChild(bk);
+        row.appendChild(acts);
+      }
+      item.appendChild(row);
+      w.appendChild(item);
+    });
   }
 
   function apRooms(w, q) {
