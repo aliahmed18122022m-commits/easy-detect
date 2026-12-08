@@ -2345,7 +2345,7 @@
   }
 
   function buildRingSvg(t, hero) { return buildDecoSvg(t, hero); }
-  function paintHeroRing(elm, uid) {
+  function paintHeroRing(elm, uid, ringsOnly) {
     if (!elm || !uid) return;
     elm.setAttribute('data-hero-uid', String(uid));
     var h = heroInfo(uid);
@@ -2365,6 +2365,12 @@
       return;
     }
     if (!RINGS.length) { try { ringsLoad().then(function () { repaintRings(); }); } catch (e0) {} return; }
+    var dsel = ringTint(h.ring);
+    if (ringsOnly && (!dsel || dsel.cat !== 'rings')) {
+      if (old && old.parentNode) old.parentNode.removeChild(old);
+      elm.classList.remove('heroring'); elm.classList.remove('decod');
+      return;
+    }
     if (old && old.parentNode) old.parentNode.removeChild(old);
     var svg = buildDecoSvg(ringTint(h.ring), true);
     if (!svg) return;
@@ -2378,7 +2384,7 @@
     var av = document.getElementById('pbAv');
     if (!av || !state.me) { if (tries > 0) setTimeout(function () { paintProfileDeco(tries - 1); }, 500); return; }
     if (!RINGS.length) { try { ringsLoad(); } catch (e3) {} }
-    paintHeroRing(av, state.me.id);
+    paintHeroRing(av, state.me.id, true);
     var want = (state.me.hero_ring || '').trim();
     if (want && !av.querySelector('.decoSvg') && tries > 0) setTimeout(function () { paintProfileDeco(tries - 1); }, 500);
   }
@@ -5926,7 +5932,8 @@
       '#profBar{position:sticky;top:0;z-index:90;background:rgba(16,13,12,.9);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid rgba(255,255,255,.09)}',
       '#profBar .pbin{max-width:940px;margin:0 auto;padding:12px 16px;display:flex;align-items:center;gap:10px}',
       '#profBar .pbav.decod{overflow:visible;border-radius:26%;border-color:transparent}',
-      '#profBar .pbav{width:32px;height:32px;border-radius:50%;overflow:hidden;border:1.5px solid rgba(255,106,26,.6);background:#241a14;color:#f7f0ea;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:.9rem;cursor:pointer;flex:0 0 auto;padding:0;line-height:1}',
+      '#heroPanel{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:14px;overflow:auto;z-index:9999}',
+      '#profBar .pbav{position:relative;width:32px;height:32px;border-radius:50%;overflow:hidden;border:1.5px solid rgba(255,106,26,.6);background:#241a14;color:#f7f0ea;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:.9rem;cursor:pointer;flex:0 0 auto;padding:0;line-height:1}',
       '#profBar .pbav img{width:100%;height:100%;object-fit:cover;display:block}',
       '#profBar .pbwho{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;justify-content:center}',
       '#profBar .pbname{font-weight:700;font-size:.86rem;color:#f7f0ea;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.25}',
@@ -5958,7 +5965,7 @@
     av.classList.toggle('admring', !!(state.me && state.me.is_admin));
     try {
       var hm = signed ? heroMine() : null;
-      if (hm && hm.hero && state.me) { av.style.background = ''; paintHeroRing(av, state.me.id); }
+      if (hm && hm.hero && state.me) { av.style.background = ''; paintHeroRing(av, state.me.id, true); }
       else {
         av.classList.remove('heroring'); av.style.background = '';
         var oldsvg = av.querySelector('.heroSvg'); if (oldsvg) oldsvg.remove();
