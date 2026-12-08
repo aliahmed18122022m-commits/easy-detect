@@ -2568,7 +2568,7 @@
     }
     if (t.type === 'dash') {
       out += '<g class="decoGlow"><circle cx="50" cy="50" r="45" fill="none" stroke="' + t.c2 + '" stroke-width="6" opacity=".35" filter="url(#' + k + 'b)"/></g>';
-      out += '<g class="rgSpin" style="animation-duration:4s"><circle cx="50" cy="50" r="45" fill="none" stroke="' + t.c1 + '" stroke-width="3" stroke-dasharray="9 6" pathLength="100"/></g>';
+      out += '<g class="rgSpin" style="animation-duration:calc(4s * var(--dgspd,1))"><circle cx="50" cy="50" r="45" fill="none" stroke="' + t.c1 + '" stroke-width="3" stroke-dasharray="9 6" pathLength="100"/></g>';
       out += '<circle cx="50" cy="50" r="45" fill="none" stroke="' + t.c1 + '" stroke-width="1" opacity=".3"/>';
       return out;
     }
@@ -2600,7 +2600,7 @@
     }
     if (t.type === 'spiral') {
       out += '<g class="decoGlow"><circle cx="50" cy="50" r="45" fill="none" stroke="' + t.c2 + '" stroke-width="6" opacity=".3" filter="url(#' + k + 'b)"/></g>';
-      out += '<g class="rgSpin" style="animation-duration:6s"><path d="M50 5 A45 45 0 0 1 95 50 A45 45 0 0 1 50 95 A45 45 0 0 1 5 50 A45 45 0 0 1 50 5 A38 38 0 0 0 12 50" fill="none" stroke="url(#' + k + 'm)" stroke-width="3.6" stroke-linecap="round"/></g>';
+      out += '<g class="rgSpin" style="animation-duration:calc(6s * var(--dgspd,1))"><path d="M50 5 A45 45 0 0 1 95 50 A45 45 0 0 1 50 95 A45 45 0 0 1 5 50 A45 45 0 0 1 50 5 A38 38 0 0 0 12 50" fill="none" stroke="url(#' + k + 'm)" stroke-width="3.6" stroke-linecap="round"/></g>';
       out += '<g class="rgSpinRev"><circle cx="50" cy="50" r="41" fill="none" stroke="' + t.c2 + '" stroke-width="1.8" stroke-dasharray="3 9" pathLength="100"/></g>';
       return out;
     }
@@ -2721,6 +2721,7 @@
     var svg = buildDecoSvg(d, false);
     if (!svg) return;
     svg.classList.add('insideDeco');
+    svg.setAttribute('viewBox', '-14 -14 128 128');
     elm.classList.add('heroring');
     elm.classList.add('decod');
     elm.classList.add('decfr');
