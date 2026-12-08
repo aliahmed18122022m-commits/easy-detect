@@ -2835,7 +2835,25 @@
     }
     var top = svg.querySelector('.decoTop');
     if (top) top.setAttribute('transform', 'translate(0 16)');
+    calmRoomDeco(svg);
     svg.classList.add('sqTile');
+  }
+
+  // Inside a room the same design has to move at about half the outside speed and
+  // without bounce: a wall of tiles at full speed is unreadable.
+  function calmRoomDeco(svg) {
+    var kids = svg.querySelectorAll('*'), i, el, cs, d, dl;
+    for (i = 0; i < kids.length; i++) {
+      el = kids[i];
+      try { cs = getComputedStyle(el); } catch (e0) { continue; }
+      if (!cs || !cs.animationName || cs.animationName === 'none') continue;
+      d = parseFloat(cs.animationDuration) || 0;
+      dl = parseFloat(cs.animationDelay) || 0;
+      if (d) el.style.animationDuration = (d * 2).toFixed(2) + 's';
+      if (dl) el.style.animationDelay = (dl * 2).toFixed(2) + 's';
+      el.style.animationTimingFunction = 'ease-in-out';
+      el.style.animationDirection = 'alternate';
+    }
   }
 
   function paintInsideDeco(elm, uid) {
@@ -5576,6 +5594,7 @@
       '.rrtile.speak{outline:2px solid #ff7a2a;outline-offset:-2px;border-radius:12px}',
       '.rrtile .av.admring::after{border-radius:8px!important;inset:-4px!important;border-width:2px!important}',
       '.rrtile .av .decoSvg{display:block!important;inset:auto!important;top:-6px!important;left:-12px!important;width:112px!important;height:112px!important;pointer-events:none;z-index:2}',
+      '.rrtile .av .decoSvg *{animation-timing-function:ease-in-out!important}',
       '.rrtile .av.heroring,.rrtile .av.decod{box-shadow:none}',
       '.rrtile .av.admring>img{border-radius:8px!important}',
       '.rrtile .rrtag,.rrtile .rrtst{display:none!important}',
