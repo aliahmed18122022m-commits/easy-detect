@@ -7751,6 +7751,8 @@
         + '#rrPeople{display:flex;flex-direction:column;gap:6px;overflow-y:auto;flex:1 1 auto;min-height:0}'
         + '#rrPeople .rrprow{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);font-size:13px;color:#eee5dd}'
         + '#rrPeople .rrpdot{width:8px;height:8px;border-radius:50%;background:#3ddc84;flex:0 0 auto}'
+        + '#rrPeople .rrpname{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}'
+        + '#rrPeople .rrprow .av{width:26px;height:26px;border-radius:50%;flex:0 0 auto}'
         + '#rrPeople .rrpempty{color:#9d9188}'
         + '@media (prefers-reduced-motion: reduce){#rrSide .rrtiles,#rrSide .rrchat{transition:none!important}}';
       document.head.appendChild(st);
@@ -7761,14 +7763,23 @@
       var people = document.getElementById('rrPeople');
       if (!people) { people = document.createElement('div'); people.id = 'rrPeople'; side.appendChild(people); }
       if (vw === 'people') {
-        var names = document.querySelectorAll('.rrtile .rrtname, .rrtile .rrname');
-        var seen = {}, rows = '';
-        for (var n = 0; n < names.length; n++) {
-          var nm = (names[n].textContent || '').trim();
-          if (!nm || seen[nm]) continue; seen[nm] = 1;
-          rows += '<div class="rrprow"><span class="rrpdot"></span><span class="rrpname">' + nm.replace(/[<>&]/g, '') + '</span></div>';
+        var tilesEl = side.querySelectorAll('.rrtile[data-user]');
+        var seen = {}, built = [];
+        for (var n = 0; n < tilesEl.length; n++) {
+          var uid = tilesEl[n].getAttribute('data-user');
+          if (!uid || seen[uid]) continue; seen[uid] = 1;
+          var pr = {};
+          try { pr = (typeof rrProfile === 'function' ? rrProfile(uid) : null) || {}; } catch (e2) {}
+          var nm = uid === (state.me && state.me.id) ? (displayName() || 'انت') : (pr.display_name || 'عضو');
+          var row = document.createElement('div'); row.className = 'rrprow';
+          try { row.appendChild(socAvatar(pr.avatar_url, nm, false, uid, true)); } catch (e3) {}
+          var nmEl = document.createElement('span'); nmEl.className = 'rrpname'; nmEl.textContent = nm; row.appendChild(nmEl);
+          var dotEl = document.createElement('span'); dotEl.className = 'rrpdot'; row.appendChild(dotEl);
+          built.push(row);
         }
-        people.innerHTML = rows || '<div class="rrprow rrpempty">مفيش حد في الغرفة غيرك</div>';
+        people.innerHTML = '';
+        if (!built.length) { people.innerHTML = '<div class="rrprow rrpempty">مفيش حد في الغرفة غيرك</div>'; }
+        for (var q2 = 0; q2 < built.length; q2++) people.appendChild(built[q2]);
       }
       var tiles = people;
       var show = vw === 'people' ? tiles : chat, hide = vw === 'people' ? chat : tiles;
