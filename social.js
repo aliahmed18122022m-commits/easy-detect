@@ -4321,7 +4321,7 @@
           if (rr && rr.error) { rcStat('السيرفر رفض: ' + rr.error.message); return; }
           var until = rr.data || null;
           var prevH = HERO.info[String(uid)] || {};
-          HERO.info[String(uid)] = { until: until, ring: prevH.ring || 'ring-metal', deco: prevH.deco || '', hero: true, supporter: !!prevH.supporter, admin: !!prevH.admin };
+          HERO.info[String(uid)] = { until: until, ring: prevH.ring || 'ring-metal', deco: prevH.deco || 'cap-blue', hero: true, supporter: !!prevH.supporter, admin: !!prevH.admin };
           b.textContent = 'بقى بطل \u2713';
           b.className = 'rcact on';
           rcStat('الهيرو اتفعّل لحد ' + rcDate(until));
