@@ -5891,7 +5891,8 @@
     st.id = 'pbCss';
     st.textContent = [
       '#profBar{position:sticky;top:0;z-index:90;background:rgba(16,13,12,.9);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid rgba(255,255,255,.09)}',
-      '#profBar .pbin{max-width:940px;margin:0 auto;padding:7px 16px;display:flex;align-items:center;gap:10px}',
+      '#profBar .pbin{max-width:940px;margin:0 auto;padding:12px 16px;display:flex;align-items:center;gap:10px}',
+      '#profBar .pbav.decod{overflow:visible;border-radius:26%;border-color:transparent}',
       '#profBar .pbav{width:32px;height:32px;border-radius:50%;overflow:hidden;border:1.5px solid rgba(255,106,26,.6);background:#241a14;color:#f7f0ea;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:.9rem;cursor:pointer;flex:0 0 auto;padding:0;line-height:1}',
       '#profBar .pbav img{width:100%;height:100%;object-fit:cover;display:block}',
       '#profBar .pbwho{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;justify-content:center}',
