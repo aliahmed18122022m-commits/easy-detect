@@ -4312,6 +4312,8 @@
     try { var r2 = await sb.from('room_members').select('room_id,user_id,joined_at,last_seen,role').eq('room_id', ROOM.open).eq('user_id', uid).maybeSingle(); mem = r2.data || null; } catch (e) {}
     try { var r3 = await sb.from('profile_stats').select('followers,following,friends').eq('id', uid).maybeSingle(); stt = r3.data || null; } catch (e) {}
     try { var r4 = await sb.from('rooms').select('id,owner_id,title,kind').eq('id', ROOM.open).maybeSingle(); room = r4.data || null; } catch (e) {}
+    var banState = null;
+    if (state.me && state.me.is_admin) { try { var rb = await sb.from('profiles').select('banned,ban_reason').eq('id', uid).maybeSingle(); banState = rb.data || null; } catch (e) {} }
     if (!RCP.ov || RCP.uid !== uid) return;
 
     var p = prof || roomWho(uid) || { id: uid };
@@ -4394,6 +4396,26 @@
           try { repaintRings(); } catch (e1) {}
           try { roomPageRender(); } catch (e2) {}
           try { renderPeople(); } catch (e3) {}
+        }));
+        var isBanned = !!(banState && banState.banned);
+        acts.appendChild(rcBtn(isBanned ? 'فك البان' : 'بان', isBanned ? 'on' : 'warn', async function (b) {
+          b.disabled = true;
+          if (isBanned) {
+            var ru = await sb.rpc('member_unban', { target: uid });
+            b.disabled = false;
+            if (ru && ru.error) { rcStat('السيرفر رفض: ' + ru.error.message); return; }
+            b.textContent = 'اتفك البان ✓'; b.className = 'rcact on';
+            rcStat('العضو رجع طبيعي: يقدر يدخل الغرف ويبعت تاني');
+            return;
+          }
+          var reason = null;
+          try { reason = window.prompt('سبب البان (اختياري)'); } catch (e0) {}
+          if (reason === null) { b.disabled = false; return; }
+          var rr = await sb.rpc('member_ban', { target: uid, reason: reason || null });
+          b.disabled = false;
+          if (rr && rr.error) { rcStat('السيرفر رفض: ' + rr.error.message); return; }
+          b.textContent = 'اتعمل بان ✓'; b.className = 'rcact on';
+          rcStat('العضو موقوف: مش هيقدر يدخل غرف ولا يبعت رسائل');
         }));
       }
       var fol = !!SOC.following[uid];
