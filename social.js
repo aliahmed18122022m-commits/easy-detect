@@ -8040,3 +8040,21 @@
   function tick() { try { css(); build(); profileBox(); } catch (e) {} }
   try { setInterval(tick, 1000); } catch (e) {}
 })();
+
+/* ---- same-tab room open: the app opens rooms in a new tab, which reads as nothing happening ---- */
+(function () {
+  document.addEventListener('click', function (ev) {
+    var t = ev.target;
+    if (!t || !t.closest) return;
+    var jb = t.closest('.rcjoin');
+    var card = t.closest('.rcard');
+    var host = jb || card;
+    if (!host) return;
+    if (!jb && t.closest('button')) return;
+    var id = jb ? jb.getAttribute('data-join') : card.getAttribute('data-room');
+    if (!id) return;
+    ev.preventDefault();
+    ev.stopPropagation();
+    location.hash = '#/room/' + id;
+  }, true);
+})();
