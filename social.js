@@ -51,7 +51,7 @@
         .select('id,email,display_name,is_admin,avatar_url,bio,german_level,native_language,country,level_de,level_fr,level_es,hero_until,hero_ring,supporter')
         .eq('id', state.session.user.id)
         .maybeSingle();
-      if (res.data) { state.me = res.data; try { pbPaint(); repaintRings(); } catch (e1) {} return; }
+      if (res.data) { state.me = res.data; try { pbPaint(); repaintRings(); paintProfileDeco(8); } catch (e1) {} return; }
       if (res.error) return;
       var email = state.session.user.email || null;
       var meta = (state.session.user.user_metadata || {});
@@ -1199,7 +1199,7 @@
 
   function socialBoot() {
     try { modLoadDb(); } catch (e) {}
-    try { ringsLoad().then(function () { try { repaintRings(); } catch (e2) {} }); } catch (e) {}
+    try { ringsLoad().then(function () { try { repaintRings(); paintProfileDeco(8); } catch (e2) {} }); } catch (e) {}
     socCss();
     ensureModal();
     mountPeopleCard();
@@ -2355,6 +2355,14 @@
     elm.classList.add('heroring');
     elm.classList.add('decod');
     elm.appendChild(svg);
+  }
+
+  function paintProfileDeco(tries) {
+    var av = document.getElementById('pbAv');
+    if (!av) { if (tries > 0) setTimeout(function () { paintProfileDeco(tries - 1); }, 400); return; }
+    if (!RINGS.length) { if (tries > 0) setTimeout(function () { paintProfileDeco(tries - 1); }, 400); return; }
+    if (!state.me) { if (tries > 0) setTimeout(function () { paintProfileDeco(tries - 1); }, 400); return; }
+    paintHeroRing(av, state.me.id);
   }
 
   function repaintRings() {
