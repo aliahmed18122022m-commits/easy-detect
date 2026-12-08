@@ -3472,7 +3472,7 @@
           var tg2 = rrRoleTag(m.user_id);
           var meta2 = el('div', 'rmeta tap');
           var who2 = roomWho(m.user_id) || {};
-          var av2 = socAvatar((rrProfile(m.user_id) || {}).avatar_url, who2.display_name || 'عضو', false, m.user_id);
+          var av2 = socAvatar((rrProfile(m.user_id) || {}).avatar_url, who2.display_name || 'عضو');
           av2.classList.add('avxs');
           meta2.appendChild(av2);
           meta2.appendChild(document.createTextNode((who2.display_name || 'عضو') + (tg2 ? ' · ' + tg2.t : '') + (mu ? ' · مكتوم' : '')));
@@ -5107,7 +5107,7 @@
       '.av.admring>img{border-radius:50%}',
       '.av.admring::after{content:"";position:absolute;inset:-3px;border-radius:50%;border:2px dashed #ff3b3b;box-shadow:0 0 7px rgba(255,59,59,.55);animation:admspin 4s linear infinite;pointer-events:none}',
       '.avxs.admring::after{inset:-2px;border-width:1.5px;animation-duration:3s}',
-      '#profBar .pbav.admring{overflow:visible}',
+      '#profBar .pbav.admring{position:relative;overflow:visible}',
       '#profBar .pbav.admring>img{border-radius:50%}',
       '#profBar .pbav.admring::after{content:"";position:absolute;inset:-3px;border-radius:50%;border:2px dashed #ff3b3b;box-shadow:0 0 7px rgba(255,59,59,.55);animation:admspin 4s linear infinite;pointer-events:none}',
       '#admFab{position:fixed;left:16px;bottom:calc(88px + env(safe-area-inset-bottom,0px));z-index:96;width:48px;height:48px;border-radius:50%;border:1px solid rgba(255,59,59,.55);background:rgba(22,15,13,.94);color:#ff9b9b;font-size:21px;line-height:1;display:flex;align-items:center;justify-content:center;box-shadow:0 8px 20px rgba(0,0,0,.5);cursor:pointer}',
