@@ -2544,11 +2544,41 @@
     { k: 'block', ic: '\ud83d\udeab', n: 'قايمة المحظورين' },
     { k: 'kicks', ic: '\ud83d\udc5f', n: 'قايمة المطرودين' }
   ];
-  var WB = { ch: null, ov: null, cv: null, ctx: null, on: false, color: '#ff8a3d', last: null };
+  var WB = { ch: null, ov: null, cv: null, ctx: null, on: false, color: '#ff8a3d', last: null, hist: [] };
   function wbClose() {
-    if (WB.ch) { try { sb.removeChannel(WB.ch); } catch (e) {} WB.ch = null; }
     if (WB.ov && WB.ov.parentNode) WB.ov.parentNode.removeChild(WB.ov);
     WB.ov = null; WB.cv = null; WB.ctx = null; WB.on = false; WB.last = null;
+  }
+  function wbLeave() {
+    wbClose();
+    if (WB.ch) { try { sb.removeChannel(WB.ch); } catch (e) {} WB.ch = null; }
+    WB.hist = [];
+  }
+  function wbJoin() {
+    if (!sb || !ROOM.open || WB.ch) return;
+    try {
+      WB.ch = sb.channel('wb-' + ROOM.open, { config: { broadcast: { self: false } } });
+      WB.ch.on('broadcast', { event: 'draw' }, function (m) {
+        if (!m || !m.payload) return;
+        var p2 = m.payload;
+        if (p2.clr) { WB.hist = []; if (WB.ctx) { try { WB.ctx.clearRect(0, 0, WB.cv.width, WB.cv.height); } catch (e) {} } return; }
+        if (!WB.on) { try { wbOpen(); } catch (e) {} }
+        if (WB.ctx) wbPaint(p2);
+        WB.hist.push(p2); if (WB.hist.length > 3000) WB.hist.shift();
+      });
+      WB.ch.on('broadcast', { event: 'hello' }, function () {
+        if (!WB.hist.length || !WB.ch) return;
+        try { WB.ch.send({ type: 'broadcast', event: 'hist', payload: { segs: WB.hist.slice(-800) } }); } catch (e) {}
+      });
+      WB.ch.on('broadcast', { event: 'hist' }, function (m) {
+        var segs = (m && m.payload && m.payload.segs) || [];
+        if (!segs.length) return;
+        if (!WB.on) { try { wbOpen(); } catch (e) {} }
+        segs.forEach(function (s2) { if (WB.ctx) wbPaint(s2); });
+        WB.hist = segs.slice();
+      });
+      WB.ch.subscribe();
+    } catch (e) { WB.ch = null; }
   }
   function wbPaint(seg) {
     var c = WB.ctx;
@@ -2564,12 +2594,13 @@
     c.stroke();
   }
   function wbSend(seg) {
+    if (!seg.clr) { WB.hist.push(seg); if (WB.hist.length > 3000) WB.hist.shift(); } else { WB.hist = []; }
     if (!WB.ch) return;
     try { WB.ch.send({ type: 'broadcast', event: 'draw', payload: seg }); } catch (e) {}
   }
   function wbOpen() {
     if (WB.on) return;
-    rrAppsClose();
+    try { rrAppsClose(); } catch (e) {}
     var ov = el('div', 'wbov'); ov.id = 'wbOv';
     var top = el('div', 'wbbar');
     top.appendChild(el('div', 'wbttl', 'السبورة'));
@@ -2639,11 +2670,14 @@
     }, { passive: false });
     cv.addEventListener('touchend', function () { down = false; });
     WB.on = true;
-    try {
-      WB.ch = sb.channel('wb-' + ROOM.open, { config: { broadcast: { self: false } } });
-      WB.ch.on('broadcast', { event: 'draw' }, function (m) { if (m && m.payload) wbPaint(m.payload); });
-      WB.ch.subscribe();
-    } catch (e) { WB.ch = null; }
+    wbJoin();
+    if (WB.hist.length) {
+      setTimeout(function () {
+        if (!WB.ctx) return;
+        WB.hist.slice(-800).forEach(function (s2) { wbPaint(s2); });
+      }, 120);
+    }
+    try { if (WB.ch) WB.ch.send({ type: 'broadcast', event: 'hello', payload: {} }); } catch (e) {}
   }
 
   function rrAppsClose() {
@@ -3752,6 +3786,7 @@
     roomPresenceStart();
     await rrLoadRoles(id);
     rrRoomLive(id);
+    try { wbJoin(); } catch (e) {}
     vMaybeStart();
     roomPageRender();
     rrFabDock(true);
@@ -3786,6 +3821,7 @@
     ROOM.open = null; ROOM.msgs = []; ROOM.view = 'grid'; ROOM.menu = null; ROOM.enteredAt = 0;
     try { document.body.classList.remove('rrpage'); } catch (e) {}
     rrFabDock(false);
+    try { wbLeave(); } catch (e) {}
     roomUnsubscribe();
     location.hash = '#/rooms';
   }
