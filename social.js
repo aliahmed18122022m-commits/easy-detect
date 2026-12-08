@@ -583,6 +583,32 @@
       rb.addEventListener('click', async function () { rb.disabled = true; await sendFriendRequest(uid); });
       acts.appendChild(rb);
     }
+    if (state.me && state.me.is_admin && state.session && uid !== state.session.user.id) {
+      var hb = el('button', 'btn-s', 'هيرو');
+      hb.type = 'button'; hb.title = 'خليه بطل 30 يوم';
+      hb.addEventListener('click', async function () {
+        hb.disabled = true;
+        var rr = await sb.rpc('hero_grant', { p_user: uid, p_days: 30 });
+        hb.disabled = false;
+        if (rr && rr.error) { socStatus('السيرفر رفض: ' + rr.error.message, 'no'); return; }
+        hb.textContent = 'بطل \u2713'; hb.className = 'btn-s on';
+        try { await refreshPeople(); } catch (e) {}
+      });
+      acts.appendChild(hb);
+      var bb = el('button', 'btn-s', 'بان');
+      bb.type = 'button';
+      bb.addEventListener('click', async function () {
+        bb.disabled = true;
+        var reason = null;
+        try { reason = window.prompt('سبب البان (اختياري)'); } catch (e0) {}
+        if (reason === null) { bb.disabled = false; return; }
+        var rr = await sb.rpc('member_ban', { target: uid, reason: reason || null });
+        bb.disabled = false;
+        if (rr && rr.error) { socStatus('السيرفر رفض: ' + rr.error.message, 'no'); return; }
+        bb.textContent = 'موقوف \u2713'; bb.className = 'btn-s on';
+      });
+      acts.appendChild(bb);
+    }
     return acts;
   }
 
