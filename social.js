@@ -7894,7 +7894,7 @@
 /* ---- friends view + profile message box (self-contained, appended) ---- */
 (function () {
   var TAB = 'online', Q = '';
-  function me() { return state.session && state.session.user.id; }
+  function me() { return (state.me && state.me.id) || (state.session && state.session.user.id); }
   function person(u) {
     var arr = (typeof SOC !== 'undefined' && SOC && SOC.people) || [];
     for (var i = 0; i < arr.length; i++) { var p = arr[i]; if (p && (p.id === u || p.user_id === u)) return p; }
@@ -7904,10 +7904,11 @@
   }
   function tileFor(u) { return document.querySelector('.rrtile[data-user="' + u + '"]'); }
   function nmOf(u) {
-    if (u === me()) return displayName() || 'انت';
-    var t = tileFor(u);
-    if (t) {
-      var e = t.querySelector('.rrtname');
+    if (u === me()) return disp    if (u === me()) return displayName() || 'انت';
+    var p0 = {};
+    try { p0 = (typeof rrProfile === 'function' ? rrProfile(u) : null) || {}; } catch (e0) {}
+    if (p0.display_name) return p0.display_name;
+    var t = tileFor(u);uerySelector('.rrtname');
       var tx = e ? (e.textContent || '').trim() : '';
       if (tx && ['OWNER', 'MODERATOR', 'GUEST', 'MEMBER'].indexOf(tx) < 0) return tx;
     }
@@ -7918,8 +7919,11 @@
     return w.display_name || 'عضو';
   }
   function avOf(u) {
-    var t = tileFor(u);
-    if (t) { var im = t.querySelector('.av img'); if (im) return im.getAttribute('src'); }
+    var t   function avOf(u) {
+    var p0 = {};
+    try { p0 = (typeof rrProfile === 'function' ? rrProfile(u) : null) || {}; } catch (e0) {}
+    if (p0.avatar_url) return p0.avatar_url;
+    var t = tileFor(u);elector('.av img'); if (im) return im.getAttribute('src'); }
     var p = person(u);
     if (p && p.avatar_url) return p.avatar_url;
     var w = {};
