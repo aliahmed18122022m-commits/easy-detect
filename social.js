@@ -7857,7 +7857,7 @@
   function tilesNow() {
     var t = document.querySelectorAll('.rrtile[data-user]');
     var out = [];
-    for (var i = 0; i < t.length; i++) { var u = t[i].getAttribute('data-user'); if (u) out.push(u); }
+    for (var i = 0; i < t.length; i++) { var u = t[i].getAttribute('data-user'); if (u && out.indexOf(u) < 0) out.push(u); }
     return out;
   }
   function tick() {
@@ -7960,7 +7960,7 @@
   }, 2500);
   function online() {
     var out = [], t = document.querySelectorAll('.rrtile[data-user]');
-    for (var i = 0; i < t.length; i++) { var u = t[i].getAttribute('data-user'); if (u) out.push(u); }
+    for (var i = 0; i < t.length; i++) { var u = t[i].getAttribute('data-user'); if (u && out.indexOf(u) < 0) out.push(u); }
     return out;
   }
   function idsFor(tab) {
