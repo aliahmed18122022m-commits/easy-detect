@@ -1,11 +1,12 @@
 <!doctype html>
-<html lang="en">
+<html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>Easy Detect</title>
-<meta name="description" content="Easy Detect: drop in a video of glass and see scratches, cracks, bubbles and point defects marked. A browser prototype, not the trained model." />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>إيزي ديتكت — فحص سطح الزجاج</title>
+<meta name="description" content="إيزي ديتكت: نزّل فيديو أو صورة لسطح زجاج وشوف الخدوش والشروخ والفقاعات ونقط العيوب معلّمة. نسخة تجريبية في المتصفح، مش الموديل المدرّب." />
 <meta name="color-scheme" content="dark" />
+<script>window.ED_BUILD='90aa3a8862f7ed7351dac98494431239';</script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230f0a07'/%3E%3Ccircle cx='16' cy='16' r='6' fill='none' stroke='%23ff6a1a' stroke-width='2.5'/%3E%3C/svg%3E" />
 <style>
 html, body { margin: 0; padding: 0; background: #0f0a07; }
@@ -14,20 +15,20 @@ body { min-height: 100vh; }
 /* Easy Detect — standalone page styles. All classes are prefixed ed-. */
 
 .ed-page {
-  --ed-bg: #0f0a07;
-  --ed-bg-2: #17100c;
-  --ed-panel: #1b1310;
-  --ed-line: rgba(255, 255, 255, 0.09);
-  --ed-line-2: rgba(255, 255, 255, 0.16);
-  --ed-ink: #f7efe6;
-  --ed-ink-2: #bda896;
+  --ed-bg: #100d0c;
+  --ed-bg-2: #1b1411;
+  --ed-panel: #171210;
+  --ed-line: rgba(255, 255, 255, 0.10);
+  --ed-line-2: rgba(255, 255, 255, 0.18);
+  --ed-ink: #f7f0ea;
+  --ed-ink-2: #a89c93;
   --ed-accent: #ff6a1a;
-  --ed-accent-2: #ffb27a;
-  --ed-mint: #7fd6bf;
+  --ed-accent-2: #ffb066;
+  --ed-mint: #4bd486;
   --ed-radius: 24px;
   background: var(--ed-bg);
   color: var(--ed-ink);
-  font-family: "Inter", "Helvetica Neue", Arial, system-ui, -apple-system, sans-serif;
+  font-family: "Noto Naskh Arabic", "Noto Sans Arabic", "Segoe UI", Tahoma, system-ui, -apple-system, sans-serif;
   font-size: 16px;
   line-height: 1.55;
   -webkit-font-smoothing: antialiased;
@@ -86,7 +87,7 @@ body { min-height: 100vh; }
 .ed-nav {
   display: flex;
   gap: 4px;
-  margin-left: auto;
+  margin-inline-start: auto;
   flex-wrap: wrap;
 }
 .ed-nav a {
@@ -597,7 +598,7 @@ body { min-height: 100vh; }
 .ed-list-meta {
   color: var(--ed-ink-2);
   font-size: 12px;
-  margin-left: auto;
+  margin-inline-start: auto;
   font-variant-numeric: tabular-nums;
 }
 .ed-list-score {
@@ -643,8 +644,8 @@ body { min-height: 100vh; }
 .ed-check { grid-column: 1 / -1; animation: ed-rise 420ms ease both; }
 .ed-check-list li { cursor: default; }
 .ed-check-list li:hover { background: none; }
-.ed-check-list b.ok { color: var(--ed-mint); margin-left: auto; }
-.ed-check-list b.bad { color: #ffb4a8; margin-left: auto; }
+.ed-check-list b.ok { color: var(--ed-mint); margin-inline-start: auto; }
+.ed-check-list b.bad { color: #ffb4a8; margin-inline-start: auto; }
 .ed-check-list span { flex: 1 1 auto; }
 
 @keyframes ed-rise {
@@ -664,7 +665,7 @@ body { min-height: 100vh; }
 .ed-how h2 { font-size: 20px; margin-bottom: 14px; }
 .ed-how-list {
   margin: 0;
-  padding-left: 20px;
+  padding-inline-start: 20px;
   display: grid;
   gap: 8px;
   font-size: 14px;
@@ -719,7 +720,7 @@ body { min-height: 100vh; }
   .ed-hero-art { min-height: 300px; }
   .ed-rings { width: 400px; height: 400px; }
   .ed-steps { grid-template-columns: 1fr; padding: 20px 26px 0; }
-  .ed-work, .ed-how, .ed-model, .ed-foot { padding-left: 26px; padding-right: 26px; }
+  .ed-work, .ed-how, .ed-model, .ed-foot { padding-inline: 26px; }
   .ed-results { grid-template-columns: 1fr; }
   .ed-model { grid-template-columns: 1fr; }
   .ed-sk-h1 { width: 58%; }
@@ -728,15 +729,15 @@ body { min-height: 100vh; }
 
 @media (max-width: 620px) {
   .ed-bar { padding: 14px 18px; gap: 10px; }
-  .ed-nav { order: 3; width: 100%; margin-left: 0; }
-  .ed-tag { margin-left: auto; }
+  .ed-nav { order: 3; width: 100%; margin-inline-start: 0; }
+  .ed-tag { margin-inline-start: auto; }
   .ed-hero-inner { padding: 34px 18px 40px; }
   .ed-hero h1 { font-size: clamp(38px, 11vw, 52px); }
   .ed-cta .ed-btn { width: 100%; }
   .ed-chip-1 { left: -6px; }
   .ed-chip-2 { right: -6px; }
   .ed-chip-3 { left: -4px; }
-  .ed-steps, .ed-work, .ed-how, .ed-model, .ed-foot { padding-left: 18px; padding-right: 18px; }
+  .ed-steps, .ed-work, .ed-how, .ed-model, .ed-foot { padding-inline: 18px; }
   .ed-panel { padding: 16px 16px 18px; border-radius: 16px; }
   .ed-controls .ed-btn { width: 100%; }
   .ed-list-meta { font-size: 11px; }
@@ -775,7 +776,7 @@ html { scroll-behavior: smooth; }
   padding: 52px var(--ed-pad-x) 8px;
 }
 .ed-sec-inner .ed-steps,
-.ed-sec-inner .ed-work { padding-left: 0; padding-right: 0; max-width: none; }
+.ed-sec-inner .ed-work { padding-inline: 0; max-width: none; }
 .ed-sec-inner .ed-model { padding: 26px 0 0; max-width: none; }
 
 .ed-kicker {
@@ -962,6 +963,82 @@ html { scroll-behavior: smooth; }
   .ed-wire-head { width: 84%; }
 }
 
+
+/* ---------- product chrome (v3): language switch, header, verdict, history ---------- */
+.ed-brand { text-decoration: none; color: inherit; }
+.ed-bar-end { display: flex; align-items: center; gap: 10px; margin-inline-start: 0; }
+.ed-lang {
+  min-height: 34px; min-width: 46px; padding: 0 12px; border-radius: 999px;
+  border: 1px solid var(--ed-line-2); background: rgba(255, 255, 255, 0.05);
+  color: var(--ed-ink); font: inherit; font-size: 13px; font-weight: 700; letter-spacing: .04em;
+  cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
+}
+.ed-lang:hover { border-color: rgba(255, 106, 26, .55); color: var(--ed-accent-2); }
+.ed-lang b { font-weight: 800; }
+
+.ed-verdict {
+  grid-column: 1 / -1;
+  border: 1px solid var(--ed-line);
+  border-radius: 18px;
+  padding: 16px 18px 14px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.045), rgba(255, 255, 255, 0.015));
+}
+.ed-verdict-top { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+.ed-verdict-pill {
+  display: inline-flex; align-items: center; gap: 6px; padding: 6px 14px; border-radius: 999px;
+  font-size: 13px; font-weight: 800; letter-spacing: .01em; border: 1px solid transparent;
+}
+.ed-verdict-pill.is-ok { background: rgba(75, 212, 134, .16); color: #7fe0a8; border-color: rgba(75, 212, 134, .4); }
+.ed-verdict-pill.is-warn { background: rgba(255, 176, 102, .16); color: var(--ed-accent-2); border-color: rgba(255, 176, 102, .45); }
+.ed-verdict-pill.is-bad { background: rgba(237, 49, 62, .18); color: #ff9a95; border-color: rgba(237, 49, 62, .45); }
+.ed-verdict-count { font-size: 13px; color: var(--ed-ink-2); }
+.ed-verdict-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.ed-verdict-grid div {
+  border: 1px solid var(--ed-line); border-radius: 12px; padding: 10px 12px;
+  background: rgba(0, 0, 0, .18); display: flex; flex-direction: column; gap: 2px;
+}
+.ed-verdict-grid b { font-size: 18px; font-weight: 800; letter-spacing: -.02em; line-height: 1.3; }
+.ed-verdict-grid div:nth-child(2) b { font-size: 14.5px; font-weight: 700; }
+.ed-verdict-grid span { font-size: 11.5px; color: var(--ed-ink-2); }
+.ed-verdict-note { margin-top: 10px; font-size: 11.5px; color: var(--ed-ink-2); line-height: 1.6; }
+
+.ed-hist-head { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin: 4px 0 14px; }
+.ed-hist-note { font-size: 12px; color: var(--ed-ink-2); }
+.ed-hist-head .ed-btn { margin-inline-start: auto; }
+.ed-hist { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 12px; }
+.ed-hist-empty {
+  border: 1px dashed var(--ed-line-2); border-radius: 14px; padding: 22px 18px; text-align: center;
+  color: var(--ed-ink-2); font-size: 13px;
+}
+.ed-hist-card {
+  border: 1px solid var(--ed-line); border-radius: 14px; overflow: hidden;
+  background: rgba(255, 255, 255, .035); display: flex; flex-direction: column;
+}
+.ed-hist-thumb { background: #0b0908; aspect-ratio: 16 / 10; overflow: hidden; }
+.ed-hist-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.ed-hist-body { padding: 10px 12px 12px; display: flex; flex-direction: column; gap: 6px; }
+.ed-hist-body .ed-verdict-pill { align-self: flex-start; font-size: 11.5px; padding: 4px 10px; }
+.ed-hist-name { font-size: 13px; font-weight: 700; word-break: break-word; }
+.ed-hist-meta { font-size: 11.5px; color: var(--ed-ink-2); line-height: 1.5; }
+
+@media (max-width: 900px) {
+  .ed-verdict-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 620px) {
+  .ed-bar { flex-wrap: wrap; row-gap: 8px; }
+  .ed-brand { order: 1; }
+  .ed-bar-end { order: 2; margin-inline-start: auto; }
+  .ed-nav {
+    order: 3; width: 100%; flex-wrap: nowrap; overflow-x: auto; gap: 6px;
+    padding-bottom: 2px; scrollbar-width: none;
+  }
+  .ed-nav::-webkit-scrollbar { display: none; }
+  .ed-nav a { white-space: nowrap; flex: 0 0 auto; }
+  .ed-verdict-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ed-hist { grid-template-columns: 1fr; }
+  .ed-page { scroll-padding-top: 120px; }
+}
+
 </style>
 </head>
 <body>
@@ -969,6 +1046,203 @@ html { scroll-behavior: smooth; }
 <script>
 (function(){
 "use strict";
+// ---- interface language (Arabic first, English switch) ----
+var ED_LANG_KEY = 'ed_lang_v1';
+var LANG = 'ar';
+try { LANG = localStorage.getItem(ED_LANG_KEY) === 'en' ? 'en' : 'ar'; } catch (e) { LANG = 'ar'; }
+function P(en, ar) { return LANG === 'ar' ? ar : en; }
+var TYPE_AR = { scratch: 'خدش', crack: 'شرخ', bubble: 'فقاعة', point: 'نقطة عيب' };
+var TYPE_PLURAL_AR = { scratch: 'خدوش', crack: 'شروخ', bubble: 'فقاعات', point: 'نقط عيوب' };
+function TL(type) { return P(TYPE_LABEL[type], TYPE_AR[type] || TYPE_LABEL[type]); }
+function TPL(type, n) {
+  var en = n === 1 ? String(TYPE_LABEL[type] || type).toLowerCase() : (TYPE_PLURAL[type] || type);
+  var ar = n === 1 ? (TYPE_AR[type] || type) : (TYPE_PLURAL_AR[type] || TYPE_AR[type] || type);
+  return P(en, ar);
+}
+var AR = {
+  'Sections': 'أقسام الصفحة',
+  'Switch language': 'تغيير اللغة',
+  'Problem': 'المشكلة',
+  'How it works': 'إزاي بيشتغل',
+  'Try it': 'جرّبه',
+  'Results': 'النتايج',
+  'History': 'السجل',
+  'Prototype': 'نسخة تجريبية',
+  'Prototype · rule-based vision': 'نسخة تجريبية · رؤية بالقواعد',
+  'A glass inspection tool that runs in the browser. Drop in a clip of a pane and it marks scratches, cracks, bubbles and point defects, frame by frame. Nothing is uploaded.':
+    'أداة فحص للزجاج بتشتغل جوه المتصفح. نزّل فيديو أو صورة لقطعة الزجاج، وهيعلّم الخدوش والشروخ والفقاعات ونقط العيوب، إطار بإطار. مفيش أي حاجة بتترفع على السيرفر.',
+  'Choose a video or image': 'اختار فيديو أو صورة',
+  'Choose a video or an image': 'اختار فيديو أو صورة',
+  'Run the demo clip': 'شغّل المقطع التجريبي',
+  'The clip is read in this tab and never leaves your device.': 'الملف بيتقرأ جوه التاب ومش بيسيب جهازك.',
+  'Scratch': 'خدش',
+  'Crack': 'شرخ',
+  'Bubble': 'فقاعة',
+  'Point defect': 'نقطة عيب',
+  'Sample clip': 'مقطع تجريبي',
+  '01 — The problem': '٠١ — المشكلة',
+  'A defect you catch at the end of the line is a pane you cannot sell': 'عيب تكتشفه في آخر الخط = لوح زجاج مش هتبيعه',
+  'Flat glass is checked by eye against a light box. It works, but it is slow, it depends on who is looking that day, and a scratch, a bubble or a hairline crack that slips through becomes scrap, rework, or a rejected shipment.':
+    'الزجاج المسطح بيتراجع بالعين على صندوق إضاءة. الطريقة شغالة، بس بطيئة، وبتختلف حسب اللي بيراجع في اليوم ده، والخدش أو الفقاعة أو الشرخ الشعري اللي بيعدي بيبقى تالف أو إعادة تشغيل أو شحنة مرفوضة.',
+  'The project this page comes from puts the check on the line itself: catch the mark while the pane is still moving, not after it is packed.':
+    'المشروع اللي الصفحة دي جزء منه بيحط الفحص على الخط نفسه: تلتقط العيب واللوح لسه متحرك، مش بعد ما يتعبّى.',
+  'how many panes the line inspects in one shift': 'كام لوح بيفحصه الخط في الوردية',
+  'share of panes rejected for surface defects': 'نسبة الألواح المرفوضة لعيوب السطح',
+  '6 min': '6 دقايق',
+  'minutes one visual check takes today': 'دقايق الفحص البصري الواحد النهاردة',
+  "Sample figures for now, not the project's own measurements. They will be replaced.":
+    'أرقام مبدئية للتوضيح، مش قياسات المشروع نفسه. هتتبدل بأرقامه.',
+  '02 — How it works': '٠٢ — إزاي بيشتغل',
+  'Four passes over every frame, no training data needed': 'أربع خطوات على كل إطار، من غير بيانات تدريب',
+  'This build is classical image processing, not the trained model. It reads contrast and shape, which is why it needs no dataset and why it has the limits described further down.':
+    'النسخة دي معالجة صور تقليدية، مش الموديل المدرّب. بتقرا التباين والشكل، وعشان كده مش محتاجة داتاسِت، وعشان كده كمان عندها الحدود اللي تحت.',
+  'Sample': 'أخذ عينات',
+  'Up to 18 frames are pulled out of the clip and scaled to 640 px wide.': 'بيتسحب لغاية 18 إطار من المقطع ويتصغّروا لعرض 640 بكسل.',
+  'Separate': 'فصل',
+  'Each frame turns to grayscale, then a band-pass filter subtracts a wide blur from a fine one. Lighting gradients and sensor grain drop out; the edges of a defect stay.':
+    'كل إطار بيتحول لتدرج رمادي، وبعدين فلتر نطاق بيطرح بلور واسع من بلور دقيق. تدرجات الإضاءة وحبيبات الحساس بتختفي، وحدود العيب بتفضل.',
+  'Find': 'لقيان',
+  'Pixels that stand out from their surroundings by more than a noise-scaled threshold become candidate regions, then connected blobs.':
+    'البكسلات اللي بتختلف عن اللي حواليها أكتر من حد محسوب على الضوضاء بتتحول لمناطق مرشحة، وبعدين لكُتل متصلة.',
+  'Name': 'تسمية',
+  'Each blob is measured for size, elongation, circularity and a thinned skeleton. Straight and thin is a scratch, branched is a crack, round and large is a bubble, round and small is a point defect.':
+    'كل كتلة بتتقاس في الحجم والاستطالة والاستدارة والهيكل الرقيق. مستقيمة ورقيقة = خدش، متفرعة = شرخ، مدورة وكبيرة = فقاعة، مدورة وصغيرة = نقطة عيب.',
+  'Marks are then followed across frames, so one defect is reported once, with the times it appeared.':
+    'بعدها العلامات بتتتبع بين الإطارات، فأي عيب بيظهر مرة واحدة ومعاه أوقات ظهوره.',
+  '03 — Try it': '٠٣ — جرّبه',
+  'Drop a clip and watch it work': 'نزّل مقطع أو صورة وشوفه شغال',
+  'It runs entirely in this tab. The demo clip is drawn by the page, so it has known defects and a self-check at the end.':
+    'بيشتغل بالكامل جوه التاب. المقطع التجريبي الصفحة بترسمه، فعيوبه معروفة وفي فحص ذاتي في الآخر.',
+  '1 · Load': '١ · تحميل',
+  'Pick a video or a photo of the pane from your phone or laptop.': 'اختار فيديو أو صورة للوح من موبايلك أو لابتوبك.',
+  '2 · Scan': '٢ · فحص',
+  'A video gives up to 18 frames; a photo gives one.': 'الفيديو بيدي لغاية 18 إطار، والصورة إطار واحد.',
+  '3 · Review': '٣ · مراجعة',
+  'See each mark, its type and a score.': 'شوف كل علامة ونوعها ودرجتها.',
+  'Drop a video or image here': 'نزّل فيديو أو صورة هنا',
+  'or': 'أو',
+  'MP4, WebM, JPG or PNG · scanned in this tab, not uploaded': 'MP4 أو WebM أو JPG أو PNG · بيتفحص جوه التاب، مش بيترفع',
+  'No file loaded yet.': 'مفيش ملف متحمّل لسه.',
+  'Detection sensitivity': 'حساسية الكشف',
+  'Balanced': 'متوازن',
+  'Strict': 'صارم',
+  'Loose': 'مرن',
+  'Scan again': 'افحص تاني',
+  'Marks on this frame': 'العلامات في الإطار ده',
+  'Summary': 'الملخص',
+  'Defects': 'عدد العيوب',
+  'Types': 'النوع',
+  'Top confidence': 'أعلى درجة',
+  'Verdict': 'الحكم',
+  'The verdict is an estimate from this prototype, from the defect type, how many there are and the score. It is not a final sorting decision.':
+    'الحكم ده تقدير من النسخة التجريبية، من نوع العيب وعدده ودرجته. مش قرار فرز نهائي.',
+  '04 — History': '٠٤ — السجل',
+  'Every inspection you ran on this device': 'كل فحص شغّلته على الجهاز ده',
+  'Runs are kept in this browser only, as a thumbnail, the verdict and the counts. Nothing is uploaded and nothing leaves the tab.':
+    'التشغيلات محفوظة في المتصفح ده بس، كصورة مصغّرة والحكم والأعداد. مفيش حاجة بتترفع ومفيش حاجة بتسيب التاب.',
+  'Clear the history': 'امسح السجل',
+  '05 — Results': '٠٥ — النتايج',
+  'What this build actually scores': 'النسخة دي بتسجّل إيه فعلاً',
+  'The demo clip is drawn by the page, so its defects are known exactly: eight of them, at fixed positions. Run the demo above and the self-check reports what was marked, what was named correctly and what was extra.':
+    'المقطع التجريبي الصفحة بترسمه، فعيوبه معروفة بالظبط: تمانية في أماكن ثابتة. شغّل التجربة فوق والفحص الذاتي هيقولك إيه اللي اتعلّم، وإيه اللي اتسمى صح، وإيه الزيادة.',
+  'known defects marked': 'عيوب معروفة اتعلّمت',
+  'with the right type': 'اتسمّت بالنوع الصح',
+  'extra marks': 'علامات زيادة',
+  'frames per run': 'إطار في كل تشغيل',
+  'Measured on the built-in demo clip in Chrome, about half a second per run. Rerun it above to see the numbers come from the page itself, not from this text.':
+    'مقاسة على المقطع التجريبي المدمج في كروم، حوالي نص ثانية للتشغيل. شغّله تاني فوق وشوف الأرقام طالعة من الصفحة نفسها، مش من النص ده.',
+  'The trained model is not on this page': 'الموديل المدرّب مش في الصفحة دي',
+  'This page runs the rule-based prototype. The YOLO model from the project report is trained separately; its scores belong here, next to the ones above so the difference is visible.':
+    'الصفحة دي بتشغّل النموذج التجريبي بالقواعد. موديل YOLO اللي في تقرير المشروع بيتدرّب لوحده؛ نتايجه مكانها هنا جنب الأرقام اللي فوق عشان الفرق يبان.',
+  'mAP@50, trained model': 'mAP@50 للموديل المدرّب',
+  'precision, trained model': 'الدقة (precision) للموديل المدرّب',
+  'recall, trained model': 'الاستدعاء (recall) للموديل المدرّب',
+  'labelled panes used for training': 'لوح متسمّى استُخدم في التدريب',
+  'This is not the trained model': 'ده مش الموديل المدرّب',
+  'Easy Detect is a working prototype with classical image processing, not the YOLO model in the project report. It reads contrast and shape, so it will miss defects that blend into the glass and can mark texture, dust or reflections as defects. When the model is trained, it replaces one function: the page calls':
+    'إيزي ديتكت نسخة تجريبية شغالة بمعالجة صور تقليدية، مش موديل YOLO اللي في تقرير المشروع. بتقرا التباين والشكل، فهتفوّت عيوب بتدوب في الزجاج وممكن تعلّم نسيج أو تراب أو انعكاسات كعيوب. لما الموديل يتدرّب، بيحل محل دالة واحدة: الصفحة بتنادي',
+  ", and a model's boxes drop straight into the same result list.": '، وبوكسات الموديل بتدخل على نفس قائمة النتايج.',
+  'Read the numbers as estimates': 'اقرا الأرقام كتقديرات',
+  'The score next to each mark is a shape-and-contrast value from 0 to 100, not a model probability. Pixel sizes assume the frame is seen at the scan width, so they are relative, not millimetres.':
+    'الدرجة اللي جنب كل علامة هي قيمة شكل وتباين من 0 لـ 100، مش احتمال من موديل. أحجام البكسل بتفترض إن الإطار بيتشاف بعرض الفحص، فهي نسبية مش بالمليمتر.',
+  'Easy Detect · glass surface inspection prototype': 'إيزي ديتكت · نسخة تجريبية لفحص سطح الزجاج',
+  'Rule-based vision · not the trained model': 'رؤية بالقواعد · مش الموديل المدرّب',
+  'Scanned frames': 'الإطارات المفحوصة',
+  'A glass pane with an upload arrow': 'لوح زجاج مع سهم تحميل',
+  'A glass pane with a scan line crossing it': 'لوح زجاج وخط فحص',
+  'A glass pane with boxes around marks': 'لوح زجاج وحواليه العلامات',
+  'Long scratch': 'خدش طويل',
+  'Short scratch': 'خدش قصير',
+  'Branching crack': 'شرخ متفرع',
+  'Bubble, 18 px': 'فقاعة 18 بكسل',
+  'Bubble, 14 px': 'فقاعة 14 بكسل',
+  'Bubble, 22 px': 'فقاعة 22 بكسل',
+  'Point defect, 6 px': 'نقطة عيب 6 بكسل',
+  'Point defect, 4 px': 'نقطة عيب 4 بكسل',
+  'This file could not be read as a video. Try an MP4 or WebM clip.': 'الملف ده مقروءش كفيديو. جرّب مقطع MP4 أو WebM.',
+  'The video took too long to load.': 'الفيديو أخد وقت طويل في التحميل.',
+  'This file has no readable video track.': 'الملف ده مفيش فيه مسار فيديو مقروء.',
+  'This browser will not give the page a drawing surface.': 'المتصفح ده مش بيدي الصفحة سطح رسم.',
+  'Something went wrong reading that video.': 'حصلت مشكلة في قراءة الفيديو ده.',
+  'Something went wrong reading that file.': 'حصلت مشكلة في قراءة الملف ده.',
+  'This file could not be read as an image. Try a JPG or PNG.': 'الملف ده مقروءش كصورة. جرّب JPG أو PNG.',
+  'The image took too long to load.': 'الصورة أخدت وقت طويل في التحميل.',
+  'The demo clip could not be drawn.': 'المقطع التجريبي مرتسمش.',
+  'No result yet.': 'لسه مفيش نتيجة.'
+};
+var ED_ATTRS = ['aria-label', 'title', 'placeholder', 'alt'];
+var ED_ORIG = new WeakMap();
+var ED_AORIG = new WeakMap();
+function trText(text) {
+  var t = String(text);
+  var key = t.trim().replace(/\u00a0/g, ' ');
+  if (!key) return t;
+  var hit = AR[key];
+  if (!hit) return t;
+  return t.replace(key, hit);
+}
+function applyLangDOM(scope) {
+  var host = scope || document.body;
+  if (!host) return;
+  var walker = document.createTreeWalker(host, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT, {
+    acceptNode: function (n) {
+      if (n.nodeType === 1) {
+        var tag = n.tagName;
+        if (tag === 'SCRIPT' || tag === 'STYLE' || tag === 'CANVAS' || tag === 'CODE') return NodeFilter.FILTER_REJECT;
+        if (n.hasAttribute && n.hasAttribute('data-no-i18n')) return NodeFilter.FILTER_REJECT;
+      }
+      return NodeFilter.FILTER_ACCEPT;
+    }
+  });
+  var n = walker.nextNode();
+  while (n) {
+    if (n.nodeType === 3) {
+      if (!ED_ORIG.has(n)) ED_ORIG.set(n, n.nodeValue);
+      var base = ED_ORIG.get(n);
+      var next = LANG === 'ar' ? trText(base) : base;
+      if (n.nodeValue !== next) n.nodeValue = next;
+    } else {
+      var store = ED_AORIG.get(n);
+      if (!store) { store = {}; ED_AORIG.set(n, store); }
+      for (var i = 0; i < ED_ATTRS.length; i++) {
+        var a = ED_ATTRS[i];
+        if (!n.hasAttribute || !n.hasAttribute(a)) continue;
+        if (!(a in store)) store[a] = n.getAttribute(a);
+        var b = store[a];
+        var v = LANG === 'ar' ? trText(b) : b;
+        if (n.getAttribute(a) !== v) n.setAttribute(a, v);
+      }
+    }
+    n = walker.nextNode();
+  }
+}
+function applyLangDoc() {
+  var html = document.documentElement;
+  html.lang = LANG;
+  html.dir = LANG === 'ar' ? 'rtl' : 'ltr';
+  document.title = P('Easy Detect — glass surface inspection', 'إيزي ديتكت — فحص سطح الزجاج');
+}
+
 // Rule-based defect detector for glass surface images.
 //
 // This is the prototype stand-in for the trained YOLO model described in the
@@ -985,7 +1259,7 @@ const TYPE_LABEL = {
 };
 const TYPE_COLOR = {
     scratch: '#ed313e',
-    crack: '#251f21',
+    crack: '#b06cff',
     bubble: '#3f8f7d',
     point: '#c07a12',
 };
@@ -1505,16 +1779,19 @@ const TYPE_ORDER = ['scratch', 'crack', 'bubble', 'point'];
 const TYPE_PLURAL = { scratch: 'scratches', crack: 'cracks', bubble: 'bubbles', point: 'point defects' };
 
 const TEMPLATE = `
-<div class="ed-page">
+<div class="ed-page" id="top">
   <header class="ed-bar">
-    <div class="ed-brand"><span class="ed-dot"></span>Easy&nbsp;Detect</div>
+    <a class="ed-brand" href="#top"><span class="ed-dot"></span><span>Easy&nbsp;Detect</span></a>
     <nav class="ed-nav" aria-label="Sections">
-      <a href="#problem">Problem</a>
-      <a href="#how">How it works</a>
       <a href="#scan">Try it</a>
+      <a href="#history">History</a>
+      <a href="#how">How it works</a>
       <a href="#results">Results</a>
     </nav>
-    <span class="ed-tag">Prototype</span>
+    <div class="ed-bar-end">
+      <button type="button" class="ed-lang" data-lang aria-label="Switch language"><b data-lang-label>EN</b></button>
+      <span class="ed-tag">Prototype</span>
+    </div>
   </header>
 
   <section class="ed-hero">
@@ -1526,8 +1803,8 @@ const TEMPLATE = `
         <p class="ed-lede">A glass inspection tool that runs in the browser. Drop in a clip of a pane and it marks scratches, cracks, bubbles and point defects, frame by frame. Nothing is uploaded.</p>
         <div class="ed-cta">
           <label class="ed-btn ed-btn-primary">
-            <span class="ed-btn-label">Choose a video</span>
-            <input type="file" accept="video/*" class="ed-file-input" aria-label="Choose a glass video" />
+            <span class="ed-btn-label">Choose a video or image</span>
+            <input type="file" accept="video/*,image/*" class="ed-file-input" aria-label="Choose a video or an image" />
           </label>
           <button type="button" class="ed-btn ed-btn-ghost" data-demo>Run the demo clip</button>
         </div>
@@ -1539,7 +1816,7 @@ const TEMPLATE = `
         <div class="ed-frame-card">
           <canvas class="ed-hero-canvas" width="620" height="349"></canvas>
           <div class="ed-chip ed-chip-1"><i style="background:#ed313e"></i>Scratch <b>82</b></div>
-          <div class="ed-chip ed-chip-2"><i style="background:#f7efe6"></i>Crack <b>74</b></div>
+          <div class="ed-chip ed-chip-2"><i style="background:#b06cff"></i>Crack <b>74</b></div>
           <div class="ed-chip ed-chip-3"><i style="background:#3f8f7d"></i>Bubble <b>61</b></div>
           <div class="ed-card-caption">Sample clip</div>
         </div>
@@ -1635,14 +1912,14 @@ const TEMPLATE = `
               <svg viewBox="0 0 96 64" role="img" aria-label="A glass pane with an upload arrow"><rect x="6" y="8" width="84" height="48" rx="8" fill="url(#g1)" stroke="rgba(255,255,255,.16)"/><path d="M48 44V24m0 0-8 9m8-9 8 9" stroke="#ffb27a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/><defs><linearGradient id="g1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2a3a3a"/><stop offset="1" stop-color="#101b1b"/></linearGradient></defs></svg>
             </div>
             <b>1 · Load</b>
-            <span>Pick an MP4 or WebM from your phone or laptop.</span>
+            <span>Pick a video or a photo of the pane from your phone or laptop.</span>
           </article>
           <article class="ed-step" data-step="2">
             <div class="ed-step-art">
               <svg viewBox="0 0 96 64" role="img" aria-label="A glass pane with a scan line crossing it"><rect x="6" y="8" width="84" height="48" rx="8" fill="url(#g2)" stroke="rgba(255,255,255,.16)"/><path d="M12 34h72" stroke="#ff6a1a" stroke-width="2"/><circle cx="34" cy="24" r="3" fill="none" stroke="#ffb27a" stroke-width="1.6"/><circle cx="62" cy="43" r="4" fill="none" stroke="#7fd6bf" stroke-width="1.6"/><defs><linearGradient id="g2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#26333a"/><stop offset="1" stop-color="#0f1719"/></linearGradient></defs></svg>
             </div>
             <b>2 · Scan</b>
-            <span>Up to 18 frames are checked in this tab.</span>
+            <span>A video gives up to 18 frames; a photo gives one.</span>
           </article>
           <article class="ed-step" data-step="3">
             <div class="ed-step-art">
@@ -1659,17 +1936,17 @@ const TEMPLATE = `
               <div class="ed-drop-icon" aria-hidden="true">
                 <svg viewBox="0 0 48 48"><path d="M24 32V16m0 0-7 7m7-7 7 7" stroke="currentColor" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/><rect x="7" y="34" width="34" height="5" rx="2.5" fill="currentColor" opacity=".35"/></svg>
               </div>
-              <p class="ed-drop-title">Drop a glass video here</p>
+              <p class="ed-drop-title">Drop a video or image here</p>
               <p class="ed-drop-sub">or</p>
               <label class="ed-btn ed-btn-primary ed-btn-small">
-                <span class="ed-btn-label">Choose a video</span>
-                <input type="file" accept="video/*" class="ed-file-input" aria-label="Choose a glass video" />
+                <span class="ed-btn-label">Choose a video or image</span>
+                <input type="file" accept="video/*,image/*" class="ed-file-input" aria-label="Choose a video or an image" />
               </label>
-              <p class="ed-drop-note">MP4 or WebM · scanned in this tab, not uploaded</p>
+              <p class="ed-drop-note">MP4, WebM, JPG or PNG · scanned in this tab, not uploaded</p>
             </div>
 
             <div class="ed-progress" data-progress hidden><div data-bar></div></div>
-            <p class="ed-status" data-status role="status">No video loaded yet.</p>
+            <p class="ed-status" data-status role="status">No file loaded yet.</p>
             <p class="ed-error" data-error hidden></p>
 
             <div class="ed-controls" data-controls hidden>
@@ -1683,6 +1960,19 @@ const TEMPLATE = `
           </div>
 
           <div class="ed-results" data-results hidden>
+            <div class="ed-verdict" data-verdict>
+              <div class="ed-verdict-top">
+                <span class="ed-verdict-pill" data-verdict-pill>—</span>
+                <span class="ed-verdict-count" data-verdict-count></span>
+              </div>
+              <div class="ed-verdict-grid">
+                <div><b data-v-count>0</b><span>Defects</span></div>
+                <div><b data-v-types>—</b><span>Types</span></div>
+                <div><b data-v-conf>—</b><span>Top confidence</span></div>
+                <div><b data-v-verdict>—</b><span>Verdict</span></div>
+              </div>
+              <p class="ed-verdict-note">The verdict is an estimate from this prototype, from the defect type, how many there are and the score. It is not a final sorting decision.</p>
+            </div>
             <div class="ed-panel">
               <div class="ed-results-head">
                 <h2>Marks on this frame</h2>
@@ -1708,11 +1998,27 @@ const TEMPLATE = `
     </div>
   </section>
 
+  <section class="ed-section ed-reveal" id="history" data-wire="list">
+    <div class="ed-sec-inner">
+      <div class="ed-wire" aria-hidden="true"></div>
+      <div class="ed-reveal-body">
+        <p class="ed-kicker">04 — History</p>
+        <h2 class="ed-h2">Every inspection you ran on this device</h2>
+        <p class="ed-copy">Runs are kept in this browser only, as a thumbnail, the verdict and the counts. Nothing is uploaded and nothing leaves the tab.</p>
+        <div class="ed-hist-head">
+          <span class="ed-hist-note" data-hist-note></span>
+          <button type="button" class="ed-btn ed-btn-ghost ed-btn-small" data-hist-clear>Clear the history</button>
+        </div>
+        <div class="ed-hist" data-history></div>
+      </div>
+    </div>
+  </section>
+
   <section class="ed-section ed-reveal" id="results" data-wire="split">
     <div class="ed-sec-inner">
       <div class="ed-wire" aria-hidden="true"></div>
       <div class="ed-reveal-body">
-        <p class="ed-kicker">04 — Results</p>
+        <p class="ed-kicker">05 — Results</p>
         <h2 class="ed-h2">What this build actually scores</h2>
         <p class="ed-copy">The demo clip is drawn by the page, so its defects are known exactly: eight of them, at fixed positions. Run the demo above and the self-check reports what was marked, what was named correctly and what was extra.</p>
 
@@ -1762,6 +2068,7 @@ const TEMPLATE = `
 
   <footer class="ed-foot">
     <span>Easy Detect · glass surface inspection prototype</span>
+    <span class="ed-build" data-build></span>
     <span>Rule-based vision · not the trained model</span>
   </footer>
 
@@ -1799,6 +2106,19 @@ function seek(video, time) {
     const timer = setTimeout(done, 4000);
     video.addEventListener('seeked', done);
     try { video.currentTime = time; } catch { done(); }
+  });
+}
+
+function loadImage(url) {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    let settled = false;
+    const done = () => { if (settled) return; settled = true; clearTimeout(timer); resolve(img); };
+    const bad = () => { if (settled) return; settled = true; clearTimeout(timer); reject(new Error('This file could not be read as an image. Try a JPG or PNG.')); };
+    const timer = setTimeout(() => { if (settled) return; settled = true; reject(new Error('The image took too long to load.')); }, 20000);
+    img.onload = done;
+    img.onerror = bad;
+    img.src = url;
   });
 }
 
@@ -1863,7 +2183,7 @@ function drawBoxes(ctx, detections, scale, labels, canvasWidth) {
 
   for (const det of detections) {
     const color = TYPE_COLOR[det.type];
-    const text = `${TYPE_LABEL[det.type]} ${Math.round(det.confidence * 100)}`;
+    const text = `${TL(det.type)} ${Math.round(det.confidence * 100)}`;
     const fontSize = Math.round(12 * scale);
     ctx.font = `600 ${fontSize}px "Helvetica Neue", Arial, system-ui, sans-serif`;
     const padding = Math.round(4 * scale);
@@ -1946,6 +2266,17 @@ function mountEasyDetect(root) {
   const frameTimeEl = $('[data-frame-time]');
   const demoBtn = $('[data-demo]');
   const againBtn = $('[data-again]');
+  const verdictPill = $('[data-verdict-pill]');
+  const verdictCount = $('[data-verdict-count]');
+  const vCountEl = $('[data-v-count]');
+  const vTypesEl = $('[data-v-types]');
+  const vConfEl = $('[data-v-conf]');
+  const vVerdictEl = $('[data-v-verdict]');
+  const histEl = $('[data-history]');
+  const histNote = $('[data-hist-note]');
+  const histClear = $('[data-hist-clear]');
+  const langBtn = $('[data-lang]');
+  const langLabel = $('[data-lang-label]');
 
   let sensitivity = 6;
   let busy = false;
@@ -2032,11 +2363,128 @@ function mountEasyDetect(root) {
     }
   }
 
-  function setStatus(text) { statusEl.textContent = text; }
-  function setError(text) {
-    if (!text) { errorEl.hidden = true; errorEl.textContent = ''; return; }
+  let statusPair = { en: 'No file loaded yet.', ar: 'مفيش ملف متحمّل لسه.' };
+  let errorPair = null;
+  function setStatus(en, ar) {
+    statusPair = { en: en, ar: ar == null ? en : ar };
+    statusEl.textContent = P(statusPair.en, statusPair.ar);
+  }
+  function setError(en, ar) {
+    if (!en) { errorPair = null; errorEl.hidden = true; errorEl.textContent = ''; return; }
+    errorPair = { en: en, ar: ar == null ? en : ar };
     errorEl.hidden = false;
-    errorEl.textContent = text;
+    errorEl.textContent = P(errorPair.en, errorPair.ar);
+  }
+  function sensLabel(v) { return P(SENS_LABEL(v), v <= 3 ? 'صارم' : v >= 9 ? 'مرن' : 'متوازن'); }
+  const VERDICTS = {
+    clean: { key: 'clean', en: 'Clean', ar: 'سليمة', tone: 'ok' },
+    review: { key: 'review', en: 'Needs review', ar: 'تحتاج مراجعة', tone: 'warn' },
+    reject: { key: 'reject', en: 'Reject', ar: 'مرفوضة', tone: 'bad' },
+  };
+  function verdictOf(confirmed) {
+    if (!confirmed.length) return VERDICTS.clean;
+    const bad = confirmed.some((t) => t.type === 'crack')
+      || confirmed.some((t) => t.type === 'scratch' && t.bestConf >= 0.55)
+      || confirmed.length >= 3;
+    return bad ? VERDICTS.reject : VERDICTS.review;
+  }
+  const HIST_KEY = 'ed_history_v1';
+  function readHistory() {
+    try {
+      const raw = localStorage.getItem(HIST_KEY);
+      const list = raw ? JSON.parse(raw) : [];
+      return Array.isArray(list) ? list : [];
+    } catch (e) { return []; }
+  }
+  function writeHistory(list) {
+    try { localStorage.setItem(HIST_KEY, JSON.stringify(list.slice(0, 8))); } catch (e) { /* private mode */ }
+  }
+  function thumbFor(frame) {
+    try {
+      const c = document.createElement('canvas');
+      const w = 150;
+      c.width = w;
+      c.height = Math.max(1, Math.round((w * frame.height) / frame.width));
+      const ctx = c.getContext('2d');
+      ctx.drawImage(frameCanvas(frame), 0, 0, c.width, c.height);
+      drawBoxes(ctx, frame.detections, c.width / frame.width, false, c.width);
+      return c.toDataURL('image/jpeg', 0.6);
+    } catch (e) { return ''; }
+  }
+  function saveRun(name, kind, verdict, confirmed) {
+    const frame = frames[selected] || frames[0];
+    if (!frame) return;
+    const types = {};
+    confirmed.forEach((t) => { types[t.type] = (types[t.type] || 0) + 1; });
+    const top = confirmed.reduce((m, t) => Math.max(m, t.bestConf), 0);
+    const list = readHistory();
+    list.unshift({
+      ts: Date.now(),
+      name: String(name || '').slice(0, 60),
+      kind: kind === 'image' ? 'image' : 'video',
+      verdict: verdict.key,
+      count: confirmed.length,
+      types: types,
+      top: Math.round(top * 100),
+      thumb: thumbFor(frame),
+    });
+    writeHistory(list);
+    renderHistory();
+  }
+  function renderHistory() {
+    if (!histEl) return;
+    const list = readHistory();
+    histEl.innerHTML = '';
+    if (!list.length) {
+      const p = document.createElement('p');
+      p.className = 'ed-hist-empty';
+      p.textContent = P('No inspections yet. The first file you drop shows up here.',
+        'لسه مفيش فحص. أول ملف تنزّله هيظهر هنا.');
+      histEl.appendChild(p);
+      if (histClear) histClear.hidden = true;
+      if (histNote) histNote.textContent = '';
+      return;
+    }
+    if (histClear) histClear.hidden = false;
+    if (histNote) histNote.textContent = P(list.length + ' saved on this device', list.length + ' محفوظ على الجهاز ده');
+    list.forEach((entry) => {
+      const v = VERDICTS[entry.verdict] || VERDICTS.review;
+      const card = document.createElement('article');
+      card.className = 'ed-hist-card';
+      const thumb = document.createElement('div');
+      thumb.className = 'ed-hist-thumb';
+      if (entry.thumb) {
+        const img = document.createElement('img');
+        img.alt = '';
+        img.src = entry.thumb;
+        thumb.appendChild(img);
+      }
+      const body = document.createElement('div');
+      body.className = 'ed-hist-body';
+      const pill = document.createElement('span');
+      pill.className = 'ed-verdict-pill is-' + v.tone;
+      pill.textContent = P(v.en, v.ar);
+      const name = document.createElement('b');
+      name.className = 'ed-hist-name';
+      name.textContent = entry.name || P('Unnamed file', 'ملف بدون اسم');
+      const meta = document.createElement('span');
+      meta.className = 'ed-hist-meta';
+      const when = new Date(entry.ts);
+      let stamp = '';
+      try {
+        stamp = when.toLocaleString(LANG === 'ar' ? 'ar-EG' : 'en-GB', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
+      } catch (e) { stamp = when.toISOString().slice(0, 16).replace('T', ' '); }
+      const typeText = TYPE_ORDER.filter((t) => entry.types && entry.types[t]).map((t) => entry.types[t] + ' ' + TPL(t, entry.types[t])).join(' · ')
+        || P('no marks', 'مفيش علامات');
+      const kindText = entry.kind === 'image' ? P('photo', 'صورة') : P('video', 'فيديو');
+      meta.textContent = stamp + ' · ' + kindText + ' · ' + typeText;
+      body.appendChild(pill);
+      body.appendChild(name);
+      body.appendChild(meta);
+      card.appendChild(thumb);
+      card.appendChild(body);
+      histEl.appendChild(card);
+    });
   }
   function setProgress(value) {
     if (value == null) { progressEl.hidden = true; barEl.style.width = '0%'; return; }
@@ -2076,9 +2524,24 @@ function mountEasyDetect(root) {
     } else {
       demoCheck = null;
     }
-    setStatus(`Done. ${results.length} frames scanned in ${Math.round(ms)} ms, ${built.length} marks found.`);
+    const photo = results.length === 1 && source && source.kind === 'image';
+    setStatus(
+      photo
+        ? `Done. One photo scanned in ${Math.round(ms)} ms, ${built.length} marks found.`
+        : `Done. ${results.length} frames scanned in ${Math.round(ms)} ms, ${built.length} marks found.`,
+      photo
+        ? `خلص. صورة واحدة اتفحصت في ${Math.round(ms)} مللي ثانية، و${built.length} علامة اتلقطت.`
+        : `خلص. ${results.length} إطار اتفحصوا في ${Math.round(ms)} مللي ثانية، و${built.length} علامة اتلقطت.`
+    );
     setProgress(null);
     renderResults();
+    const confirmedNow = built.filter((t) => t.hits >= 2 || results.length < 4);
+    saveRun(
+      source && source.file ? source.file.name : (isDemo ? P('Demo clip', 'المقطع التجريبي') : ''),
+      (source && source.kind) || 'video',
+      verdictOf(confirmedNow),
+      confirmedNow
+    );
     const box = resultsEl.getBoundingClientRect();
     if (box.top > window.innerHeight - 60) {
       resultsEl.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
@@ -2096,7 +2559,7 @@ function mountEasyDetect(root) {
     controlsEl.hidden = true;
     source = { kind: 'file', file };
     setProgress(0);
-    setStatus('Reading the video…');
+    setStatus('Reading the video…', 'بقرا الفيديو…');
     try {
       const url = URL.createObjectURL(file);
       await loadVideo(video, url);
@@ -2119,7 +2582,7 @@ function mountEasyDetect(root) {
       const started = performance.now();
       for (let i = 0; i < count; i++) {
         if (token !== runToken) return;
-        setStatus(`Scanning frame ${i + 1} of ${count}…`);
+        setStatus(`Scanning frame ${i + 1} of ${count}…`, `بفحص الإطار ${i + 1} من ${count}…`);
         setProgress(i / count);
         const time = Math.min(duration - 0.04, Math.max(0, (duration * (i + 0.5)) / count));
         await seek(video, time);
@@ -2133,12 +2596,69 @@ function mountEasyDetect(root) {
       setProgress(1);
       finish(results, performance.now() - started, false);
     } catch (err) {
-      setError(err && err.message ? err.message : 'Something went wrong reading that video.');
-      setStatus('No result yet.');
+      setError(err && err.message ? err.message : 'Something went wrong reading that video.',
+        err && err.message ? (AR[err.message] || err.message) : 'حصلت مشكلة في قراءة الفيديو ده.');
+      setStatus('No result yet.', 'لسه مفيش نتيجة.');
       setProgress(null);
     } finally {
       if (token === runToken) setBusy(false);
     }
+  }
+
+  async function runImage(file) {
+    const token = ++runToken;
+    setBusy(true);
+    setError(null);
+    frames = [];
+    tracks = [];
+    demoCheck = null;
+    resultsEl.hidden = true;
+    controlsEl.hidden = true;
+    source = { kind: 'image', file };
+    setProgress(0);
+    setStatus('Reading the photo…', 'بقرا الصورة…');
+    try {
+      const url = URL.createObjectURL(file);
+      const img = await loadImage(url);
+      if (token !== runToken) return;
+      const natural = { w: img.naturalWidth || img.width, h: img.naturalHeight || img.height };
+      if (!natural.w || !natural.h) throw new Error('This file could not be read as an image. Try a JPG or PNG.');
+      const canvas = document.createElement('canvas');
+      let width = Math.min(ANALYSIS_WIDTH, natural.w);
+      let height = Math.max(2, Math.round((width * natural.h) / natural.w));
+      if (height > 820) {
+        width = Math.max(2, Math.round((width * 820) / height));
+        height = 820;
+      }
+      canvas.width = width;
+      canvas.height = height;
+      const ctx = canvas.getContext('2d', { willReadFrequently: true });
+      if (!ctx) throw new Error('This browser will not give the page a drawing surface.');
+      ctx.drawImage(img, 0, 0, width, height);
+      setStatus('Scanning the photo…', 'بفحص الصورة…');
+      setProgress(0.5);
+      await new Promise((resolve) => setTimeout(resolve, 0));
+      const image = ctx.getImageData(0, 0, width, height);
+      const started = performance.now();
+      const analysis = analyseFrame(image, sensitivity);
+      if (token !== runToken) return;
+      setProgress(1);
+      finish([{ time: 0, width: width, height: height, detections: analysis.detections, image: image, threshold: analysis.threshold }], performance.now() - started, false);
+    } catch (err) {
+      setError(err && err.message ? err.message : 'Something went wrong reading that file.',
+        err && err.message ? (AR[err.message] || err.message) : 'حصلت مشكلة في قراءة الملف ده.');
+      setStatus('No result yet.', 'لسه مفيش نتيجة.');
+      setProgress(null);
+    } finally {
+      if (token === runToken) setBusy(false);
+    }
+  }
+
+  function runFile(file) {
+    if (!file) return;
+    const isImage = /^image\//.test(file.type || '') || /\.(png|jpe?g|webp|bmp|gif|avif|heic)$/i.test(file.name || '');
+    if (isImage) void runImage(file);
+    else void runVideo(file);
   }
 
   async function runDemo() {
@@ -2152,7 +2672,7 @@ function mountEasyDetect(root) {
     controlsEl.hidden = true;
     source = { kind: 'demo' };
     setProgress(0);
-    setStatus('Drawing the demo clip…');
+    setStatus('Drawing the demo clip…', 'برسم المقطع التجريبي…');
     try {
       const canvas = document.createElement('canvas');
       canvas.width = DEMO_WIDTH;
@@ -2163,7 +2683,7 @@ function mountEasyDetect(root) {
       const started = performance.now();
       for (let i = 0; i < DEMO_FRAMES; i++) {
         if (token !== runToken) return;
-        setStatus(`Scanning frame ${i + 1} of ${DEMO_FRAMES}…`);
+        setStatus(`Scanning frame ${i + 1} of ${DEMO_FRAMES}…`, `بفحص الإطار ${i + 1} من ${DEMO_FRAMES}…`);
         setProgress(i / DEMO_FRAMES);
         drawDemoFrame(ctx, i, DEMO_FRAMES);
         const image = ctx.getImageData(0, 0, DEMO_WIDTH, DEMO_HEIGHT);
@@ -2175,8 +2695,9 @@ function mountEasyDetect(root) {
       setProgress(1);
       finish(results, performance.now() - started, true);
     } catch (err) {
-      setError(err && err.message ? err.message : 'The demo clip could not be drawn.');
-      setStatus('No result yet.');
+      setError(err && err.message ? err.message : 'The demo clip could not be drawn.',
+        err && err.message ? (AR[err.message] || err.message) : 'المقطع التجريبي مرتسمش.');
+      setStatus('No result yet.', 'لسه مفيش نتيجة.');
       setProgress(null);
     } finally {
       if (token === runToken) setBusy(false);
@@ -2192,24 +2713,40 @@ function mountEasyDetect(root) {
     ctx.drawImage(frameCanvas(frame), 0, 0);
     const wide = root.clientWidth >= 560;
     drawBoxes(ctx, frame.detections, 1, wide, frame.width);
-    frameTimeEl.textContent = `${frame.time.toFixed(1)}s`;
+    const singlePhoto = frames.length === 1 && source && source.kind === 'image';
+    frameTimeEl.textContent = singlePhoto ? P('photo', 'صورة') : `${frame.time.toFixed(1)}s`;
   }
 
   function renderResults() {
     resultsEl.hidden = false;
     controlsEl.hidden = false;
-    sensValEl.textContent = SENS_LABEL(sensitivity);
+    sensValEl.textContent = sensLabel(sensitivity);
 
     const confirmed = tracks.filter((track) => track.hits >= 2 || frames.length < 4);
+    const verdict = verdictOf(confirmed);
+    if (verdictPill) {
+      verdictPill.textContent = P(verdict.en, verdict.ar);
+      verdictPill.className = 'ed-verdict-pill is-' + verdict.tone;
+    }
+    if (verdictCount) {
+      verdictCount.textContent = P(
+        confirmed.length === 1 ? '1 confirmed mark on this run' : confirmed.length + ' confirmed marks on this run',
+        confirmed.length === 1 ? 'علامة واحدة مؤكدة في التشغيل ده' : confirmed.length + ' علامة مؤكدة في التشغيل ده'
+      );
+    }
+    if (vCountEl) vCountEl.textContent = String(confirmed.length);
+    if (vConfEl) vConfEl.textContent = confirmed.length ? String(Math.round(Math.max(...confirmed.map((t) => t.bestConf)) * 100)) : '—';
     const counts = TYPE_ORDER
       .map((type) => ({ type, count: confirmed.filter((t) => t.type === type).length }))
       .filter((entry) => entry.count > 0);
     countsEl.textContent = counts.length
-      ? counts.map((entry) => `${entry.count} ${entry.count === 1 ? TYPE_LABEL[entry.type].toLowerCase() : TYPE_PLURAL[entry.type]}`).join(' · ')
-      : 'No confirmed marks on this clip.';
+      ? counts.map((entry) => `${entry.count} ${TPL(entry.type, entry.count)}`).join(' · ')
+      : P('No confirmed marks on this run.', 'مفيش علامات مؤكدة في التشغيل ده.');
+    if (vTypesEl) vTypesEl.textContent = counts.length ? counts.map((entry) => TL(entry.type)).join(' · ') : P('none', 'مفيش');
+    if (vVerdictEl) vVerdictEl.textContent = P(verdict.en, verdict.ar);
 
     legendEl.innerHTML = TYPE_ORDER
-      .map((type) => `<span><i class="ed-swatch" style="background:${TYPE_COLOR[type]}"></i>${TYPE_LABEL[type]}</span>`)
+      .map((type) => `<span><i class="ed-swatch" style="background:${TYPE_COLOR[type]}"></i>${TL(type)}</span>`)
       .join('');
 
     stripEl.innerHTML = '';
@@ -2218,7 +2755,8 @@ function mountEasyDetect(root) {
       btn.type = 'button';
       btn.className = `ed-thumb${index === selected ? ' is-selected' : ''}`;
       btn.setAttribute('aria-pressed', index === selected ? 'true' : 'false');
-      btn.setAttribute('aria-label', `Frame at ${frame.time.toFixed(1)} seconds, ${frame.detections.length} marks`);
+      btn.setAttribute('aria-label', P(`Frame at ${frame.time.toFixed(1)} seconds, ${frame.detections.length} marks`,
+        `إطار عند ${frame.time.toFixed(1)} ثانية، ${frame.detections.length} علامة`));
       const canvas = document.createElement('canvas');
       const w = 150;
       canvas.width = w;
@@ -2243,10 +2781,11 @@ function mountEasyDetect(root) {
       const right = demoCheck.checked.filter((item) => item.correct).length;
       checkEl.hidden = false;
       checkEl.innerHTML = `
-        <h2>Self-check on the demo clip</h2>
-        <p class="ed-counts">${found} of ${demoCheck.checked.length} known defects marked · ${right} with the right type · ${demoCheck.extra.length} extra marks</p>
+        <h2>${P('Self-check on the demo clip', 'فحص ذاتي على المقطع التجريبي')}</h2>
+        <p class="ed-counts">${P(`${found} of ${demoCheck.checked.length} known defects marked · ${right} with the right type · ${demoCheck.extra.length} extra marks`,
+          `${found} من ${demoCheck.checked.length} عيب معروف اتعلّم · ${right} بالنوع الصح · ${demoCheck.extra.length} علامة زيادة`)}</p>
         <ul class="ed-list ed-check-list">
-          ${demoCheck.checked.map((item) => `<li><i class="ed-swatch" style="background:${TYPE_COLOR[item.type]}"></i><span>${item.label}</span><b class="${item.correct ? 'ok' : 'bad'}">${item.found ? (item.correct ? 'marked' : `marked as ${TYPE_LABEL[item.found.type]}`) : 'missed'}</b></li>`).join('')}
+          ${demoCheck.checked.map((item) => `<li><i class="ed-swatch" style="background:${TYPE_COLOR[item.type]}"></i><span>${P(item.label, AR[item.label] || item.label)}</span><b class="${item.correct ? 'ok' : 'bad'}">${item.found ? (item.correct ? P('marked', 'اتعلّم') : P(`marked as ${TYPE_LABEL[item.found.type]}`, `اتعلّم كـ ${TL(item.found.type)}`)) : P('missed', 'فات')}</b></li>`).join('')}
         </ul>`;
     } else {
       checkEl.hidden = true;
@@ -2266,9 +2805,12 @@ function mountEasyDetect(root) {
     for (const track of ordered) {
       counters[track.type] = (counters[track.type] || 0) + 1;
       const li = document.createElement('li');
+      const whenText = frames.length === 1
+        ? P('1 frame', 'إطار واحد')
+        : `${track.firstTime.toFixed(1)}s${track.lastTime > track.firstTime ? `–${track.lastTime.toFixed(1)}s` : ''} · ${P(track.hits + (track.hits === 1 ? ' frame' : ' frames'), track.hits + ' إطار')}`;
       li.innerHTML = `<i class="ed-swatch" style="background:${TYPE_COLOR[track.type]}"></i>
-        <span class="ed-list-name">${TYPE_LABEL[track.type]} ${counters[track.type]}</span>
-        <span class="ed-list-meta">${track.firstTime.toFixed(1)}s${track.lastTime > track.firstTime ? `–${track.lastTime.toFixed(1)}s` : ''} · ${track.hits} frame${track.hits === 1 ? '' : 's'}</span>
+        <span class="ed-list-name">${TL(track.type)} ${counters[track.type]}</span>
+        <span class="ed-list-meta">${whenText}</span>
         <b class="ed-list-score">${Math.round(track.bestConf * 100)}</b>`;
       li.tabIndex = 0;
       li.setAttribute('role', 'button');
@@ -2281,11 +2823,13 @@ function mountEasyDetect(root) {
     if (!ordered.length) {
       const li = document.createElement('li');
       li.className = 'ed-list-empty';
-      li.textContent = 'Nothing confirmed. Try a longer clip or move the sensitivity toward Loose.';
+      li.textContent = P('Nothing confirmed. Try a longer clip or move the sensitivity toward Loose.',
+        'مفيش حاجة مؤكدة. جرّب مقطع أطول أو حرّك الحساسية ناحية "مرن".');
       listEl.appendChild(li);
     }
     singlesEl.textContent = singles
-      ? `${singles} mark${singles === 1 ? '' : 's'} appeared in a single frame and ${singles === 1 ? 'is' : 'are'} not counted.`
+      ? P(`${singles} mark${singles === 1 ? '' : 's'} appeared in a single frame and ${singles === 1 ? 'is' : 'are'} not counted.`,
+        `${singles} علامة ظهرت في إطار واحد ومش محسوبة.`)
       : '';
   }
 
@@ -2305,7 +2849,7 @@ function mountEasyDetect(root) {
     if (!frame || !frame.detections.length) {
       const p = document.createElement('p');
       p.className = 'ed-note';
-      p.textContent = 'No marks on this frame.';
+      p.textContent = P('No marks on this frame.', 'مفيش علامات في الإطار ده.');
       cropsEl.appendChild(p);
       return;
     }
@@ -2328,7 +2872,7 @@ function mountEasyDetect(root) {
       ctx.lineWidth = 2;
       ctx.strokeRect((det.x - sx) * scale, (det.y - sy) * scale, det.w * scale, det.h * scale);
       const label = document.createElement('span');
-      label.textContent = `${TYPE_LABEL[det.type]} · ${Math.round(det.confidence * 100)}`;
+      label.textContent = `${TL(det.type)} · ${Math.round(det.confidence * 100)}`;
       wrap.appendChild(canvas);
       wrap.appendChild(label);
       cropsEl.appendChild(wrap);
@@ -2339,18 +2883,18 @@ function mountEasyDetect(root) {
     input.addEventListener('change', (event) => {
       const file = event.target.files && event.target.files[0];
       event.target.value = '';
-      if (file) void runVideo(file);
+      if (file) runFile(file);
     });
   });
   demoBtn.addEventListener('click', () => { void runDemo(); });
   againBtn.addEventListener('click', () => {
     if (!source) return;
     if (source.kind === 'demo') void runDemo();
-    else void runVideo(source.file);
+    else runFile(source.file);
   });
   sensEl.addEventListener('input', () => {
     sensitivity = Number(sensEl.value);
-    sensValEl.textContent = SENS_LABEL(sensitivity);
+    sensValEl.textContent = sensLabel(sensitivity);
   });
 
   const drop = $('[data-drop]');
@@ -2365,8 +2909,43 @@ function mountEasyDetect(root) {
     }));
     drop.addEventListener('drop', (event) => {
       const file = event.dataTransfer && event.dataTransfer.files && event.dataTransfer.files[0];
-      if (file) void runVideo(file);
+      if (file) runFile(file);
     });
+  }
+
+  function setLang(next) {
+    LANG = next === 'en' ? 'en' : 'ar';
+    try { localStorage.setItem(ED_LANG_KEY, LANG); } catch (e) { /* private mode */ }
+    applyLangDoc();
+    if (langLabel) langLabel.textContent = LANG === 'ar' ? 'EN' : 'ع';
+    applyLangDOM(root);
+    if (frames.length) renderResults();
+    renderHistory();
+    if (statusPair) statusEl.textContent = P(statusPair.en, statusPair.ar);
+    if (errorPair) errorEl.textContent = P(errorPair.en, errorPair.ar);
+    sensValEl.textContent = sensLabel(sensitivity);
+  }
+
+  if (langBtn) {
+    langBtn.addEventListener('click', () => { setLang(LANG === 'ar' ? 'en' : 'ar'); });
+  }
+  if (histClear) {
+    histClear.addEventListener('click', () => {
+      writeHistory([]);
+      renderHistory();
+    });
+  }
+
+  applyLangDoc();
+  if (langLabel) langLabel.textContent = LANG === 'ar' ? 'EN' : 'ع';
+  applyLangDOM(root);
+  renderHistory();
+  sensValEl.textContent = sensLabel(sensitivity);
+  const buildEl = $('[data-build]');
+  if (buildEl) {
+    buildEl.setAttribute('data-no-i18n', '1');
+    buildEl.dir = 'ltr';
+    buildEl.textContent = 'build ' + (window.ED_BUILD || 'dev');
   }
 
   let resizeTimer = 0;
