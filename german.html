@@ -958,6 +958,7 @@ function dictLoad(){
 
 function dictCard(e, k, badge){
   const c = el('div', 'wcard rv');
+  c.setAttribute('data-dict', '1');
   c.dataset.s = dictS(e);
   c.dataset.id = e.id;
   c.dataset.lang = k;
