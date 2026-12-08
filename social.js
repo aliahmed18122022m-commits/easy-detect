@@ -7826,3 +7826,67 @@
     document.addEventListener('click', function () { setTimeout(build, 400); }, true);
   })();
 })();
+
+/* ---- join / leave sounds (self-contained, appended) ---- */
+(function () {
+  var MUTE_KEY = 'rrSndMute';
+  var ac = null;
+  function muted() { try { return localStorage.getItem(MUTE_KEY) === '1'; } catch (e) { return false; } }
+  function ctx() {
+    if (!ac) { try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { ac = null; } }
+    if (ac && ac.state === 'suspended') { try { ac.resume(); } catch (e) {} }
+    return ac;
+  }
+  function tones(freqs, dur, vol) {
+    var c = ctx(); if (!c) return;
+    var t0 = c.currentTime;
+    for (var i = 0; i < freqs.length; i++) {
+      var o = c.createOscillator(), g = c.createGain();
+      var at = t0 + i * 0.07;
+      o.type = 'sine'; o.frequency.value = freqs[i];
+      g.gain.setValueAtTime(0.0001, at);
+      g.gain.linearRampToValueAtTime(vol, at + 0.015);
+      g.gain.exponentialRampToValueAtTime(0.0001, at + dur);
+      o.connect(g); g.connect(c.destination);
+      o.start(at); o.stop(at + dur + 0.03);
+    }
+  }
+  function joinSound() { tones([659.25, 987.77], 0.15, 0.055); }
+  function leaveSound() { tones([493.88, 369.99], 0.17, 0.05); }
+  var prev = null;
+  function tilesNow() {
+    var t = document.querySelectorAll('.rrtile[data-user]');
+    var out = [];
+    for (var i = 0; i < t.length; i++) { var u = t[i].getAttribute('data-user'); if (u) out.push(u); }
+    return out;
+  }
+  function tick() {
+    if (!document.querySelector('.rrside')) { prev = null; return; }
+    var now = tilesNow();
+    if (!now.length) return;
+    if (prev === null) { prev = now.slice(); return; }
+    var added = [], removed = [];
+    for (var i = 0; i < now.length; i++) if (prev.indexOf(now[i]) < 0) added.push(now[i]);
+    for (var j = 0; j < prev.length; j++) if (now.indexOf(prev[j]) < 0) removed.push(prev[j]);
+    prev = now.slice();
+    if (added.length + removed.length > 2) return;
+    if (muted()) return;
+    if (added.length) joinSound();
+    if (removed.length) leaveSound();
+  }
+  function paint(b) { b.textContent = muted() ? '\uD83D\uDD07' : '\uD83D\uDD0A'; }
+  function ensureBtn() {
+    var s = document.getElementById('rrViewStrip');
+    if (!s || document.getElementById('rrSndBtn')) return;
+    var b = document.createElement('button');
+    b.type = 'button'; b.id = 'rrSndBtn'; b.className = 'rrvbtn'; b.title = 'صوت الدخول والخروج';
+    paint(b);
+    b.addEventListener('click', function (ev) {
+      ev.stopPropagation();
+      try { localStorage.setItem(MUTE_KEY, muted() ? '0' : '1'); } catch (e) {}
+      paint(b);
+    });
+    s.appendChild(b);
+  }
+  try { setInterval(function () { ensureBtn(); tick(); }, 900); } catch (e) {}
+})();
