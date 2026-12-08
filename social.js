@@ -1663,7 +1663,7 @@
     var uk = Object.keys(uids);
     if (!uk.length) return;
     var byId = {}, fol = {};
-    var pp = await sb.from('profiles_public').select('id,display_name,avatar_url,is_admin').in('id', uk);
+    var pp = await sb.from('profiles_public').select('id,display_name,avatar_url,is_admin,hero_until,hero_ring,supporter').in('id', uk);
     admNote(pp.data); heroNote(pp.data);
     ((pp.data) || []).forEach(function (p) { byId[p.id] = p; });
     var st = await sb.from('profile_stats').select('id,followers').in('id', uk);
