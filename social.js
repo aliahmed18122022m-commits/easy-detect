@@ -4052,6 +4052,7 @@
     nm.textContent = name;
     ed.textContent = signed ? (pbEn() ? 'Change photo' : 'غيّر الصورة') : (pbEn() ? 'Sign in' : 'دخول');
     ed.className = 'pbedit' + (signed ? '' : ' ghost');
+    ed.hidden = !signed;
     av.setAttribute('aria-label', pbEn() ? 'Profile' : 'البروفايل');
   }
   function pbCloseMenu() {
