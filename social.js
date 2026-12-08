@@ -1343,7 +1343,7 @@
   socialPaint = function () { _socPaint(); panelPaint(); try { roomsRoute(); } catch (e) {} };
 
   /* ---------------- rooms (stage 3c) ---------------- */
-  var ROOM = { list: [], mine: {}, members: {}, open: null, msgs: [], names: {}, pending: {}, chan: null, busy: false, form: false, page: false, lang: null, chipsAll: false, onlyFree: false, sortNew: true, menu: null, enteredAt: 0, loaded: false, openRoom: null, hb: null, hbAt: 0, pres: null, liveChan: null, liveT: null };
+  var ROOM = { list: [], mine: {}, members: {}, roles: {}, rrChan: null, open: null, msgs: [], names: {}, pending: {}, chan: null, busy: false, form: false, page: false, lang: null, chipsAll: false, onlyFree: false, sortNew: true, menu: null, enteredAt: 0, loaded: false, openRoom: null, hb: null, hbAt: 0, pres: null, liveChan: null, liveT: null };
   var RLEVELS = [['any', 'الكل'], ['beginner', 'مبتدئ'], ['intermediate', 'متوسط'], ['advanced', 'متقدم']];
 
   function roomLevelLabel(k) {
@@ -2413,9 +2413,26 @@
     if (!r) { for (var i = 0; i < ROOM.list.length; i++) if (String(ROOM.list[i].id) === String(ROOM.open)) r = ROOM.list[i]; }
     return r || null;
   }
+  async function rrLoadRoles(rid) {
+    if (!sb || !rid) return;
+    try {
+      var r = await sb.from('room_members').select('user_id,role').eq('room_id', rid);
+      var m = {};
+      ((r.data) || []).forEach(function (x) { m[x.user_id] = x.role || 'member'; });
+      ROOM.roles[rid] = m;
+    } catch (e) {}
+  }
+
   function rrRole(uid) {
     var r = rrRoom();
     if (r && uid && r.owner_id && String(r.owner_id) === String(uid)) return 'owner';
+    var rl = (r && ROOM.roles[r.id]) || null;
+    if (rl && uid && rl[uid]) {
+      var v0 = rl[uid];
+      if (v0 === 'owner') return 'owner';
+      if (v0 === 'cohost' || v0 === 'moderator' || v0 === 'admin') return 'moderator';
+      if (v0 === 'guest') return 'guest';
+    }
     var mems = (r && ROOM.members[r.id]) || [];
     var v = 'member';
     for (var i = 0; i < mems.length; i++) if (String(mems[i].user_id) === String(uid)) v = mems[i].role || 'member';
@@ -3682,13 +3699,32 @@
     roomsRender();
     roomHeartbeatStart();
     roomPresenceStart();
+    await rrLoadRoles(id);
+    rrRoomLive(id);
     vMaybeStart();
     roomPageRender();
+  }
+
+  function rrRoomLive(id) {
+    if (!sb) return;
+    try { if (ROOM.rrChan) { sb.removeChannel(ROOM.rrChan); ROOM.rrChan = null; } } catch (e) {}
+    try {
+      ROOM.rrChan = sb.channel('roomlive-' + id)
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'room_members', filter: 'room_id=eq.' + id }, function () {
+          rrLoadRoles(id).then(function () {
+            try { roomPageRender(); } catch (e) {}
+            try { rrInfoRender(rrPresenceIds()); } catch (e) {}
+          });
+          rrRefreshRoom(id);
+        })
+        .subscribe();
+    } catch (e) {}
   }
 
   async function roomPageLeave() {
     var id = ROOM.open;
     rrStopClock();
+    try { if (ROOM.rrChan) { sb.removeChannel(ROOM.rrChan); ROOM.rrChan = null; } } catch (e) {}
     roomHeartbeatStop();
     roomPresenceStop();
     await vStop();
