@@ -1372,11 +1372,11 @@
     var rid = ROOM.open, uid = state.session.user.id;
     ROOM.hbAt = Date.now();
     sb.from('room_members')
-      .upsert({ room_id: rid, user_id: uid, last_seen: new Date().toISOString() }, { onConflict: 'room_id,user_id' })
+      .update({ last_seen: new Date().toISOString() })
+      .eq('room_id', rid).eq('user_id', uid).select('user_id')
       .then(function (r) {
-        if (r && r.error && /duplicate|conflict/i.test(r.error.message || '')) {
-          sb.from('room_members').update({ last_seen: new Date().toISOString() }).eq('room_id', rid).eq('user_id', uid).then(function () {});
-        }
+        if (r && !r.error && (r.data || []).length) return;
+        sb.from('room_members').insert({ room_id: rid, user_id: uid }).then(function () {});
       });
   }
   function roomsLiveStart() {
