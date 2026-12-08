@@ -1694,6 +1694,11 @@
       for (var li = 0; li < ROOM.list.length; li++) if (ROOM.list[li].id === ROOM.open) found = ROOM.list[li];
       ROOM.openRoom = found || ROOM.openRoom;
     }
+    try {
+      var jr = await sb.from('join_requests').select('room_id,status').eq('user_id', uid);
+      JOIN_REQ = {};
+      ((jr && jr.data) || []).forEach(function (x) { JOIN_REQ[x.room_id] = x.status; });
+    } catch (e5) {}
     var m = await sb.from('room_members').select('room_id').eq('user_id', uid);
     ROOM.mine = {};
     ((m.data) || []).forEach(function (x) { ROOM.mine[x.room_id] = true; });
@@ -1887,6 +1892,8 @@
     return parts[0] || 'أخرى';
   }
 
+  var JOIN_REQ = {};
+
   function roomCard(r) {
     var card = el('div', 'rcard');
     card.setAttribute('data-room', String(r.id));
@@ -1936,11 +1943,34 @@
     }
 
     var full = (r.members || 0) >= r.capacity;
-    if (full && !ROOM.mine[r.id]) {
+    var isAdm = !!(state.me && state.me.is_admin);
+    if (full && !ROOM.mine[r.id] && !isAdm) {
       var fu = el('div', 'rcfull');
-      fu.appendChild(el('span', null, '⃠'));
+      fu.appendChild(el('span', null, '🔒'));
       fu.appendChild(el('span', null, 'الغرفة مليانة'));
       card.appendChild(fu);
+      var pend = JOIN_REQ[r.id];
+      var rq = el('button', 'rcask' + (pend ? ' on' : ''), pend === 'pending' ? 'طلبك مبعوت · مستني الموافقة' : (pend === 'declined' ? 'الطلب اترفض مؤخرًا' : 'اطلب الانضمام'));
+      rq.type = 'button';
+      rq.setAttribute('data-ask', String(r.id));
+      if (pend === 'pending' || pend === 'declined') rq.disabled = true;
+      rq.addEventListener('click', async function () {
+        if (!state.session) { setStatus(q('#roomStatus'), 'ادخل بحسابك الأول.', 'no'); return; }
+        rq.disabled = true;
+        var res = await sb.rpc('join_request', { p_room: r.id });
+        if (res.error) {
+          var m = res.error.message || '';
+          if (/declined_recently/.test(m)) { JOIN_REQ[r.id] = 'declined'; modFlash('الطلب اترفض قريب. جرّب تاني بعد شوية.'); }
+          else if (/room_not_full/.test(m)) { modFlash('الغرفة فيها مكان، تقدر تدخل على طول.'); roomsLoad(); return; }
+          else modFlash(m);
+          roomsRender();
+          return;
+        }
+        JOIN_REQ[r.id] = 'pending';
+        modFlash('طلبك راح لصاحب الغرفة.');
+        roomsRender();
+      });
+      card.appendChild(rq);
     } else {
       var jbLabel = r.kind === 'voice' ? (ROOM.mine[r.id] ? 'ادخل الغرفة' : 'انضم واتكلم') : (ROOM.mine[r.id] ? 'ادخل الشات' : 'انضم للشات');
       var jb = el('button', 'rcjoin');
