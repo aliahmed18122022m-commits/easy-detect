@@ -2351,6 +2351,7 @@
         admin: !!state.me.is_admin
       };
     }
+    try { (window.__decoDbg = window.__decoDbg || []).push({ u: String(uid), h: h ? { hero: h.hero, ring: h.ring } : null, n: RINGS.length }); } catch (e9) {}
     var old = elm.querySelector('.decoSvg');
     if (!h || !h.hero || !h.ring) {
       if (old && old.parentNode) old.parentNode.removeChild(old);
@@ -2368,6 +2369,7 @@
 
   function paintProfileDeco(tries) {
     var av = document.getElementById('pbAv');
+    try { (window.__decoDbg = window.__decoDbg || []).push({ pd: 1, me: state.me ? String(state.me.id) : null, ring: state.me ? state.me.hero_ring : null, n: RINGS.length }); } catch (e8) {}
     if (!av || !state.me) { if (tries > 0) setTimeout(function () { paintProfileDeco(tries - 1); }, 500); return; }
     if (!RINGS.length) { try { ringsLoad(); } catch (e3) {} }
     paintHeroRing(av, state.me.id);
