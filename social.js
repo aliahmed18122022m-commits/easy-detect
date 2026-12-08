@@ -2724,6 +2724,7 @@
       };
     }
     if (!h) {
+      dlog(uid, 'nohero fetch=' + (DECO_FETCH[String(uid)] ? 1 : 0));
       if (!DECO_FETCH[String(uid)]) {
         DECO_FETCH[String(uid)] = 1;
         try {
@@ -2772,12 +2773,14 @@
   }
 
   var DECO_FETCH = {};
+  function dlog(u, x) { try { window.__DECO_LOG = window.__DECO_LOG || []; window.__DECO_LOG.push(String(u).slice(0, 6) + ':' + x); } catch (eL) {} }
 
   function paintInsideDeco(elm, uid) {
     if (!elm || !uid) return;
     elm.setAttribute('data-hero-uid', String(uid));
     elm.setAttribute('data-deco-inside', '1');
     var h = heroInfo(uid);
+    dlog(uid, 'enter h=' + (h ? 1 : 0));
     if (!h && state.me && String(state.me.id) === String(uid)) {
       h = {
         until: state.me.hero_until || null,
@@ -2790,6 +2793,7 @@
     }
     var old = elm.querySelector('.decoSvg');
     var pick = (h && h.deco) ? h.deco : '';
+    dlog(uid, 'pick=' + (pick || '-') + ' hero=' + (h && h.hero ? 1 : 0) + ' rings=' + RINGS.length);
     if (!pick) {
       if (old && old.parentNode) old.parentNode.removeChild(old);
       elm.classList.remove('heroring'); elm.classList.remove('decod');
@@ -2798,7 +2802,7 @@
     }
     if (!RINGS.length) { try { ringsLoad().then(function () { try { paintInsideDeco(elm, uid); } catch (e1) { repaintRings(); } }); } catch (e0) {} return; }
     var d = ringTint(pick);
-    if (!d) return;
+    if (!d) { dlog(uid, 'nod'); return; }
     if (old && old.parentNode) old.parentNode.removeChild(old);
     var svg = buildDecoSvg(d, false);
     if (!svg) return;
@@ -2811,6 +2815,7 @@
     elm.classList.remove('admring');
     elm.appendChild(svg);
     decoTighten(svg, elm);
+    dlog(uid, 'painted ' + (d.type || ''));
   }
 
   function paintProfileDeco(tries) {
