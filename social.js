@@ -2142,12 +2142,18 @@
     try {
       var r = await fetch('rings.json?v=' + (window.DG_BUILD || '1'));
       var d = await r.json();
-      RINGS = (d && d.rings) || [];
+      RINGS = Array.isArray(d) ? d : ((d && d.rings) || []);
     } catch (e) { RINGS = []; }
     return RINGS;
   }
 
-  function heroInfo(id) { return (id && HERO.info[String(id)]) || null; }
+  function heroInfo(id) {
+    var h = (id && HERO.info[String(id)]) || null;
+    if (id && ADM.has(String(id))) {
+      return { until: null, ring: (h && h.ring) || 'gold', hero: true, supporter: true, admin: true };
+    }
+    return h;
+  }
 
   function heroNote(rows) {
     (rows || []).forEach(function (p) {
@@ -2159,6 +2165,9 @@
   function heroMine() {
     var me = state.me;
     if (!me) return null;
+    if (ADM.has(String(me.id))) {
+      return { until: null, ring: (HERO.info[String(me.id)] || {}).ring || me.hero_ring || 'gold', hero: true, supporter: true, admin: true };
+    }
     var h = heroInfo(me.id);
     if (!h) {
       h = { until: me.hero_until || null, ring: me.hero_ring || '', hero: !!(me.hero_until && new Date(me.hero_until) > new Date()), supporter: !!me.supporter };
@@ -2191,9 +2200,11 @@
     var h = heroMine() || {};
     var en = pbEn();
     bx.appendChild(el('div', 'adt', en ? 'Hero' : 'هيرو'));
-    bx.appendChild(el('div', 'adp', h.hero
-      ? ((en ? 'You are a hero until ' : 'انت هيرو لحد ') + new Date(h.until).toLocaleDateString('ar-EG'))
-      : (en ? 'You are not a hero yet.' : 'انت مش هيرو دلوقتي.')));
+    bx.appendChild(el('div', 'adp', h.admin
+      ? (en ? 'Admin: permanent hero' : 'أدمن: هيرو دائم على الموقع.')
+      : (h.hero
+        ? ((en ? 'You are a hero until ' : 'انت هيرو لحد ') + new Date(h.until).toLocaleDateString('ar-EG'))
+        : (en ? 'You are not a hero yet.' : 'انت مش هيرو دلوقتي.'))));
     if (h.hero) {
       var gal = el('div', 'heroGal');
       (RINGS.length ? RINGS : []).forEach(function (rg) {
