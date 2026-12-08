@@ -402,7 +402,6 @@
   function socAvatar(url, name, big, uid, inside) {
     var w = el('div', 'av' + (big ? ' big' : ''));
     if (uid && ADM.has(uid)) w.classList.add('admring');
-    try { if (inside) { paintInsideDeco(w, uid); } else { paintHeroRing(w, uid); } } catch (e0) {}
     try { attachHoverCard(w, uid, name); } catch (eH) {}
     try {
       var hi = heroInfo(uid);
@@ -420,6 +419,7 @@
     } else {
       w.textContent = (name || '؟').trim().charAt(0).toUpperCase();
     }
+    try { if (inside) { paintInsideDeco(w, uid); } else { paintHeroRing(w, uid); } } catch (e0) {}
     return w;
   }
 
