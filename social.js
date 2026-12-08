@@ -2414,30 +2414,48 @@
     return r || null;
   }
   async function rrLoadRoles(rid) {
-    if (!sb || !rid) return;
+    if (!sb || !rid) return false;
     try {
       var r = await sb.from('room_members').select('user_id,role').eq('room_id', rid);
+      if (r.error) return false;
       var m = {};
       ((r.data) || []).forEach(function (x) { m[x.user_id] = x.role || 'member'; });
       ROOM.roles[rid] = m;
       ROOM.roleMap = m;
-    } catch (e) {}
+      var mems = ROOM.members[rid] || [];
+      for (var i = 0; i < mems.length; i++) { if (m[mems[i].user_id]) mems[i].role = m[mems[i].user_id]; }
+      return Object.keys(m).length > 0;
+    } catch (e) { return false; }
   }
 
-  var RRL = {};
+  var RRL = {}, RRLN = {};
   function rrEnsureRoles(rid) {
     if (!rid || RRL[rid]) return;
+    var tries = RRLN[rid] || 0;
+    if (tries >= 3) return;
     RRL[rid] = true;
-    rrLoadRoles(rid).then(function () {
+    rrLoadRoles(rid).then(function (ok) {
       RRL[rid] = false;
-      try { roomPageRender(); } catch (e) {}
+      if (ok) {
+        RRLN[rid] = 0;
+        try { roomPageRender(); } catch (e) {}
+      } else {
+        RRLN[rid] = tries + 1;
+        setTimeout(function () { try { rrEnsureRoles(rid); } catch (e) {} }, 1200);
+      }
     });
   }
+  function rrRolesNow(rid) {
+    if (!rid) return;
+    RRLN[rid] = 0;
+    rrLoadRoles(rid).then(function () { try { roomPageRender(); } catch (e) {} });
+  }
+  try { window.DG_DEBUG = function () { return { sb: !!sb, sess: !!(state.session && state.session.user), open: ROOM.open, view: ROOM.view, roleMap: ROOM.roleMap, roles: ROOM.roles, members: ROOM.members }; }; } catch (e) {}
 
   function rrRole(uid) {
     var r = rrRoom();
     if (r && uid && r.owner_id && String(r.owner_id) === String(uid)) return 'owner';
-    var rl = ROOM.roleMap || (r && ROOM.roles[r.id]) || null;
+    var rl = (r && ROOM.roles[r.id]) || ROOM.roleMap || null;
     if (rl && uid && rl[uid]) {
       var v0 = rl[uid];
       if (v0 === 'owner') return 'owner';
@@ -3699,6 +3717,7 @@
     roomsRender();
     await roomsLoad();
     var res = await roomEnter(id);
+    if (res && res.error && !state.session) { ROOM.view = 'grid'; ROOM.open = null; return; }
     if (res && res.error) {
       ROOM.view = 'grid'; ROOM.open = null; V.startAt = 0; ROOM.enteredAt = 0;
       roomHeartbeatStop();
@@ -5663,6 +5682,7 @@
       try { history.replaceState(null, '', location.pathname + '#/community'); } catch (e) {}
     }
     onRoute();
+    if (ROOM.view === 'room' && ROOM.open) setTimeout(function () { rrRolesNow(ROOM.open); }, 400);
 
     sb.auth.onAuthStateChange(async function (evt, s) {
       state.session = s || null;
@@ -5674,6 +5694,7 @@
         try { history.replaceState(null, '', location.pathname + '#/community'); } catch (e) {}
       }
       onRoute();
+      if (state.session && ROOM.view === 'room' && ROOM.open) setTimeout(function () { rrRolesNow(ROOM.open); }, 400);
     });
   }
 
