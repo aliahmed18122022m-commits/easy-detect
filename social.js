@@ -3705,6 +3705,7 @@
   async function roomPageEnter(id) {
     ROOM.view = 'room';
     ROOM.open = id;
+    try { document.body.classList.add('rrpage'); } catch (e) {}
     ROOM.msgs = [];
     ROOM.enteredAt = Date.now();
     ROOM.openRoom = null;
@@ -3763,6 +3764,7 @@
       try { await sb.from('room_members').update({ last_seen: new Date(0).toISOString() }).eq('room_id', id).eq('user_id', state.session.user.id); } catch (e) {}
     }
     ROOM.open = null; ROOM.msgs = []; ROOM.view = 'grid'; ROOM.menu = null; ROOM.enteredAt = 0;
+    try { document.body.classList.remove('rrpage'); } catch (e) {}
     roomUnsubscribe();
     location.hash = '#/rooms';
   }
@@ -3805,6 +3807,7 @@
     var pg = document.getElementById('pageRoom');
     if (pg) pg.classList.toggle('on', isRoom);
     if (!isRoom) {
+      try { document.body.classList.remove('rrpage'); } catch (e) {}
       document.body.style.paddingTop = '';
       if (ROOM.view === 'room') { ROOM.view = 'grid'; ROOM.open = null; }
       return;
@@ -5227,6 +5230,8 @@
       '#profBar .pbav.admring>img{border-radius:50%}',
       '#profBar .pbav.admring::after{content:"";position:absolute;inset:-3px;border-radius:50%;border:2px dashed #ff3b3b;box-shadow:0 0 7px rgba(255,59,59,.55);animation:admspin 4s linear infinite;pointer-events:none}',
       '#admFab{position:fixed;left:16px;bottom:calc(88px + env(safe-area-inset-bottom,0px));z-index:96;width:48px;height:48px;border-radius:50%;border:1px solid rgba(255,59,59,.55);background:rgba(22,15,13,.94);color:#ff9b9b;font-size:21px;line-height:1;display:flex;align-items:center;justify-content:center;box-shadow:0 8px 20px rgba(0,0,0,.5);cursor:pointer}',
+      '#admFab svg{width:22px;height:22px;display:block}',
+      'body.rrpage #admFab{display:none}',
       '#admPanel{position:fixed;inset:0;z-index:210;background:rgba(8,6,5,.74);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);display:flex;align-items:flex-end;justify-content:center}',
       '#admPanel[hidden]{display:none}',
       '#admPanel .apbox{width:100%;max-width:740px;height:min(88vh,780px);max-height:calc(100vh - 16px);display:flex;flex-direction:column;overflow:hidden;background:#14100e;border:1px solid rgba(255,255,255,.1);border-radius:18px 18px 0 0;box-shadow:0 -12px 44px rgba(0,0,0,.65)}',
@@ -5287,8 +5292,11 @@
     var old = document.getElementById('admFab');
     if (!admIsMe()) { if (old && old.parentNode) old.parentNode.removeChild(old); return; }
     if (old) return;
-    var b = el('button', null, '🛡');
+    var b = el('button', null, '');
     b.id = 'admFab'; b.type = 'button';
+    try {
+      b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.4-2.9 8.3-7 9.6C7.9 19.3 5 15.4 5 11V6l7-3z"/></svg>';
+    } catch (e) { b.textContent = 'ADM'; }
     b.title = pbEn() ? 'Admin panel' : 'لوحة الأدمن';
     b.addEventListener('click', admOpen);
     document.body.appendChild(b);
