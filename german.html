@@ -721,7 +721,14 @@
   #assistant .ain input:focus{outline:none;border-color:rgba(255,138,58,.6)}
   #assistant .astatus{min-height:20px;font-size:.85rem;color:var(--dim);margin-top:8px}
   
-.av{position:relative}
+.av{position:relative;isolation:isolate}
+.heroSvg{position:absolute;left:-5px;top:-5px;width:calc(100% + 10px);height:calc(100% + 10px);pointer-events:none;overflow:visible;z-index:3}
+.heroSw .heroSvg{left:0;top:0;width:100%;height:100%;z-index:1}
+.rgArc{transform-origin:50px 50px;animation:rgSpin 3.6s linear infinite}
+.rgGlow{animation:rgBreath 2.8s ease-in-out infinite}
+@keyframes rgSpin{to{transform:rotate(360deg)}}
+@keyframes rgBreath{0%,100%{opacity:.5}50%{opacity:1}}
+@media (prefers-reduced-motion:reduce){.rgArc,.rgGlow{animation:none}}
 .supBadge{position:absolute;bottom:-2px;right:-2px;background:#f7b1c4;color:#7a1030;border-radius:50%;font-size:10px;line-height:1;padding:2px 3px;box-shadow:0 0 0 2px #fff}
 </style>
   <div class="wrap">
@@ -1571,6 +1578,6 @@ window.__DQ = { newQuestion, answer, pool, store: () => store, speak };
 </script>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script>window.DG_BUILD='2512081350';document.write('<scr' + 'ipt src="social.js?v=' + (window.DG_BUILD==='__BUILD__'?Date.now():window.DG_BUILD) + '"><\/scr' + 'ipt>');</script>
+<script>window.DG_BUILD='2512081412';document.write('<scr' + 'ipt src="social.js?v=' + (window.DG_BUILD==='__BUILD__'?Date.now():window.DG_BUILD) + '"><\/scr' + 'ipt>');</script>
 </body>
   </html>
