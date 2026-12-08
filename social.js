@@ -7770,7 +7770,7 @@
       var people = document.getElementById('rrPeople');
       if (!people) { people = document.createElement('div'); people.id = 'rrPeople'; side.appendChild(people); }
       if (vw === 'people') {
-        var tilesEl = side.querySelectorAll('.rrtile[data-user]');
+        var tilesEl = document.querySelectorAll('.rrtile[data-user]');
         var seen = {}, built = [];
         for (var n = 0; n < tilesEl.length; n++) {
           var uid = tilesEl[n].getAttribute('data-user');
