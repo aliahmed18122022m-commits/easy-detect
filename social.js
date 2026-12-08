@@ -2413,6 +2413,43 @@
     '</defs>';
   }
 
+  function mouthFrame(k, t) {
+    var r = '';
+    r += '<g class="decoGlow"><circle cx="50" cy="50" r="47" fill="none" stroke="' + t.c2 + '" stroke-width="7" opacity=".35" filter="url(#' + k + 'b)"/></g>';
+    r += '<circle cx="50" cy="50" r="45" fill="none" stroke="url(#' + k + 'm)" stroke-width="9" opacity=".95"/>';
+    r += '<g class="dgJawU"><path d="M5 50 A45 45 0 0 1 95 50" fill="none" stroke="url(#' + k + 'v)" stroke-width="7.5" stroke-linecap="round"/>';
+    r += '<path d="M16 47 L22 41 L28 47 Z" fill="#ffffff"/><path d="M44 45 L50 39 L56 45 Z" fill="#ffffff"/><path d="M72 47 L78 41 L84 47 Z" fill="#ffffff"/></g>';
+    r += '<g class="dgJawL"><path d="M5 50 A45 45 0 0 0 95 50" fill="none" stroke="url(#' + k + 'v)" stroke-width="7.5" stroke-linecap="round"/>';
+    r += '<path d="M20 54 L26 60 L32 54 Z" fill="#ffffff"/><path d="M68 54 L74 60 L80 54 Z" fill="#ffffff"/></g>';
+    r += '<g class="dgEye"><circle cx="35" cy="18" r="6.2" fill="#ffffff"/><circle cx="36.4" cy="19" r="3" fill="#2a1830"/></g>';
+    r += '<g class="dgEye"><circle cx="65" cy="18" r="6.2" fill="#ffffff"/><circle cx="66.4" cy="19" r="3" fill="#2a1830"/></g>';
+    r += '<path d="M18 24 Q26 15 34 23" fill="none" stroke="' + t.c1 + '" stroke-width="2.4" stroke-linecap="round"/>';
+    r += '<path d="M82 24 Q74 15 66 23" fill="none" stroke="' + t.c1 + '" stroke-width="2.4" stroke-linecap="round"/>';
+    return r;
+  }
+
+  function dragonFrame(k, t) {
+    var r = '', i, a;
+    r += '<g class="decoGlow"><circle cx="50" cy="50" r="47" fill="none" stroke="' + t.c2 + '" stroke-width="7" opacity=".32" filter="url(#' + k + 'b)"/></g>';
+    r += '<g class="dgCoil">';
+    r += '<path d="M50 5 A45 45 0 1 1 49.9 5" fill="none" stroke="url(#' + k + 'm)" stroke-width="8.5" stroke-linecap="round"/>';
+    for (i = 0; i < 18; i++) {
+      a = (360 / 18) * i;
+      r += '<g transform="rotate(' + a + ' 50 50)"><path d="M50 5.6 Q54 10 50 13.4 Q46 10 50 5.6 Z" fill="' + t.c1 + '" opacity=".85"/></g>';
+    }
+    r += '<path d="M50 5 A45 45 0 0 1 95 50" fill="none" stroke="' + t.c2 + '" stroke-width="1.6" opacity=".5"/>';
+    r += '</g>';
+    r += '<g class="dgWing"><path d="M8 58 Q-2 40 6 26 Q10 40 18 34 Q18 46 26 42 Q24 56 16 62 Z" fill="url(#' + k + 'm)" stroke="#ffffff" stroke-width="1.2" opacity=".95"/>';
+    r += '<path d="M8 56 Q6 44 10 33" fill="none" stroke="#ffffff" stroke-width=".9" opacity=".55"/>';
+    r += '<path d="M14 58 Q14 47 18 38" fill="none" stroke="#ffffff" stroke-width=".9" opacity=".55"/></g>';
+    r += '<g class="dgHead"><path d="M74 18 Q86 12 92 22 Q97 31 88 36 Q78 39 73 30 Q71 23 74 18 Z" fill="url(#' + k + 'm)" stroke="#ffffff" stroke-width="1.3"/>';
+    r += '<path d="M76 17 L74 6 L82 14 Z" fill="' + t.c2 + '" stroke="#ffffff" stroke-width="1"/>';
+    r += '<path d="M86 15 L90 5 L92 15 Z" fill="' + t.c2 + '" stroke="#ffffff" stroke-width="1"/>';
+    r += '<circle cx="84" cy="24" r="2.6" fill="#fff8e6"/><circle cx="84" cy="24" r="1.1" fill="#20161c"/>';
+    r += '<path d="M88 32 Q93 33 94 29" fill="none" stroke="#ffffff" stroke-width="1.1" stroke-linecap="round"/></g>';
+    return r;
+  }
+
   function decoFrame(k, t) {
     var r = '<g class="decoGlow"><rect x="2" y="2" width="96" height="96" rx="26" fill="none" stroke="' + t.c2 + '" stroke-width="6" filter="url(#' + k + 'b)" opacity=".8"/></g>';
     r += '<rect x="2" y="2" width="96" height="96" rx="26" fill="none" stroke="url(#' + k + 'm)" stroke-width="3.4"/>';
@@ -2421,6 +2458,7 @@
   }
 
   function decoTop(k, t) {
+    if (t.type === 'mouth' || t.type === 'dragon') return '';
     var g = function (s) { return '<g class="decoTop">' + s + '</g>'; };
     if (t.type === 'ears') {
       return g('<path d="M10 0 L19 -23 L35 -3 Z" fill="url(#' + k + 'm)" stroke="#ffffff" stroke-width="1.4"/>' +
@@ -2544,6 +2582,7 @@
   }
 
   function decoCorners(k, t) {
+    if (t.type === 'mouth' || t.type === 'dragon') return '';
     var pos = [[3, 3, 0], [97, 3, 90], [97, 97, 180], [3, 97, 270]];
     var out = '';
     for (var i = 0; i < pos.length; i++) {
