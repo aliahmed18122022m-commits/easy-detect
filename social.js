@@ -48,7 +48,7 @@
     if (!state.session) return;
     try {
       var res = await sb.from('profiles')
-        .select('id,email,display_name,is_admin')
+        .select('id,email,display_name,is_admin,avatar_url')
         .eq('id', state.session.user.id)
         .maybeSingle();
       if (res.data) { state.me = res.data; return; }
@@ -59,7 +59,7 @@
         id: state.session.user.id,
         email: email,
         display_name: meta.full_name || meta.name || (email ? email.split('@')[0] : 'مستخدم'),
-      }).select('id,email,display_name,is_admin').maybeSingle();
+      }).select('id,email,display_name,is_admin,avatar_url').maybeSingle();
       if (ins.data) state.me = ins.data;
     } catch (e) { /* keep going: chat still works */ }
   }
@@ -79,6 +79,7 @@
 
     var btn = q('#authBtn');
     if (btn) btn.textContent = on ? displayName() : 'دخول';
+    try { if (PB.ready) pbPaint(); } catch (e) {}
     var navAdmin = q('#navAdmin');
     if (navAdmin) {
       navAdmin.hidden = !admin;
@@ -3301,6 +3302,7 @@
     try { basicsRender(I18N.lang); } catch (e) {}
     try { if (window.dgDictSync) window.dgDictSync(); } catch (e) {}
     try { brandPaint(); } catch (e) {}
+    try { if (PB.ready) pbPaint(); } catch (e) {}
     try { homeApply(); } catch (e) {}
     try { homeApplySoon(); } catch (e) {}
   }
@@ -3989,10 +3991,185 @@
     try { brandPaint(); } catch (e) {}
   }
 
+
+  /* ---------------- pinned profile bar (every page) ---------------- */
+  var PB = { ready: false, menu: null };
+
+  function pbEn() { return I18N.lang === 'en'; }
+  function pbGoogle() {
+    try {
+      var u = state.session && state.session.user;
+      var m = (u && u.user_metadata) || {};
+      return m.avatar_url || m.picture || null;
+    } catch (e) { return null; }
+  }
+  function pbUrl() {
+    var mine = state.me && state.me.avatar_url;
+    return mine || pbGoogle() || null;
+  }
+  function pbName() {
+    if (!state.session) return pbEn() ? 'Sign in' : 'دخول';
+    return (state.me && state.me.display_name) || displayName();
+  }
+  function pbStyle() {
+    if (document.getElementById('pbCss')) return;
+    var st = document.createElement('style');
+    st.id = 'pbCss';
+    st.textContent = [
+      '#profBar{position:sticky;top:0;z-index:90;background:rgba(16,13,12,.9);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid rgba(255,255,255,.09)}',
+      '#profBar .pbin{max-width:940px;margin:0 auto;padding:7px 16px;display:flex;align-items:center;gap:10px}',
+      '#profBar .pbav{width:32px;height:32px;border-radius:50%;overflow:hidden;border:1.5px solid rgba(255,106,26,.6);background:#241a14;color:#f7f0ea;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:.9rem;cursor:pointer;flex:0 0 auto;padding:0;line-height:1}',
+      '#profBar .pbav img{width:100%;height:100%;object-fit:cover;display:block}',
+      '#profBar .pbname{font-weight:700;font-size:.86rem;color:#f7f0ea;flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}',
+      '#profBar .pbedit{font:inherit;font-size:.76rem;font-weight:800;color:#1c0f08;background:linear-gradient(135deg,#ff6a1a,#ffb066);border:0;border-radius:999px;padding:6px 12px;cursor:pointer;flex:0 0 auto}',
+      '#profBar .pbedit.ghost{background:rgba(255,255,255,.08);color:#f7f0ea;border:1px solid rgba(255,255,255,.16)}',
+      '#profBar .pbmenu{position:absolute;top:100%;inset-inline-end:16px;margin-top:6px;background:#1b1512;border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:6px;box-shadow:0 18px 40px rgba(0,0,0,.45);display:flex;flex-direction:column;gap:2px;min-width:210px}',
+      '#profBar .pbmenu button{font:inherit;font-size:.84rem;font-weight:700;color:#f3e8de;background:transparent;border:0;border-radius:10px;padding:10px 12px;text-align:start;cursor:pointer}',
+      '#profBar .pbmenu button:hover{background:rgba(255,255,255,.08)}',
+      '#profBar .pbstat{font-size:.74rem;color:#9d9188;padding:6px 12px;line-height:1.5}',
+      '@media(max-width:520px){#profBar .pbin{padding:6px 12px;gap:8px}#profBar .pbav{width:30px;height:30px}#profBar .pbmenu{inset-inline-end:12px}}'
+    ].join('');
+    document.head.appendChild(st);
+  }
+  function pbPaint() {
+    var av = document.getElementById('pbAv');
+    var nm = document.getElementById('pbName');
+    var ed = document.getElementById('pbEdit');
+    if (!av || !nm || !ed) return;
+    var signed = !!state.session;
+    var url = pbUrl();
+    var name = pbName();
+    av.innerHTML = '';
+    if (url) {
+      var im = document.createElement('img');
+      im.src = url; im.alt = '';
+      av.appendChild(im);
+    } else if (signed) {
+      av.textContent = (name || '؟').trim().charAt(0).toUpperCase();
+    } else {
+      av.innerHTML = '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="#f7f0ea" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8.5" r="3.6"/><path d="M4.5 20c1.4-3.6 4.2-5.3 7.5-5.3s6.1 1.7 7.5 5.3"/></svg>';
+    }
+    nm.textContent = name;
+    ed.textContent = signed ? (pbEn() ? 'Change photo' : 'غيّر الصورة') : (pbEn() ? 'Sign in' : 'دخول');
+    ed.className = 'pbedit' + (signed ? '' : ' ghost');
+    av.setAttribute('aria-label', pbEn() ? 'Profile' : 'البروفايل');
+  }
+  function pbCloseMenu() {
+    if (PB.menu && PB.menu.parentNode) PB.menu.parentNode.removeChild(PB.menu);
+    PB.menu = null;
+  }
+  function pbMenu() {
+    var bar = document.getElementById('profBar');
+    if (!bar) return;
+    if (PB.menu) { pbCloseMenu(); return; }
+    var m = el('div', 'pbmenu');
+    m.id = 'pbMenu';
+    var pick = el('button', null, pbEn() ? 'Upload a new photo' : 'ارفع صورة جديدة');
+    pick.type = 'button';
+    pick.addEventListener('click', function () {
+      var f = document.getElementById('pbFile');
+      if (f) f.click();
+    });
+    m.appendChild(pick);
+    if (pbGoogle()) {
+      var g = el('button', null, pbEn() ? 'Use my Google photo' : 'استخدم صورة جوجل');
+      g.type = 'button';
+      g.addEventListener('click', function () { pbUseGoogle(); });
+      m.appendChild(g);
+    }
+    var pr = el('button', null, pbEn() ? 'Open my profile' : 'افتح البروفايل');
+    pr.type = 'button';
+    pr.addEventListener('click', function () {
+      pbCloseMenu();
+      try { openProfile(state.session && state.session.user.id); } catch (e) {}
+    });
+    m.appendChild(pr);
+    var stat = el('div', 'pbstat', '');
+    stat.id = 'pbStat';
+    stat.hidden = true;
+    m.appendChild(stat);
+    bar.appendChild(m);
+    PB.menu = m;
+  }
+  async function pbUseGoogle() {
+    var uid = state.session && state.session.user.id;
+    var url = pbGoogle();
+    if (!uid || !url) return;
+    var stat = document.getElementById('pbStat');
+    if (stat) { stat.hidden = false; stat.textContent = pbEn() ? 'Saving…' : 'بنحفظ…'; }
+    var r = await sb.from('profiles').update({ avatar_url: url }).eq('id', uid);
+    if (r.error) { if (stat) stat.textContent = r.error.message; return; }
+    if (state.me) state.me.avatar_url = url;
+    pbPaint();
+    try { refreshPeople(); } catch (e) {}
+    try { roomsRender(); } catch (e) {}
+    try { roomPageRender(); } catch (e) {}
+    pbCloseMenu();
+  }
+  async function pbUploadFile(file) {
+    if (!file) return;
+    var stat = document.getElementById('pbStat');
+    if (file.size > 2 * 1024 * 1024) {
+      if (stat) { stat.hidden = false; stat.textContent = pbEn() ? 'That photo is bigger than 2 MB. Pick a smaller one.' : 'الصورة أكبر من 2 ميجا، اختار صورة أصغر.'; }
+      return;
+    }
+    if (stat) { stat.hidden = false; stat.textContent = pbEn() ? 'Uploading…' : 'بنرفع الصورة…'; }
+    var r = await uploadAvatar(file);
+    if (r.error) { if (stat) stat.textContent = r.error; return; }
+    pbPaint();
+    try { refreshPeople(); } catch (e) {}
+    try { roomsRender(); } catch (e) {}
+    try { roomPageRender(); } catch (e) {}
+    pbCloseMenu();
+  }
+  function profBar() {
+    if (!document.body) return;
+    if (!PB.ready) {
+      pbStyle();
+      var bar = el('div');
+      bar.id = 'profBar';
+      var inner = el('div', 'pbin');
+      var av = el('button', 'pbav');
+      av.type = 'button'; av.id = 'pbAv';
+      var nm = el('div', 'pbname');
+      nm.id = 'pbName';
+      var ed = el('button', 'pbedit');
+      ed.type = 'button'; ed.id = 'pbEdit';
+      inner.appendChild(av); inner.appendChild(nm); inner.appendChild(ed);
+      bar.appendChild(inner);
+      document.body.insertBefore(bar, document.body.firstChild);
+      var f = document.createElement('input');
+      f.type = 'file'; f.accept = 'image/*'; f.id = 'pbFile'; f.style.display = 'none';
+      document.body.appendChild(f);
+      f.addEventListener('change', function () {
+        var fl = f.files && f.files[0];
+        f.value = '';
+        if (fl) pbUploadFile(fl);
+      });
+      av.addEventListener('click', function () {
+        if (!state.session) { location.hash = '#/community'; var e2 = q('#authEmail'); if (e2) e2.focus(); return; }
+        pbMenu();
+      });
+      ed.addEventListener('click', function () {
+        if (!state.session) { location.hash = '#/community'; var e3 = q('#authEmail'); if (e3) e3.focus(); return; }
+        pbMenu();
+      });
+      document.addEventListener('click', function (ev) {
+        if (!PB.menu) return;
+        if (PB.menu.contains(ev.target) || ev.target === av || ev.target === ed || av.contains(ev.target) || ed.contains(ev.target)) return;
+        pbCloseMenu();
+      });
+      PB.ready = true;
+    }
+    pbPaint();
+  }
+  window.dgProfBar = profBar;
+
   /* ---------------- boot ---------------- */
   async function boot() {
     wire();
     paint();
+    try { profBar(); } catch (e) {}
     try { i18nInit(); } catch (e) {}
     onRoute();
     if (!window.supabase || typeof window.supabase.createClient !== 'function') {
