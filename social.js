@@ -1239,6 +1239,7 @@
       '.dmb.them{background:rgba(255,255,255,.06);color:#eee;align-self:flex-start;border-bottom-right-radius:4px}',
       '.dmb.me{background:linear-gradient(180deg,#ff8a3d,#ff6a1a);color:#1a0d05;align-self:flex-end;border-bottom-left-radius:4px}',
       '.dmb time{display:block;font-size:10px;opacity:.65;margin-top:3px}',
+      'body.rrpage .topbar,body.rrpage #nav,body.rrpage #profBar{display:none!important}',
       '.dmb .modact{display:flex;gap:6px;justify-content:flex-end;margin-top:5px}',
       '.dmb .modbtn{font:inherit;font-size:10px;font-weight:800;line-height:1;padding:4px 7px;border-radius:8px;border:1px solid rgba(255,255,255,.18);background:rgba(0,0,0,.25);color:#f3e8de;cursor:pointer}',
       '.dmb.me .modbtn{border-color:rgba(0,0,0,.22);background:rgba(0,0,0,.16);color:#1a0d05}',
@@ -3160,6 +3161,20 @@
       var patch = { title: (ti.value || '').trim() || r.title, language: lg.value, level: lv.value };
       var rr = await sb.from('rooms').update(patch).eq('id', ROOM.open);
       if (rr.error) { sv.disabled = false; st.textContent = rr.error.message; return; }
+      try {
+        if (ROOM.openRoom && String(ROOM.openRoom.id) === String(ROOM.open)) {
+          ROOM.openRoom.title = patch.title;
+          ROOM.openRoom.language = patch.language;
+          ROOM.openRoom.level = patch.level;
+        }
+        for (var li = 0; li < ROOM.list.length; li++) {
+          if (String(ROOM.list[li].id) === String(ROOM.open)) {
+            ROOM.list[li].title = patch.title;
+            ROOM.list[li].language = patch.language;
+            ROOM.list[li].level = patch.level;
+          }
+        }
+      } catch (e) {}
       var wantKind = (kd.value === 'voice') ? 'voice' : 'text';
       var hadKind = (r.kind === 'voice') ? 'voice' : 'text';
       if (wantKind !== hadKind) {
