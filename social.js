@@ -3424,7 +3424,7 @@
     if (I18N.lang === 'en') {
       if (q0) {
         if (!q0.dataset.origPh && q0.getAttribute('placeholder')) q0.dataset.origPh = q0.getAttribute('placeholder');
-        q0.setAttribute('placeholder', 'Search in Arabic or ' + (LWORD_EN[SITE_LANG] || 'German') + '\u2026');
+        q0.setAttribute('placeholder', 'Search a word or meaning in German, French or Spanish\u2026');
       }
       return;
     }
@@ -3897,6 +3897,7 @@
     var wrap = document.querySelector('#basics .wrap');
     if (wrap) wrap.removeAttribute('data-rendered');
     learnPaint();
+    try { if (window.dgDictSync) window.dgDictSync(); } catch (e) {}
     try { brandPaint(); } catch (e) {}
     try { homeApply(); } catch (e) {}
     try { basicsRender(I18N.lang); } catch (e) {}
