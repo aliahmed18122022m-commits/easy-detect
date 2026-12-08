@@ -2790,13 +2790,14 @@
     }
     var old = elm.querySelector('.decoSvg');
     var pick = (h && h.hero && h.deco) ? h.deco : '';
+    try { elm.setAttribute('data-deco-state', 'h=' + (h ? '1' : '0') + ',hero=' + (h && h.hero ? 1 : 0) + ',deco=' + (h && h.deco ? h.deco : '-') + ',pick=' + (pick || '-')); } catch (eS) {}
     if (!pick) {
       if (old && old.parentNode) old.parentNode.removeChild(old);
       elm.classList.remove('heroring'); elm.classList.remove('decod');
       elm.classList.remove('decfr'); elm.classList.remove('sqf');
       return;
     }
-    if (!RINGS.length) { try { ringsLoad().then(function () { repaintRings(); }); } catch (e0) {} return; }
+    if (!RINGS.length) { try { ringsLoad().then(function () { try { paintInsideDeco(elm, uid); } catch (e1) { repaintRings(); } }); } catch (e0) {} return; }
     var d = ringTint(pick);
     if (!d) return;
     if (old && old.parentNode) old.parentNode.removeChild(old);
