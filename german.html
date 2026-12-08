@@ -130,6 +130,26 @@
   .spk svg{width:22px; height:22px; fill:currentColor}
   .wcard.speaking .spk{background:var(--accent); color:#1c0f08}
   .pron-line{margin-top:5px; direction:rtl; text-align:right; font-size:.94rem; color:var(--accent2)}
+  .dbadge{flex:0 0 auto; font-size:.7rem; font-weight:700; color:#1c0f08; background:var(--accent2); border-radius:999px; padding:2px 9px; direction:ltr}
+  .dmeta{display:flex; flex-wrap:wrap; gap:6px; margin-top:5px}
+  .dtag{font-size:.72rem; color:#d8c9bc; background:rgba(255,255,255,.08); border-radius:6px; padding:1px 7px}
+  .en{font-size:.86rem; color:#b9aea6; direction:ltr; text-align:left; margin-top:3px}
+  .dother{font-size:.78rem; color:#9d9188; direction:ltr; text-align:left; margin-top:5px; line-height:1.6}
+  .dol{margin-inline-end:10px; white-space:nowrap}
+  .wcard.flash{border-color:rgba(255,106,26,.95); box-shadow:0 0 0 3px rgba(255,106,26,.25)}
+  .dopen{position:fixed; inset:0; z-index:9998; background:rgba(8,4,2,.62); display:none; align-items:center; justify-content:center; padding:18px}
+  .dopen.on{display:flex}
+  .dopen-card{width:min(94vw,460px); background:#20120b; border:1px solid rgba(255,138,58,.4); border-radius:18px; padding:14px; box-shadow:0 18px 50px rgba(0,0,0,.55)}
+  .dopen-head{display:flex; align-items:center; gap:10px; margin-bottom:8px}
+  .dopen-title{flex:1 1 auto; font-weight:800; font-size:.98rem; color:#ffe6d2}
+  .dopen-x{flex:0 0 auto; width:34px; height:34px; border-radius:50%; border:1px solid rgba(255,255,255,.18); background:rgba(255,255,255,.06); color:#f0e2d3; font-size:.95rem; cursor:pointer}
+  .dopen-row{display:flex; align-items:center; gap:10px; padding:10px 8px; border-radius:12px; border:1px solid rgba(255,255,255,.07); margin-bottom:8px}
+  .dopen-row.on{border-color:rgba(255,106,26,.55); background:rgba(255,106,26,.09)}
+  .dopen-w{flex:1 1 auto; font-weight:800; color:#fff; font-size:1rem}
+  .dopen-l{font-size:.74rem; color:#c9b8a9; text-align:right}
+  .dopen .spk{width:38px; height:38px}
+  body.review #wordlist .wcard .en,body.review #wordlist .wcard .dother{display:none}
+  body.review #wordlist .wcard.open .en,body.review #wordlist .wcard.open .dother{display:block}
   .lab{display:inline-block; font-size:.7rem; color:#b9aea6; background:rgba(255,255,255,.08); border-radius:6px; padding:1px 6px; margin-left:6px}
   .ar{margin-top:3px; direction:rtl; text-align:right; font-size:1.02rem; color:#eee4dc}
   .reveal{display:none; margin-top:9px; min-height:42px; padding:0 14px; border-radius:11px; border:1px dashed rgba(255,255,255,.28);
@@ -418,7 +438,7 @@
     <div class="shead"><h2>الكلمات</h2><span class="shint" id="wordCount"></span></div>
     <div class="tools">
       <div class="searchbox">
-        <input id="q" type="search" autocomplete="off" placeholder="دوّر بالعربي أو بالألماني…" aria-label="بحث">
+        <input id="q" type="search" autocomplete="off" placeholder="دوّر بكلمة أو معنى في التلات لغات…" aria-label="بحث">
         <span class="ico">⌕</span>
         <button class="clr" id="clr" aria-label="مسح">✕</button>
       </div>
@@ -800,10 +820,10 @@ function liveSay(node, text){
   if (!cur || !lg || lg === 'de') return text;
   return cur;
 }
-function speak(text, node){
+function speak(text, node, langKey){
   if (!hasSpeech || !text) return;
   text = liveSay(node, text);
-  const key = courseKey();
+  const key = (langKey && SPEECH_LANG[langKey]) ? langKey : courseKey();
   const lang = SPEECH_LANG[key] || 'de-DE';
   whenVoices(() => {
     try {
@@ -897,6 +917,208 @@ function buildChips(){
   chipsEl.appendChild(mk('all', 'الكل'));
   DATA.sections.forEach((s, i) => chipsEl.appendChild(mk(String(i), s.chip)));
 }
+
+/* ---------------- dictionary: the course's 525 words + search across the three ---------------- */
+const DICT = { ready: false, data: null, loading: false, failed: false };
+const DICT_LANGS = ['de', 'fr', 'es'];
+const DICT_NAME = { de: 'Deutsch', fr: 'Français', es: 'Español' };
+const DICT_NAME_AR = { de: 'الألماني', fr: 'الفرنساوي', es: 'الإسباني' };
+const DICT_NAME_EN = { de: 'German', fr: 'French', es: 'Spanish' };
+const DICT_GENDER = { m: { ar: 'مذكر', en: 'masculine' }, f: { ar: 'مؤنث', en: 'feminine' } };
+
+function dictEn(){ return !!(window.I18N && window.I18N.lang === 'en'); }
+function dictCourse(){
+  try {
+    const k = String(window.dgCourseLang ? window.dgCourseLang() : 'de').slice(0, 2).toLowerCase();
+    return DICT_LANGS.indexOf(k) >= 0 ? k : 'de';
+  } catch (e) { return 'de'; }
+}
+function dictWord(e, k){
+  const d = e && e[k];
+  if (!d) return '';
+  return (d.a ? d.a + ' ' : '') + d.w;
+}
+function dictS(e){
+  let out = norm(e.ar) + ' ' + norm(e.en);
+  DICT_LANGS.forEach(l => { out += ' ' + norm(dictWord(e, l)) + ' ' + norm(e[l] ? e[l].w : ''); });
+  return out;
+}
+
+function dictLoad(){
+  if (DICT.ready || DICT.loading) return;
+  DICT.loading = true;
+  const url = 'dict.json?v=' + (window.DG_BUILD || '1');
+  fetch(url, { cache: 'no-store' }).then(r => r.json()).then(j => {
+    DICT.data = j; DICT.ready = true; DICT.loading = false;
+    const st = $('#stWords'); if (st) st.textContent = j.count;
+    try { dictChips(); } catch (e) {}
+    try { applyFilter(); } catch (e) {}
+  }).catch(() => { DICT.loading = false; DICT.failed = true; });
+}
+
+function dictCard(e, k, badge){
+  const c = el('div', 'wcard rv');
+  c.dataset.s = dictS(e);
+  c.dataset.id = e.id;
+  c.dataset.lang = k;
+  const top = el('div', 'wtop');
+  const de = el('div', 'de', dictWord(e, k)); de.dir = 'ltr'; de.lang = k;
+  top.appendChild(de);
+  top.appendChild(spkBtn((dictEn() ? 'listen ' : 'اسمع ') + dictWord(e, k), () => speak(dictWord(e, k), c, k)));
+  if (badge) {
+    const b = el('span', 'dbadge', dictEn() ? DICT_NAME_EN[k] : DICT_NAME_AR[k]);
+    b.setAttribute('data-noi18n', '1');
+    top.appendChild(b);
+  }
+  c.appendChild(top);
+  const meta = el('div', 'dmeta');
+  const d = e[k] || {};
+  if (d.po) meta.appendChild(el('span', 'dtag', dictEn() ? 'plural only' : 'جمع بس'));
+  else if (d.g && DICT_GENDER[d.g]) meta.appendChild(el('span', 'dtag', dictEn() ? DICT_GENDER[d.g].en : DICT_GENDER[d.g].ar));
+  if (d.p && !d.po) meta.appendChild(el('span', 'dtag', (dictEn() ? 'plural: ' : 'الجمع: ') + d.p));
+  if (meta.children.length) c.appendChild(meta);
+  c.appendChild(el('div', 'ar', e.ar));
+  c.appendChild(el('div', 'en', e.en));
+  const other = el('div', 'dother');
+  DICT_LANGS.forEach(l => {
+    if (l === k) return;
+    const sp = el('span', 'dol', (dictEn() ? DICT_NAME_EN[l] : DICT_NAME_AR[l]) + ': ' + dictWord(e, l));
+    sp.dir = 'ltr';
+    other.appendChild(sp);
+  });
+  c.appendChild(other);
+  const rv = el('button', 'reveal', dictEn() ? 'show the meaning' : 'اكشف المعنى');
+  rv.type = 'button';
+  rv.addEventListener('click', ev => { ev.stopPropagation(); c.classList.add('open'); });
+  c.appendChild(rv);
+  c.addEventListener('click', () => speak(dictWord(e, k), c, k));
+  return c;
+}
+
+function dictRender(){
+  if (!DICT.ready) return;
+  const k = dictCourse();
+  const en = dictEn();
+  wordlist.innerHTML = '';
+  DICT.data.themes.forEach(t => {
+    const items = DICT.data.entries.filter(e => e.theme === t.id);
+    if (!items.length) return;
+    const g = el('div', 'group'); g.dataset.sec = t.id;
+    const head = el('div', 'ghead');
+    const h3 = el('h3', null, en ? t.en : t.ar); h3.setAttribute('data-noi18n', '1');
+    head.appendChild(h3);
+    const tag = el('span', 'tag', String(items.length)); tag.dir = 'ltr'; head.appendChild(tag);
+    g.appendChild(head);
+    items.forEach((e, i) => { const c = dictCard(e, k, false); c.style.setProperty('--i', i % 12); g.appendChild(c); });
+    wordlist.appendChild(g);
+  });
+  const wc = $('#wordCount');
+  if (wc) wc.textContent = DICT.data.count + (en ? ' words' : ' كلمة');
+}
+
+function dictChips(){
+  if (!DICT.ready) return;
+  const en = dictEn();
+  chipsEl.innerHTML = '';
+  const mk = (id, label) => {
+    const b = el('button', 'chip', label); b.type = 'button'; b.dataset.sec = id;
+    b.setAttribute('data-noi18n', '1');
+    b.setAttribute('aria-pressed', String(stateWords.sec === id));
+    b.addEventListener('click', () => {
+      stateWords.sec = id;
+      [...chipsEl.children].forEach(c => c.setAttribute('aria-pressed', String(c.dataset.sec === id)));
+      applyFilter();
+    });
+    return b;
+  };
+  chipsEl.appendChild(mk('all', en ? 'All' : 'الكل'));
+  DICT.data.themes.forEach(t => chipsEl.appendChild(mk(t.id, en ? t.en : t.ar)));
+}
+
+function dictSearch(raw){
+  if (!DICT.ready) return false;
+  const nq = norm(raw);
+  if (!nq) return false;
+  const hits = [];
+  DICT.data.entries.forEach(e => {
+    const wordHit = DICT_LANGS.filter(l => norm(dictWord(e, l)).indexOf(nq) >= 0 || norm(e[l] ? e[l].w : '').indexOf(nq) >= 0);
+    const meaningHit = norm(e.ar).indexOf(nq) >= 0 || norm(e.en).indexOf(nq) >= 0;
+    if (meaningHit && !wordHit.length) DICT_LANGS.forEach(l => hits.push({ e: e, l: l }));
+    else wordHit.forEach(l => hits.push({ e: e, l: l }));
+  });
+  const cur = dictCourse();
+  const rank = (w) => (w === nq ? 0 : w.indexOf(nq) === 0 ? 1 : w.indexOf(' ' + nq) >= 0 ? 2 : 3);
+  hits.sort((a, b) => {
+    const aw = norm(dictWord(a.e, a.l)), bw = norm(dictWord(b.e, b.l));
+    return (rank(aw) + (a.l === cur ? 0 : 0.5)) - (rank(bw) + (b.l === cur ? 0 : 0.5));
+  });
+  const cap = 150;
+  const list = hits.slice(0, cap);
+  wordlist.innerHTML = '';
+  const g = el('div', 'group'); g.dataset.sec = 'search';
+  const head = el('div', 'ghead');
+  head.appendChild(el('h3', null, dictEn() ? 'Results' : 'النتايج'));
+  const tag = el('span', 'tag', String(hits.length)); tag.dir = 'ltr'; head.appendChild(tag);
+  g.appendChild(head);
+  if (!list.length) {
+    const empty = el('div', 'empty', dictEn() ? 'No word matches that in German, French or Spanish.' : 'مفيش كلمة مطابقة بالألماني ولا الفرنساوي ولا الإسباني.');
+    g.appendChild(empty);
+  }
+  list.forEach((h, i) => {
+    const c = dictCard(h.e, h.l, true);
+    c.style.setProperty('--i', i % 12);
+    c.addEventListener('click', ev => { ev.stopPropagation(); dictOpen(h.e, h.l); });
+    g.appendChild(c);
+  });
+  wordlist.appendChild(g);
+  const wc = $('#wordCount');
+  if (wc) {
+    let txt = hits.length + (dictEn() ? ' results in 3 languages' : ' نتيجة في ٣ لغات');
+    if (hits.length > cap) txt = (dictEn() ? 'showing ' + cap + ' of ' : 'باعرض ' + cap + ' من ') + hits.length + (dictEn() ? '' : ' نتيجة');
+    wc.textContent = txt;
+  }
+  return true;
+}
+
+function dictOpen(e, k){
+  let ov = document.getElementById('dopen');
+  if (!ov) {
+    ov = el('div', 'dopen'); ov.id = 'dopen';
+    ov.addEventListener('click', ev => { if (ev.target === ov) ov.classList.remove('on'); });
+    document.body.appendChild(ov);
+  }
+  ov.innerHTML = '';
+  const card = el('div', 'dopen-card');
+  const head = el('div', 'dopen-head');
+  head.appendChild(el('div', 'dopen-title', e.ar + ' · ' + e.en));
+  const x = el('button', 'dopen-x', '\u2715');
+  x.type = 'button'; x.setAttribute('aria-label', dictEn() ? 'close' : 'قفل');
+  x.addEventListener('click', () => ov.classList.remove('on'));
+  head.appendChild(x);
+  card.appendChild(head);
+  DICT_LANGS.forEach(l => {
+    const row = el('div', 'dopen-row' + (l === k ? ' on' : ''));
+    const w = el('div', 'dopen-w', dictWord(e, l)); w.dir = 'ltr'; w.lang = l;
+    row.appendChild(w);
+    const bits = [];
+    bits.push(dictEn() ? DICT_NAME_EN[l] : DICT_NAME_AR[l]);
+    if (e[l] && e[l].g && DICT_GENDER[e[l].g]) bits.push(dictEn() ? DICT_GENDER[e[l].g].en : DICT_GENDER[e[l].g].ar);
+    if (e[l] && e[l].p) bits.push((dictEn() ? 'plural: ' : 'الجمع: ') + e[l].p);
+    const nm = el('div', 'dopen-l', bits.join(' · '));
+    nm.setAttribute('data-noi18n', '1');
+    row.appendChild(nm);
+    row.appendChild(spkBtn((dictEn() ? 'listen ' : 'اسمع ') + dictWord(e, l), () => speak(dictWord(e, l), row, l)));
+    card.appendChild(row);
+  });
+  ov.appendChild(card);
+  ov.classList.add('on');
+}
+
+window.dgDictSync = function () {
+  if (!DICT.ready) return;
+  try { dictChips(); } catch (e) {}
+  try { applyFilter(); } catch (e) {}
+};
 
 /* ---------------- alphabet + verbs ---------------- */
 function renderAlphabet(){
@@ -1003,18 +1225,41 @@ function renderNotes(){
 /* ---------------- filtering ---------------- */
 function applyFilter(){
   const q = norm(stateWords.q);
-  let shown = 0;
-  [...wordlist.children].forEach(g => {
-    const secOk = stateWords.sec === 'all' || stateWords.sec === g.dataset.sec;
-    let vis = 0;
-    [...g.querySelectorAll('.wcard')].forEach(c => {
-      const ok = secOk && (!q || c.dataset.s.includes(q));
-      c.classList.toggle('hidden', !ok);
-      if (ok) vis++;
+  if (DICT.ready) {
+    if (q) {
+      dictSearch(stateWords.q);
+    } else {
+      dictRender();
+      let shown = 0;
+      [...wordlist.children].forEach(g => {
+        const secOk = stateWords.sec === 'all' || stateWords.sec === g.dataset.sec;
+        let vis = 0;
+        [...g.querySelectorAll('.wcard')].forEach(c => {
+          c.classList.toggle('hidden', !secOk);
+          if (secOk) vis++;
+        });
+        g.classList.toggle('hidden', vis === 0);
+        shown += vis;
+      });
+      const wc = $('#wordCount');
+      if (wc) wc.textContent = stateWords.sec !== 'all' ? (shown + (dictEn() ? ' words' : ' كلمة')) : (DICT.data.count + (dictEn() ? ' words' : ' كلمة'));
+    }
+  } else {
+    let shown = 0;
+    [...wordlist.children].forEach(g => {
+      const secOk = stateWords.sec === 'all' || stateWords.sec === g.dataset.sec;
+      let vis = 0;
+      [...g.querySelectorAll('.wcard')].forEach(c => {
+        const ok = secOk && (!q || c.dataset.s.includes(q));
+        c.classList.toggle('hidden', !ok);
+        if (ok) vis++;
+      });
+      g.classList.toggle('hidden', vis === 0);
+      shown += vis;
     });
-    g.classList.toggle('hidden', vis === 0);
-    shown += vis;
-  });
+    const wc = $('#wordCount');
+    if (wc) wc.textContent = (q || stateWords.sec !== 'all') ? shown + ' من ' + DATA.stats.words + ' كلمة' : DATA.stats.words + ' كلمة';
+  }
   // same query filters the alphabet and the verbs
   [...document.querySelectorAll('#alphabet .lcard')].forEach(card => {
     let vis = 0;
@@ -1026,7 +1271,6 @@ function applyFilter(){
     card.classList.toggle('hidden', vis === 0);
   });
   [...document.querySelectorAll('#verblist .vcard')].forEach(c => c.classList.toggle('hidden', !!q && !c.dataset.s.includes(q)));
-  $('#wordCount').textContent = (q || stateWords.sec !== 'all') ? shown + ' من ' + DATA.stats.words + ' كلمة' : DATA.stats.words + ' كلمة';
 }
 
 /* ---------------- topics ---------------- */
@@ -1298,7 +1542,7 @@ $('#stWords').textContent = DATA.stats.words;
 $('#stLetters').textContent = DATA.stats.letters;
 $('#stVerbs').textContent = DATA.stats.verbs;
 renderWords(); buildChips(); renderTopics(); renderAlphabet(); renderVerbs(); renderNotes(); renderGrammarChips(); renderGrammar();
-applyFilter(); renderOverview(); renderWeak(); renderQuizMeta(); newQuestion(); route();
+applyFilter(); dictLoad(); renderOverview(); renderWeak(); renderQuizMeta(); newQuestion(); route();
 requestAnimationFrame(() => setTimeout(() => document.body.classList.remove('booting'), 90));
 setTimeout(() => document.body.classList.remove('booting'), 1200);
 
@@ -1307,6 +1551,6 @@ window.__DQ = { newQuestion, answer, pool, store: () => store, speak };
 </script>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script>window.DG_BUILD='4b7e2c9a1d58f36a0e4b7d92c1f5a863';document.write('<scr' + 'ipt src="social.js?v=' + (window.DG_BUILD==='__BUILD__'?Date.now():window.DG_BUILD) + '"><\/scr' + 'ipt>');</script>
+<script>window.DG_BUILD='2f5c8b1e9d47a30c6b5f8e21d4a97c60';document.write('<scr' + 'ipt src="social.js?v=' + (window.DG_BUILD==='__BUILD__'?Date.now():window.DG_BUILD) + '"><\/scr' + 'ipt>');</script>
 </body>
   </html>
