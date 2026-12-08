@@ -48,7 +48,7 @@
     if (!state.session) return;
     try {
       var res = await sb.from('profiles')
-        .select('id,email,display_name,is_admin,avatar_url,bio')
+        .select('id,email,display_name,is_admin,avatar_url,bio,german_level,native_language,country,level_de,level_fr,level_es')
         .eq('id', state.session.user.id)
         .maybeSingle();
       if (res.data) { state.me = res.data; return; }
@@ -59,7 +59,7 @@
         id: state.session.user.id,
         email: email,
         display_name: meta.full_name || meta.name || (email ? email.split('@')[0] : 'مستخدم'),
-      }).select('id,email,display_name,is_admin,avatar_url,bio').maybeSingle();
+      }).select('id,email,display_name,is_admin,avatar_url,bio,german_level,native_language,country,level_de,level_fr,level_es').maybeSingle();
       if (ins.data) state.me = ins.data;
     } catch (e) { /* keep going: chat still works */ }
   }
@@ -403,6 +403,9 @@
       '.phead{display:flex;gap:14px;align-items:center}',
       '.phead .nm{font-size:19px;font-weight:800;color:#fff}',
       '.phead .bio{font-size:13px;color:var(--muted,#9a9a9a);margin-top:4px;line-height:1.5}',
+      '.pchips .chip{display:inline-flex;align-items:center;gap:5px}',
+      '.flagim{width:18px;height:13px;border-radius:2px;object-fit:cover;display:inline-block;flex:0 0 auto;vertical-align:-1px}',
+      '.flab{display:inline-flex;align-items:center;gap:6px}',
       '.pchips{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}',
       '.chip{font-size:11px;padding:3px 8px;border-radius:999px;background:rgba(255,106,26,.14);color:#ffb083;border:1px solid rgba(255,106,26,.25)}',
       '.pedit select{width:100%;font:inherit;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);color:#fff}',
@@ -502,7 +505,7 @@
     var uid = state.session.user.id;
     socStatus('بنجيب الأعضاء…');
     var pr = await sb.from('profiles_public')
-      .select('id,display_name,avatar_url,bio,created_at,german_level,native_language,country')
+      .select('id,display_name,avatar_url,bio,created_at,german_level,native_language,country,level_de,level_fr,level_es')
       .order('created_at', { ascending: true })
       .limit(300);
     if (pr.error) { socStatus(pr.error.message, 'no'); return; }
@@ -559,8 +562,8 @@
     who.appendChild(nm);
     var c = socCounts(p.id);
     var extra = [];
-    if (p.german_level) extra.push(p.german_level);
-    if (p.native_language) extra.push(p.native_language);
+    COURSE_LANGS.forEach(function (cl) { var lv = levelOf(p, cl[0]); if (lv) extra.push(flagEmoji(cl[2]) + ' ' + lv); });
+    if (p.native_language) extra.push(langLabel(p.native_language));
     who.appendChild(el('div', 'mini', c.followers + ' متابع · ' + c.friends + ' صديق' + (extra.length ? ' · ' + extra.join(' · ') : '')));
     row.appendChild(who);
     row.appendChild(actionButtons(p.id));
@@ -657,7 +660,7 @@
     var p = null;
     for (var i = 0; i < SOC.people.length; i++) { if (SOC.people[i].id === uid) { p = SOC.people[i]; break; } }
     if (!p && state.me && state.me.id === uid) {
-      p = { id: uid, display_name: state.me.display_name, avatar_url: state.me.avatar_url, bio: state.me.bio };
+      p = { id: uid, display_name: state.me.display_name, avatar_url: state.me.avatar_url, bio: state.me.bio, german_level: state.me.german_level, level_de: state.me.level_de, level_fr: state.me.level_fr, level_es: state.me.level_es, native_language: state.me.native_language, country: state.me.country };
     }
     if (!p) { p = { id: uid, display_name: 'مستخدم', avatar_url: null, bio: null }; }
     box.innerHTML = '';
@@ -668,12 +671,15 @@
     hw.appendChild(el('div', 'nm', socName(p)));
     hw.appendChild(el('div', 'bio', p.bio || (isMe ? 'ضيف نبذة عنك.' : '')));
     var chips = [];
-    if (p.german_level) chips.push('ألماني ' + p.german_level);
-    if (p.native_language) chips.push(p.native_language);
-    if (p.country) chips.push(p.country);
+    COURSE_LANGS.forEach(function (cl) {
+      var lv = levelOf(p, cl[0]);
+      if (lv) chips.push({ flag: cl[2], text: cl[1] + ' ' + lv });
+    });
+    if (p.native_language) chips.push({ flag: LANG_FLAGS[p.native_language] || '', text: p.native_language });
+    if (p.country) chips.push({ flag: countryISO(p.country), text: p.country });
     if (chips.length) {
       var cw = el('div', 'pchips');
-      chips.forEach(function (t) { cw.appendChild(el('span', 'chip', t)); });
+      chips.forEach(function (t) { cw.appendChild(chipNode(t)); });
       hw.appendChild(cw);
     }
     head.appendChild(hw);
@@ -759,6 +765,61 @@
     }
   }
 
+  var LANG_FLAGS = {'العربية':'SA','English':'GB','Deutsch':'DE','Français':'FR','Español':'ES','Italiano':'IT','Türkçe':'TR','Русский':'RU','اردو':'PK','हिन्दी':'IN','中文':'CN','Português':'PT','Nederlands':'NL'};
+  var COUNTRY_LIST = [['EG','مصر','Egypt'],['SA','السعودية','Saudi Arabia'],['AE','الإمارات','United Arab Emirates'],['KW','الكويت','Kuwait'],['QA','قطر','Qatar'],['BH','البحرين','Bahrain'],['OM','عمان','Oman'],['JO','الأردن','Jordan'],['LB','لبنان','Lebanon'],['SY','سوريا','Syria'],['PS','فلسطين','Palestine'],['IQ','العراق','Iraq'],['YE','اليمن','Yemen'],['SD','السودان','Sudan'],['LY','ليبيا','Libya'],['TN','تونس','Tunisia'],['DZ','الجزائر','Algeria'],['MA','المغرب','Morocco'],['MR','موريتانيا','Mauritania'],['SO','الصومال','Somalia'],['DJ','جيبوتي','Djibouti'],['KM','جزر القمر','Comoros'],['TR','تركيا','Turkey'],['DE','ألمانيا','Germany'],['AT','النمسا','Austria'],['CH','سويسرا','Switzerland'],['FR','فرنسا','France'],['ES','إسبانيا','Spain'],['IT','إيطاليا','Italy'],['GB','بريطانيا','United Kingdom'],['US','أمريكا','United States'],['CA','كندا','Canada'],['NL','هولندا','Netherlands'],['BE','بلجيكا','Belgium'],['SE','السويد','Sweden'],['NO','النرويج','Norway'],['DK','الدنمارك','Denmark'],['FI','فنلندا','Finland'],['PL','بولندا','Poland'],['PT','البرتغال','Portugal'],['GR','اليونان','Greece'],['IE','أيرلندا','Ireland'],['RU','روسيا','Russia'],['UA','أوكرانيا','Ukraine'],['CZ','التشيك','Czechia'],['RO','رومانيا','Romania'],['HU','المجر','Hungary'],['BG','بلغاريا','Bulgaria'],['HR','كرواتيا','Croatia'],['RS','صربيا','Serbia'],['AL','ألبانيا','Albania'],['AZ','أذربيجان','Azerbaijan'],['KZ','كازاخستان','Kazakhstan'],['UZ','أوزبكستان','Uzbekistan'],['IN','الهند','India'],['PK','باكستان','Pakistan'],['BD','بنغلاديش','Bangladesh'],['ID','إندونيسيا','Indonesia'],['MY','ماليزيا','Malaysia'],['SG','سنغافورة','Singapore'],['CN','الصين','China'],['JP','اليابان','Japan'],['KR','كوريا الجنوبية','South Korea'],['PH','الفلبين','Philippines'],['TH','تايلاند','Thailand'],['VN','فيتنام','Vietnam'],['IR','إيران','Iran'],['AF','أفغانستان','Afghanistan'],['NG','نيجيريا','Nigeria'],['KE','كينيا','Kenya'],['ET','إثيوبيا','Ethiopia'],['GH','غانا','Ghana'],['ZA','جنوب أفريقيا','South Africa'],['BR','البرازيل','Brazil'],['MX','المكسيك','Mexico'],['AR','الأرجنتين','Argentina'],['AU','أستراليا','Australia'],['NZ','نيوزيلندا','New Zealand'],['HK','هونج كونج','Hong Kong']];
+  var COURSE_LANGS = [['de', 'ألماني', 'DE'], ['fr', 'فرنساوي', 'FR'], ['es', 'إسباني', 'ES']];
+  function flagEmoji(iso) {
+    if (!iso || String(iso).length !== 2) return '';
+    var out = '', up = String(iso).toUpperCase();
+    for (var i = 0; i < 2; i++) out += String.fromCodePoint(0x1F1E6 + up.charCodeAt(i) - 65);
+    return out;
+  }
+  function countryISO(v) {
+    if (!v) return '';
+    var raw = String(v).trim(), t = raw.toLowerCase();
+    for (var i = 0; i < COUNTRY_LIST.length; i++) {
+      var c = COUNTRY_LIST[i];
+      if (c[0].toLowerCase() === t || c[1] === raw || c[2].toLowerCase() === t) return c[0];
+    }
+    return '';
+  }
+  function countryFlag(v) { return flagEmoji(countryISO(v)); }
+  function countryLabel(v) { var f = countryFlag(v); return f ? f + ' ' + v : String(v || ''); }
+  function langFlag(v) { return flagEmoji(LANG_FLAGS[v] || ''); }
+  function langLabel(v) { var f = langFlag(v); return f ? f + ' ' + v : String(v || ''); }
+  function flagImg(iso) {
+    var im = document.createElement('img');
+    im.className = 'flagim';
+    im.alt = '';
+    im.src = 'https://flagcdn.com/20x15/' + String(iso).toLowerCase() + '.png';
+    im.addEventListener('error', function () {
+      var f = document.createElement('span');
+      f.textContent = flagEmoji(iso);
+      if (im.parentNode) im.parentNode.replaceChild(f, im);
+    });
+    return im;
+  }
+  function flagTag(iso) {
+    var sp = el('span', 'flab');
+    if (iso) sp.appendChild(flagImg(iso));
+    return sp;
+  }
+  function chipNode(t) {
+    var sp = el('span', 'chip');
+    if (t && typeof t === 'object' && t.flag) {
+      sp.appendChild(flagImg(t.flag));
+      sp.appendChild(document.createTextNode(' ' + t.text));
+    } else {
+      sp.textContent = String(t);
+    }
+    return sp;
+  }
+  function levelOf(p, code) {
+    if (!p) return '';
+    var v = p['level_' + code];
+    if (!v && code === 'de') v = p.german_level;
+    return v || '';
+  }
   var LEVELS = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
   var LANGS = ['العربية', 'English', 'Deutsch', 'Français', 'Español', 'Italiano', 'Türkçe', 'Русский', 'اردو', 'हिन्दी', '中文', 'Português', 'Nederlands'];
 
@@ -863,34 +924,65 @@
     bi.value = p.bio || '';
     wrap.appendChild(bi);
 
-    wrap.appendChild(el('label', null, 'مستواك في الألماني'));
-    var ls = document.createElement('select');
-    ls.id = 'profLevel';
-    ls.appendChild(new Option('اختار المستوى', ''));
-    LEVELS.forEach(function (lv) {
-      var o = new Option(lv, lv);
-      if ((p.german_level || '') === lv) o.selected = true;
-      ls.appendChild(o);
+    function fieldLabel(text, iso) {
+      var lab = el('label');
+      if (iso) lab.appendChild(flagTag(iso));
+      lab.appendChild(document.createTextNode(text));
+      wrap.appendChild(lab);
+      return lab;
+    }
+    COURSE_LANGS.forEach(function (cl) {
+      fieldLabel('مستواك في ' + cl[1], cl[2]);
+      var sel = document.createElement('select');
+      sel.id = 'profLevel_' + cl[0];
+      sel.appendChild(new Option('مش بتعلمها دلوقتي', ''));
+      LEVELS.forEach(function (lv) {
+        var o = new Option(lv, lv);
+        if (levelOf(p, cl[0]) === lv) o.selected = true;
+        sel.appendChild(o);
+      });
+      wrap.appendChild(sel);
     });
-    wrap.appendChild(ls);
 
-    wrap.appendChild(el('label', null, 'لغتك الأم'));
+    var langLab = fieldLabel('لغتك الأم', LANG_FLAGS[p.native_language] || '');
     var gs = document.createElement('select');
     gs.id = 'profLang';
     gs.appendChild(new Option('اختار اللغة', ''));
     LANGS.forEach(function (lg) {
-      var o = new Option(lg, lg);
+      var o = new Option(langLabel(lg), lg);
       if ((p.native_language || '') === lg) o.selected = true;
       gs.appendChild(o);
     });
+    gs.addEventListener('change', function () {
+      var old = langLab.querySelector('.flagim');
+      if (old && old.parentNode) old.parentNode.removeChild(old);
+      var iso = LANG_FLAGS[gs.value] || '';
+      if (iso) langLab.insertBefore(flagImg(iso), langLab.firstChild);
+    });
     wrap.appendChild(gs);
 
-    wrap.appendChild(el('label', null, 'بلدك'));
-    var ci = document.createElement('input');
-    ci.type = 'text';
+    var cLab = fieldLabel('الجنسية', countryISO(p.country));
+    var ci = document.createElement('select');
     ci.id = 'profCountry';
-    ci.maxLength = 40;
-    ci.value = p.country || '';
+    ci.appendChild(new Option('اختار البلد', ''));
+    var curISO = countryISO(p.country);
+    var gotC = false;
+    COUNTRY_LIST.forEach(function (c) {
+      var o = new Option(flagEmoji(c[0]) + ' ' + c[1], c[1]);
+      if (curISO ? c[0] === curISO : (p.country || '') === c[1]) { o.selected = true; gotC = true; }
+      ci.appendChild(o);
+    });
+    if (p.country && !gotC) {
+      var oc = new Option(countryLabel(p.country), p.country);
+      oc.selected = true;
+      ci.appendChild(oc);
+    }
+    ci.addEventListener('change', function () {
+      var old = cLab.querySelector('.flagim');
+      if (old && old.parentNode) old.parentNode.removeChild(old);
+      var iso = countryISO(ci.value);
+      if (iso) cLab.insertBefore(flagImg(iso), cLab.firstChild);
+    });
     wrap.appendChild(ci);
 
     var row = el('div');
@@ -900,7 +992,14 @@
     save.type = 'button';
     save.addEventListener('click', async function () {
       save.disabled = true;
-      var r = await saveProfile(ni.value, bi.value, ls.value, gs.value, ci.value);
+      var lvDe = document.getElementById('profLevel_de');
+      var lvFr = document.getElementById('profLevel_fr');
+      var lvEs = document.getElementById('profLevel_es');
+      var r = await saveProfile(ni.value, bi.value, {
+        de: lvDe ? lvDe.value : '',
+        fr: lvFr ? lvFr.value : '',
+        es: lvEs ? lvEs.value : ''
+      }, gs.value, ci.value);
       save.disabled = false;
       if (r.error) { setStatus(q('#profileStatus'), r.error, 'no'); return; }
       setStatus(q('#profileStatus'), 'اتحفظ.', 'ok');
@@ -941,24 +1040,22 @@
     return {};
   }
 
-  async function saveProfile(name, bio, level, lang, country) {
+  async function saveProfile(name, bio, levels, lang, country) {
     var uid = state.session.user.id;
+    levels = levels || {};
     var patch = {
       display_name: (name || '').trim() || null,
       bio: (bio || '').trim() || null,
-      german_level: (level || '').trim() || null,
+      level_de: (levels.de || '').trim() || null,
+      level_fr: (levels.fr || '').trim() || null,
+      level_es: (levels.es || '').trim() || null,
+      german_level: (levels.de || '').trim() || null,
       native_language: (lang || '').trim() || null,
       country: (country || '').trim() || null
     };
     var r = await sb.from('profiles').update(patch).eq('id', uid);
     if (r.error) return { error: r.error.message };
-    if (state.me) {
-      state.me.display_name = patch.display_name;
-      state.me.bio = patch.bio;
-      state.me.german_level = patch.german_level;
-      state.me.native_language = patch.native_language;
-      state.me.country = patch.country;
-    }
+    if (state.me) { for (var k in patch) state.me[k] = patch[k]; }
     return {};
   }
 
