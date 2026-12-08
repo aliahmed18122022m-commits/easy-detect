@@ -2448,6 +2448,47 @@
       }
       return g(sp);
     }
+    if (t.type === 'halo') {
+      return g('<ellipse cx="50" cy="-14" rx="21" ry="6.4" fill="none" stroke="url(#' + k + 'm)" stroke-width="3.6"/>' +
+        '<ellipse cx="50" cy="-14" rx="21" ry="6.4" fill="none" stroke="#ffffff" stroke-width="1.1" opacity=".85"/>');
+    }
+    if (t.type === 'headphones') {
+      return g('<path d="M16 6 Q16 -26 50 -26 Q84 -26 84 6" fill="none" stroke="url(#' + k + 'm)" stroke-width="6" stroke-linecap="round"/>' +
+        '<rect x="4" y="0" width="13" height="21" rx="6.5" fill="url(#' + k + 'v)" stroke="#ffffff" stroke-width="1.4"/>' +
+        '<rect x="83" y="0" width="13" height="21" rx="6.5" fill="url(#' + k + 'v)" stroke="#ffffff" stroke-width="1.4"/>');
+    }
+    if (t.type === 'horns') {
+      return g('<path d="M30 0 C18 -14 20 -26 34 -32 C29 -20 34 -10 41 -3 Z" fill="url(#' + k + 'm)" stroke="#ffffff" stroke-width="1.3"/>' +
+        '<path d="M70 0 C82 -14 80 -26 66 -32 C71 -20 66 -10 59 -3 Z" fill="url(#' + k + 'm)" stroke="#ffffff" stroke-width="1.3"/>');
+    }
+    if (t.type === 'gem') {
+      return g('<path d="M50 -32 L63 -16 L50 -2 L37 -16 Z" fill="url(#' + k + 'v)" stroke="#ffffff" stroke-width="1.4"/>' +
+        '<path d="M37 -16 L50 -2 L63 -16 Z" fill="#ffffff" opacity=".35"/>' +
+        '<path d="M50 -32 L50 -2" stroke="#ffffff" stroke-width=".9" opacity=".7"/>');
+    }
+    if (t.type === 'cloud') {
+      return g('<path d="M30 0 a9 9 0 0 1 1 -17 a13 13 0 0 1 24 -5 a11 11 0 0 1 19 7 a9 9 0 0 1 -1 15 z" fill="url(#' + k + 'v)" stroke="#ffffff" stroke-width="1.4"/>');
+    }
+    if (t.type === 'moon') {
+      return g('<path d="M63 -28 a15 15 0 1 0 0 27 a12 12 0 1 1 0 -27 z" fill="url(#' + k + 'm)" stroke="#ffffff" stroke-width="1.2"/>' +
+        '<circle cx="72" cy="-25" r="1.7" fill="#ffffff"/><circle cx="77" cy="-15" r="1.2" fill="#ffffff"/>');
+    }
+    if (t.type === 'wings') {
+      return g('<path d="M34 -2 C18 -10 4 -26 -8 -17 C2 -19 10 -7 15 3 C22 -1 28 0 34 -2 Z" fill="url(#' + k + 'v)" stroke="#ffffff" stroke-width="1.3"/>' +
+        '<path d="M66 -2 C82 -10 96 -26 108 -17 C98 -19 90 -7 85 3 C78 -1 72 0 66 -2 Z" fill="url(#' + k + 'v)" stroke="#ffffff" stroke-width="1.3"/>' +
+        '<path d="M28 3 C15 -1 4 -12 -3 -5 C4 -5 12 1 18 7 Z" fill="url(#' + k + 'm)" opacity=".9"/>' +
+        '<path d="M72 3 C85 -1 96 -12 103 -5 C96 -5 88 1 82 7 Z" fill="url(#' + k + 'm)" opacity=".9"/>');
+    }
+    if (t.type === 'antenna') {
+      return g('<path d="M40 0 C37 -14 40 -22 42 -27" fill="none" stroke="url(#' + k + 'm)" stroke-width="2.6" stroke-linecap="round"/>' +
+        '<path d="M60 0 C63 -14 60 -22 58 -27" fill="none" stroke="url(#' + k + 'm)" stroke-width="2.6" stroke-linecap="round"/>' +
+        '<circle cx="42" cy="-29" r="4" fill="url(#' + k + 'v)" stroke="#ffffff" stroke-width="1.2"/>' +
+        '<circle cx="58" cy="-29" r="4" fill="url(#' + k + 'v)" stroke="#ffffff" stroke-width="1.2"/>');
+    }
+    if (t.type === 'leaf') {
+      return g('<path d="M50 -5 C40 -12 31 -22 27 -33 C39 -27 47 -18 50 -5 Z" fill="url(#' + k + 'v)" stroke="#ffffff" stroke-width="1.2"/>' +
+        '<path d="M50 -5 C60 -12 69 -22 73 -33 C61 -27 53 -18 50 -5 Z" fill="url(#' + k + 'v)" stroke="#ffffff" stroke-width="1.2"/>');
+    }
     return g('<path d="M50 -24 l4.6 12.4 l12.4 4.6 l-12.4 4.6 l-4.6 12.4 l-4.6 -12.4 l-12.4 -4.6 l12.4 -4.6 z" fill="url(#' + k + 'v)" stroke="#ffffff" stroke-width="1.2"/>');
   }
 
@@ -2460,6 +2501,10 @@
     if (t.type === 'orb') return '<circle r="6" fill="url(#' + k + 'v)" stroke="#ffffff" stroke-width=".9"/><circle cx="-2" cy="-2" r="1.8" fill="#ffffff" opacity=".85"/>';
     if (t.type === 'spike') return '<path d="M0 -13 L4 -3 L0 4 L-4 -3 Z" fill="url(#' + k + 'v)" stroke="#ffffff" stroke-width=".8"/>';
     if (t.type === 'shield' || t.type === 'cap' || t.type === 'crown' || t.type === 'mask') return '<path d="M0 -13 L7 -1 L0 12 L-7 -1 Z" fill="url(#' + k + 'm)" stroke="#ffffff" stroke-width="1"/>';
+    if (t.type === 'gem' || t.type === 'moon') return '<path d="M0 -11 L8 0 L0 11 L-8 0 Z" fill="url(#' + k + 'v)" stroke="#ffffff" stroke-width=".9"/>';
+    if (t.type === 'halo' || t.type === 'cloud') return '<circle r="5.4" fill="none" stroke="url(#' + k + 'm)" stroke-width="2.4"/>';
+    if (t.type === 'leaf') return '<path d="M0 -11 C9 -6 9 6 0 11 C-9 6 -9 -6 0 -11 Z" fill="url(#' + k + 'v)" stroke="#ffffff" stroke-width=".9"/>';
+    if (t.type === 'wings' || t.type === 'headphones' || t.type === 'horns' || t.type === 'antenna') return '<path d="M0 -10 L5 -2 L0 6 L-5 -2 Z" fill="url(#' + k + 'm)" stroke="#ffffff" stroke-width=".8"/>';
     return '<path d="M0 -13 l3.2 9.8 l9.8 3.2 l-9.8 3.2 l-3.2 9.8 l-3.2 -9.8 l-9.8 -3.2 l9.8 -3.2 z" fill="url(#' + k + 'v)" stroke="#ffffff" stroke-width=".9"/>';
   }
 
