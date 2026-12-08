@@ -48,7 +48,7 @@
     if (!state.session) return;
     try {
       var res = await sb.from('profiles')
-        .select('id,email,display_name,is_admin,avatar_url,bio,german_level,native_language,country,level_de,level_fr,level_es')
+        .select('id,email,display_name,is_admin,avatar_url,bio,german_level,native_language,country,level_de,level_fr,level_es,hero_until,hero_ring,supporter')
         .eq('id', state.session.user.id)
         .maybeSingle();
       if (res.data) { state.me = res.data; return; }
@@ -59,7 +59,7 @@
         id: state.session.user.id,
         email: email,
         display_name: meta.full_name || meta.name || (email ? email.split('@')[0] : 'مستخدم'),
-      }).select('id,email,display_name,is_admin,avatar_url,bio,german_level,native_language,country,level_de,level_fr,level_es').maybeSingle();
+      }).select('id,email,display_name,is_admin,avatar_url,bio,german_level,native_language,country,level_de,level_fr,level_es,hero_until,hero_ring,supporter').maybeSingle();
       if (ins.data) state.me = ins.data;
     } catch (e) { /* keep going: chat still works */ }
   }
@@ -369,6 +369,16 @@
   function socAvatar(url, name, big, uid) {
     var w = el('div', 'av' + (big ? ' big' : ''));
     if (uid && ADM.has(uid)) w.classList.add('admring');
+    try { paintHeroRing(w, uid); } catch (e0) {}
+    try {
+      var hi = heroInfo(uid);
+      if (hi && hi.supporter) {
+        var sup = document.createElement('span');
+        sup.className = 'supBadge'; sup.textContent = '\u2665';
+        sup.title = 'داعم';
+        w.appendChild(sup);
+      }
+    } catch (e1) {}
     if (url) {
       var img = document.createElement('img');
       img.src = url; img.alt = name || ''; img.loading = 'lazy';
@@ -436,7 +446,7 @@
       .select('id,display_name,avatar_url,bio,created_at,german_level,native_language,country,level_de,level_fr,level_es,is_admin')
       .order('created_at', { ascending: true })
       .limit(300);
-    admNote(pr.data);
+    admNote(pr.data); heroNote(pr.data);
     if (pr.error) { socStatus(pr.error.message, 'no'); return; }
     SOC.people = pr.data || [];
     var st = await sb.from('profile_stats').select('id,followers,following,friends');
@@ -1189,6 +1199,7 @@
 
   function socialBoot() {
     try { modLoadDb(); } catch (e) {}
+    try { ringsLoad(); } catch (e) {}
     socCss();
     ensureModal();
     mountPeopleCard();
@@ -1246,7 +1257,7 @@
       '.dmb.me{background:linear-gradient(180deg,#ff8a3d,#ff6a1a);color:#1a0d05;align-self:flex-end;border-bottom-left-radius:4px}',
       '.dmb time{display:block;font-size:10px;opacity:.65;margin-top:3px}',
       'body.rrpage .topbar,body.rrpage #nav,body.rrpage #profBar{display:none!important}',
-      '#modNote{position:fixed;inset:0;z-index:1200;background:rgba(0,0,0,.78);display:flex;align-items:center;justify-content:center;padding:20px}',
+      '#heroPanel,#modNote{position:fixed;inset:0;z-index:1200;background:rgba(0,0,0,.78);display:flex;align-items:center;justify-content:center;padding:20px}',
       '.adbox{background:#1b1512;border:1px solid rgba(255,255,255,.14);border-radius:16px;padding:18px;max-width:340px;width:100%;box-shadow:0 24px 60px rgba(0,0,0,.5)}',
       '.adbox .adt{font-weight:900;font-size:1.02rem;color:#ff8a3d;margin-bottom:8px}',
       '.adbox .adp{font-size:.88rem;line-height:1.6;color:#e8ddd5}',
@@ -1651,7 +1662,7 @@
     if (!uk.length) return;
     var byId = {}, fol = {};
     var pp = await sb.from('profiles_public').select('id,display_name,avatar_url,is_admin').in('id', uk);
-    admNote(pp.data);
+    admNote(pp.data); heroNote(pp.data);
     ((pp.data) || []).forEach(function (p) { byId[p.id] = p; });
     var st = await sb.from('profile_stats').select('id,followers').in('id', uk);
     ((st.data) || []).forEach(function (x) { fol[x.id] = x.followers; });
@@ -2123,6 +2134,120 @@
     return { sev: 0, word: '' };
   }
 
+  var RINGS = [];
+  var HERO = { info: {} };
+
+  async function ringsLoad() {
+    if (RINGS.length) return RINGS;
+    try {
+      var r = await fetch('rings.json?v=' + (window.DG_BUILD || '1'));
+      var d = await r.json();
+      RINGS = (d && d.rings) || [];
+    } catch (e) { RINGS = []; }
+    return RINGS;
+  }
+
+  function heroInfo(id) { return (id && HERO.info[String(id)]) || null; }
+
+  function heroNote(rows) {
+    (rows || []).forEach(function (p) {
+      if (!p || !p.id) return;
+      HERO.info[String(p.id)] = { until: p.hero_until || null, ring: p.hero_ring || '', hero: !!p.is_hero, supporter: !!p.supporter };
+    });
+  }
+
+  function heroMine() {
+    var me = state.me;
+    if (!me) return null;
+    var h = heroInfo(me.id);
+    if (!h) {
+      h = { until: me.hero_until || null, ring: me.hero_ring || '', hero: !!(me.hero_until && new Date(me.hero_until) > new Date()), supporter: !!me.supporter };
+      HERO.info[String(me.id)] = h;
+    }
+    return h;
+  }
+
+  function ringCss(id) {
+    for (var i = 0; i < RINGS.length; i++) if (RINGS[i].id === id) return RINGS[i].css;
+    return '';
+  }
+
+  function paintHeroRing(elm, uid) {
+    if (!elm || !uid) return;
+    var h = heroInfo(uid);
+    if (!h || !h.hero) return;
+    var css = ringCss(h.ring) || (RINGS[0] && RINGS[0].css) || '';
+    if (!css) return;
+    elm.classList.add('heroring');
+    elm.style.background = css;
+  }
+
+  function heroPanel() {
+    var old = document.getElementById('heroPanel');
+    if (old && old.parentElement) old.parentElement.removeChild(old);
+    var ov = el('div'); ov.id = 'heroPanel';
+    var bx = el('div', 'adbox');
+    var me = state.me || {};
+    var h = heroMine() || {};
+    var en = pbEn();
+    bx.appendChild(el('div', 'adt', en ? 'Hero' : 'هيرو'));
+    bx.appendChild(el('div', 'adp', h.hero
+      ? ((en ? 'You are a hero until ' : 'انت هيرو لحد ') + new Date(h.until).toLocaleDateString('ar-EG'))
+      : (en ? 'You are not a hero yet.' : 'انت مش هيرو دلوقتي.')));
+    if (h.hero) {
+      var gal = el('div', 'heroGal');
+      (RINGS.length ? RINGS : []).forEach(function (rg) {
+        var sw = el('button', 'heroSw' + (rg.id === h.ring ? ' on' : ''));
+        sw.type = 'button';
+        sw.title = rg.name;
+        sw.style.background = rg.css;
+        sw.addEventListener('click', async function () {
+          var r = await sb.rpc('hero_set_ring', { p_ring: rg.id });
+          if (r && !r.error) { h.ring = rg.id; HERO.info[String(me.id)] = h; if (state.me) state.me.hero_ring = rg.id; heroPanel(); try { pbPaint(); } catch (e) {} }
+          else if (r && r.error) modFlash(r.error.message);
+        });
+        gal.appendChild(sw);
+      });
+      bx.appendChild(gal);
+    }
+    if (me.is_admin) {
+      var row = el('div', 'heroRow');
+      var inp = document.createElement('input');
+      inp.id = 'heroId';
+      inp.placeholder = en ? 'Account ID to gift' : 'ID الحساب اللي تهديه';
+      row.appendChild(inp);
+      var b1 = el('button', 'btn', en ? 'Gift 30 days' : 'اهديه 30 يوم');
+      b1.type = 'button';
+      b1.addEventListener('click', async function () {
+        var id = (inp.value || '').trim();
+        if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)) { modFlash(en ? 'That is not an account ID' : 'ده مش ID حساب'); return; }
+        var r = await sb.rpc('hero_grant', { p_user: id, p_days: 30 });
+        modFlash(r && r.error ? r.error.message : (en ? 'Hero granted for 30 days' : 'الهيرو اتفعّل 30 يوم'));
+      });
+      row.appendChild(b1);
+      bx.appendChild(row);
+      var b2 = el('button', 'btn primary', en ? 'Make me a hero for 30 days' : 'فعّل لي هيرو 30 يوم');
+      b2.type = 'button';
+      b2.addEventListener('click', async function () {
+        var r = await sb.rpc('hero_grant', { p_user: me.id, p_days: 30 });
+        if (r && r.error) { modFlash(r.error.message); return; }
+        try { await loadMe(); } catch (e) {}
+        HERO.info[String(me.id)] = { until: (state.me && state.me.hero_until) || null, ring: (state.me && state.me.hero_ring) || '', hero: true, supporter: !!(state.me && state.me.supporter) };
+        modFlash(en ? 'Hero activated for 30 days' : 'الهيرو اتفعّل 30 يوم');
+        heroPanel(); try { pbPaint(); } catch (e) {}
+      });
+      bx.appendChild(b2);
+    } else {
+      bx.appendChild(el('div', 'pnote', en ? 'Payment is not live yet. An admin activates hero for now.' : 'الدفع لسه مش متاح. الأدمن بيفعّل الهيرو دلوقتي.'));
+    }
+    var close = el('button', 'btn', en ? 'Close' : 'تمام');
+    close.type = 'button';
+    close.addEventListener('click', function () { if (ov.parentElement) ov.parentElement.removeChild(ov); });
+    bx.appendChild(close);
+    ov.appendChild(bx);
+    document.body.appendChild(ov);
+  }
+
   function modOverlay(id, title, body, actions) {
     var old = document.getElementById(id);
     if (old && old.parentElement) old.parentElement.removeChild(old);
@@ -2433,7 +2558,13 @@
     var r = await sb.from('rooms')
       .insert({ owner_id: uid, title: tt, language: langVal, level: level, capacity: Number(cap), kind: kind === 'voice' ? 'voice' : 'text' })
       .select('id');
-    if (r.error) return { error: r.error.message };
+    if (r.error) {
+      var em = (r.error.message || '') + ' ' + (r.error.details || '');
+      if (/one_open_room_only/.test(em) || r.error.code === '23505') {
+        return { error: 'عندك غرفة مفتوحة بالفعل. لازم تنقل ملكيتها أو تقفلها قبل ما تعمل غرفة جديدة.' };
+      }
+      return { error: r.error.message };
+    }
     var id = r.data && r.data[0] && r.data[0].id;
     if (!id) return { error: 'الغرفة ماتعملتش، جرّب تاني.' };
     ROOM.form = false;
@@ -3416,7 +3547,7 @@
     box.appendChild(el('div', 'rcload', 'بنحمّل الكارت…'));
 
     var prof = null, mem = null, stt = null, room = null;
-    try { var r1 = await sb.from('profiles_public').select('id,display_name,avatar_url,bio,german_level,native_language,country,level_de,level_fr,level_es,created_at,is_admin').eq('id', uid).maybeSingle(); prof = r1.data || null; admNote([prof]); } catch (e) {}
+    try { var r1 = await sb.from('profiles_public').select('id,display_name,avatar_url,bio,german_level,native_language,country,level_de,level_fr,level_es,created_at,is_admin').eq('id', uid).maybeSingle(); prof = r1.data || null; admNote([prof]); heroNote([prof]); } catch (e) {}
     try { var r2 = await sb.from('room_members').select('room_id,user_id,joined_at,last_seen,role').eq('room_id', ROOM.open).eq('user_id', uid).maybeSingle(); mem = r2.data || null; } catch (e) {}
     try { var r3 = await sb.from('profile_stats').select('followers,following,friends').eq('id', uid).maybeSingle(); stt = r3.data || null; } catch (e) {}
     try { var r4 = await sb.from('rooms').select('id,owner_id,title,kind').eq('id', ROOM.open).maybeSingle(); room = r4.data || null; } catch (e) {}
@@ -3480,7 +3611,7 @@
     mrow('في الغرفة من', rcAgo(mem && mem.joined_at));
     mrow('عضو في الموقع من', rcDate(p.created_at));
     mrow('آخر ظهور', mem && mem.last_seen ? rcAgo(mem.last_seen) : '');
-    if (stt) mrow('متابع / يتابع / صديق', (stt.followers || 0) + ' / ' + (stt.following || 0) + ' / ' + (stt.friends || 0));
+    if (stt) mrow('متابع / يتابع / صديق', (stt.followers || 0) + ' / ' + (stt.following || 0) + ' / ' + (stt.friends || 0))
     box.appendChild(meta);
 
     if (isMe) {
@@ -3764,7 +3895,7 @@
     miss.forEach(function (id) { RPROF[id] = RPROF[id] || { id: id }; });
     try {
       var r = await sb.from('profiles_public').select('id,display_name,avatar_url,is_admin').in('id', miss);
-      admNote(r.data);
+      admNote(r.data); heroNote(r.data);
       (r.data || []).forEach(function (p) { RPROF[p.id] = { id: p.id, display_name: p.display_name, avatar_url: p.avatar_url }; });
       try { roomPageRender(); } catch (e) {}
     } catch (e) {}
@@ -4448,6 +4579,13 @@
       '.rrbtn.off{background:rgba(239,68,68,.18);border-color:rgba(239,68,68,.5);color:#ffb4b4}',
       '.rrbtn.leave{background:#e2453a;border-color:transparent;color:#fff}',
       '.rrmeta{margin-inline-start:auto;text-align:end;min-width:0}',
+      '.av.heroring,.pbav.heroring{padding:3px}',
+      '.av.heroring img,.pbav.heroring img{border-radius:50%}',
+      '.heroGal{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:10px 0}',
+      '.heroSw{width:38px;height:38px;border-radius:50%;border:2px solid rgba(255,255,255,.25);cursor:pointer;padding:0}',
+      '.heroSw.on{border-color:#ff6a1a;box-shadow:0 0 0 2px rgba(255,106,26,.45)}',
+      '.heroRow{display:flex;gap:8px;margin:10px 0}',
+      '.heroRow input{flex:1 1 auto;min-width:0;font:inherit;font-size:.8rem;color:#f5efe9;background:#1d1815;border:1px solid rgba(255,255,255,.16);border-radius:10px;padding:8px 10px}',
       '.rrname{font-size:15px;font-weight:700;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
       '.rrmsub{font-size:11px;color:#9a9a9a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
       '.rrtimer{font-variant-numeric:tabular-nums;font-size:15px;font-weight:700;color:#ffb083;background:rgba(0,0,0,.4);border:1px solid rgba(255,255,255,.1);padding:8px 12px;border-radius:12px;letter-spacing:.5px}',
@@ -5129,7 +5267,7 @@
       for (i = 0; i < wc.length; i++) {
         var c = wc[i];
         var cn = null;
-        try { cn = document.querySelector(String(c.k).replace(/^words\./, '')); } catch (e) { cn = null; }
+        try { cn = document.querySelr(String(c.k).replace(/^words\./, '')); } catch (e) { cn = null; }
         if (!cn || !c.t) continue;
         if (cn.closest && cn.closest('[data-dict]')) continue;
         if (cn.__wchOrig === undefined) { cn.__wchOrig = cn.textContent; WCH_NODES.push(cn); }
@@ -5598,6 +5736,20 @@
     var url = pbUrl();
     var name = pbName();
     av.classList.toggle('admring', !!(state.me && state.me.is_admin));
+    try {
+      var hm = signed ? heroMine() : null;
+      if (hm && hm.hero) { av.classList.add('heroring'); av.style.background = ringCss(hm.ring) || (RINGS[0] && RINGS[0].css) || ''; }
+      else { av.classList.remove('heroring'); av.style.background = ''; }
+      if (signed && !document.getElementById('pbHero')) {
+        var host0 = document.querySelector('#profBar .pbin');
+        if (host0) {
+          var hbtn = el('button', 'pbav', '★');
+          hbtn.id = 'pbHero'; hbtn.type = 'button'; hbtn.title = 'هيرو';
+          hbtn.addEventListener('click', function () { heroPanel(); });
+          host0.appendChild(hbtn);
+        }
+      }
+    } catch (e1) {}
     av.innerHTML = '';
     if (url) {
       var im = document.createElement('img');
@@ -6375,3 +6527,4 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
 })();
+ecto;
