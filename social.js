@@ -1998,6 +1998,13 @@
   function roomCard(r) {
     var card = el('div', 'rcard');
     card.setAttribute('data-room', String(r.id));
+    card.style.cursor = 'pointer';
+    card.addEventListener('click', function (e12) {
+      var tg = e12.target;
+      if (tg && tg.closest && tg.closest('button')) return;
+      if (!state.session) { setStatus(q('#roomStatus'), 'ادخل بحسابك الأول.', 'no'); return; }
+      openRoomTab(r.id);
+    });
     if (r.bg && bgKnown(r.bg)) {
       card.classList.add('hasbg');
       var bgv = document.createElement('video');
