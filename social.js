@@ -2723,6 +2723,27 @@
         admin: !!state.me.is_admin
       };
     }
+    if (!h) {
+      if (!DECO_FETCH[String(uid)]) {
+        DECO_FETCH[String(uid)] = 1;
+        try {
+          sb.from('profiles_public').select('id,display_name,avatar_url,is_admin,hero_until,hero_ring,hero_deco,supporter').eq('id', uid).maybeSingle().then(function (r) {
+            var p = r && r.data;
+            if (!p) return;
+            HERO.info[String(uid)] = {
+              until: p.hero_until || null,
+              ring: p.hero_ring || '',
+              deco: p.hero_deco || '',
+              hero: !!(p.is_admin || (p.hero_until && new Date(p.hero_until) > new Date())),
+              supporter: !!p.supporter,
+              admin: !!p.is_admin
+            };
+            repaintRings();
+          }).catch(function () {});
+        } catch (eF) {}
+      }
+      return;
+    }
     var old = elm.querySelector('.decoSvg');
     if (!h || !h.hero || !h.ring) {
       if (old && old.parentNode) old.parentNode.removeChild(old);
@@ -2757,27 +2778,6 @@
     elm.setAttribute('data-hero-uid', String(uid));
     elm.setAttribute('data-deco-inside', '1');
     var h = heroInfo(uid);
-    if (!h) {
-      if (!DECO_FETCH[String(uid)]) {
-        DECO_FETCH[String(uid)] = 1;
-        try {
-          sb.from('profiles_public').select('id,display_name,avatar_url,is_admin,hero_until,hero_ring,hero_deco,supporter').eq('id', uid).maybeSingle().then(function (r) {
-            var p = r && r.data;
-            if (!p) return;
-            HERO.info[String(uid)] = {
-              until: p.hero_until || null,
-              ring: p.hero_ring || '',
-              deco: p.hero_deco || '',
-              hero: !!(p.is_admin || (p.hero_until && new Date(p.hero_until) > new Date())),
-              supporter: !!p.supporter,
-              admin: !!p.is_admin
-            };
-            repaintRings();
-          }).catch(function () {});
-        } catch (eF) {}
-      }
-      return;
-    }
     if (!h && state.me && String(state.me.id) === String(uid)) {
       h = {
         until: state.me.hero_until || null,
