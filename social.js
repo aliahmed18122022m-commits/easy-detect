@@ -482,7 +482,7 @@
       .limit(300);
     admNote(pr.data); heroNote(pr.data);
     if (pr.error) { socStatus(pr.error.message, 'no'); return; }
-    SOC.people = pr.data || [];
+    SOC.people = (pr.data || []).filter(function (p) { return !(p && p.seeded === true); });
     var st = await sb.from('profile_stats').select('id,followers,following,friends');
     SOC.stats = {};
     (st.data || []).forEach(function (r) { SOC.stats[r.id] = r; });
