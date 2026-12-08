@@ -6377,6 +6377,12 @@
       '#admPanel .apm{display:flex;align-items:center;gap:7px;font-size:12.5px;color:#e8ded6;flex-wrap:wrap}',
       '#admPanel .aptag{font-size:9.5px;font-weight:800;letter-spacing:.04em;padding:2px 7px;border-radius:999px;background:rgba(255,106,26,.2);color:#ffb083}',
       '#admPanel .apempty{font-size:12.5px;color:#a99c93;padding:14px;text-align:center}',
+      '#admPanel .apav{width:40px;height:40px;border-radius:50%;overflow:hidden;background:rgba(255,255,255,.08);display:flex;align-items:center;justify-content:center;font-weight:800;color:#fff;flex:0 0 auto;font-size:15px}',
+      '#admPanel .apav img{width:100%;height:100%;object-fit:cover;display:block}',
+      '#admPanel .idline{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:3px}',
+      '#admPanel .apnm .aptag{margin-inline-start:6px}',
+      '#admPanel .aptag.hero{background:rgba(255,106,26,.28);color:#ffd0b0}',
+      '#admPanel .aptag.plain{background:rgba(255,255,255,.1);color:#cfc6bd}',
       '@media(min-width:700px){#admPanel{align-items:center;padding:24px}#admPanel .apbox{border-radius:18px;height:min(84vh,780px)}}',
       '#admPanel.admpage{position:static;inset:auto;background:none;-webkit-backdrop-filter:none;backdrop-filter:none;display:block;padding:0;margin:0 0 18px}',
       '#admPanel.admpage .apbox{width:100%;max-width:900px;margin:0 auto;height:auto;max-height:none;border-radius:16px;border:1px solid rgba(255,255,255,.12);box-shadow:0 10px 30px rgba(0,0,0,.45)}',
@@ -6564,9 +6570,51 @@
     list.forEach(function (u) {
       var item = el('div', 'apitem');
       var row = el('div', 'aprow');
+      var av = el('div', 'apav', '');
+      if (u.avatar_url) {
+        var im = document.createElement('img');
+        im.src = u.avatar_url; im.alt = '';
+        av.appendChild(im);
+      } else {
+        av.textContent = (u.name || '؟').trim().charAt(0).toUpperCase();
+      }
+      row.appendChild(av);
       var who = el('div', 'apwho');
-      who.appendChild(el('div', 'apnm', (u.name || '—') + (u.is_admin ? (pbEn() ? ' · admin' : ' · أدمن') : '')));
-      who.appendChild(el('div', 'apmini', 'ID: ' + u.id));
+      var nm = el('div', 'apnm', (u.name || '—'));
+      if (u.is_admin) nm.appendChild(el('span', 'aptag', pbEn() ? 'admin' : 'أدمن'));
+      nm.appendChild(el('span', 'aptag ' + (u.is_hero ? 'hero' : 'plain'), u.is_hero ? (pbEn() ? 'hero' : 'هيرو') : (pbEn() ? 'normal' : 'عادي')));
+      who.appendChild(nm);
+      if (u.email) who.appendChild(el('div', 'apmini', u.email));
+      var idline = el('div', 'apmini idline', '');
+      idline.appendChild(el('span', null, 'ID: ' + u.id));
+      var cp = el('button', 'apbtn', pbEn() ? 'Copy' : 'نسخ');
+      cp.type = 'button';
+      cp.setAttribute('data-copy', String(u.id));
+      cp.addEventListener('click', function () {
+        var done = function () {
+          cp.textContent = pbEn() ? 'Copied' : 'اتنسخ';
+          setTimeout(function () { cp.textContent = pbEn() ? 'Copy' : 'نسخ'; }, 1600);
+        };
+        var fallback = function () {
+          try {
+            var ta = document.createElement('textarea');
+            ta.value = u.id;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            document.body.removeChild(ta);
+            done();
+          } catch (e2) {}
+        };
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(u.id).then(done, fallback);
+          else fallback();
+        } catch (e) { fallback(); }
+      });
+      idline.appendChild(cp);
+      who.appendChild(idline);
       who.appendChild(el('div', 'apmini', (pbEn() ? 'followers ' : 'متابعين ') + u.followers + ' · ' + (pbEn() ? 'follows ' : 'يتابع ') + u.following + ' · ' + (pbEn() ? 'friends ' : 'أصدقاء ') + u.friends));
       row.appendChild(who);
       var acts = el('div', 'apacts');
