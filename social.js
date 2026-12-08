@@ -2343,9 +2343,13 @@
     elm.setAttribute('data-hero-uid', String(uid));
     var h = heroInfo(uid);
     var old = elm.querySelector('.decoSvg');
-    if (old && old.parentNode) old.parentNode.removeChild(old);
-    if (!h || !h.hero || !h.ring) { elm.classList.remove('heroring'); elm.classList.remove('decod'); return; }
+    if (!h || !h.hero || !h.ring) {
+      if (old && old.parentNode) old.parentNode.removeChild(old);
+      elm.classList.remove('heroring'); elm.classList.remove('decod');
+      return;
+    }
     if (!RINGS.length) { try { ringsLoad().then(function () { repaintRings(); }); } catch (e0) {} return; }
+    if (old && old.parentNode) old.parentNode.removeChild(old);
     var svg = buildDecoSvg(ringTint(h.ring), true);
     if (!svg) return;
     elm.classList.add('heroring');
