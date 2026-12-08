@@ -2150,7 +2150,7 @@
   function heroInfo(id) {
     var h = (id && HERO.info[String(id)]) || null;
     if (id && ADM.has(String(id))) {
-      return { until: null, ring: (h && h.ring) || 'gold', hero: true, supporter: true, admin: true };
+      return { until: null, ring: (h && h.ring) || '', hero: true, supporter: true, admin: true };
     }
     return h;
   }
@@ -2166,7 +2166,7 @@
     var me = state.me;
     if (!me) return null;
     if (ADM.has(String(me.id))) {
-      return { until: null, ring: (HERO.info[String(me.id)] || {}).ring || me.hero_ring || 'gold', hero: true, supporter: true, admin: true };
+      return { until: null, ring: (HERO.info[String(me.id)] || {}).ring || me.hero_ring || '', hero: true, supporter: true, admin: true };
     }
     var h = heroInfo(me.id);
     if (!h) {
@@ -2344,7 +2344,8 @@
     var h = heroInfo(uid);
     var old = elm.querySelector('.decoSvg');
     if (old && old.parentNode) old.parentNode.removeChild(old);
-    if (!h || !h.hero) { elm.classList.remove('heroring'); elm.classList.remove('decod'); return; }
+    if (!h || !h.hero || !h.ring) { elm.classList.remove('heroring'); elm.classList.remove('decod'); return; }
+    if (!RINGS.length) { try { ringsLoad().then(function () { repaintRings(); }); } catch (e0) {} return; }
     var svg = buildDecoSvg(ringTint(h.ring), true);
     if (!svg) return;
     elm.classList.add('heroring');
@@ -2381,6 +2382,16 @@
       });
       bx.appendChild(tabs);
       var gal = el('div', 'decoGal');
+      var noneSw = el('button', 'decoSw decoNone' + (!h.ring ? ' on' : ''));
+      noneSw.type = 'button';
+      noneSw.title = 'بدون إطار';
+      noneSw.textContent = 'بدون';
+      noneSw.addEventListener('click', async function () {
+        var r = await sb.rpc('hero_set_ring', { p_ring: '' });
+        if (r && !r.error) { h.ring = ''; HERO.info[String(me.id)] = h; if (state.me) state.me.hero_ring = ''; heroPanel(); try { pbPaint(); } catch (e) {} try { repaintRings(); } catch (e2) {} }
+        else if (r && r.error) modFlash(r.error.message);
+      });
+      gal.appendChild(noneSw);
       (RINGS.length ? RINGS : []).filter(function (d) { return d.cat === DECO_UI.cat; }).forEach(function (dg) {
         var sw = el('button', 'decoSw' + (dg.id === h.ring ? ' on' : ''));
         sw.type = 'button';
