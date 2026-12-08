@@ -7776,9 +7776,9 @@
       for (var i = 0; i < btns.length; i++) btns[i].classList.toggle('on', btns[i].getAttribute('data-view') === vw);
       side.setAttribute('data-view', vw);
       function finish() {
-        if (hide) { hide.style.display = 'none'; hide.style.opacity = ''; hide.style.transform = ''; }
+        if (hide) { hide.style.setProperty('display', 'none', 'important'); hide.style.opacity = ''; hide.style.transform = ''; }
         if (show) {
-          show.style.display = ''; show.style.opacity = '0'; show.style.transform = 'translateY(6px)';
+          show.style.removeProperty('display'); show.style.opacity = '0'; show.style.transform = 'translateY(6px)';
           requestAnimationFrame(function () {
             show.style.transition = 'opacity 220ms cubic-bezier(.2,.7,.3,1),transform 220ms cubic-bezier(.2,.7,.3,1)';
             show.style.opacity = '1'; show.style.transform = 'none';
