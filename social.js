@@ -48,7 +48,7 @@
     if (!state.session) return;
     try {
       var res = await sb.from('profiles')
-        .select('id,email,display_name,is_admin,avatar_url')
+        .select('id,email,display_name,is_admin,avatar_url,bio')
         .eq('id', state.session.user.id)
         .maybeSingle();
       if (res.data) { state.me = res.data; return; }
@@ -59,7 +59,7 @@
         id: state.session.user.id,
         email: email,
         display_name: meta.full_name || meta.name || (email ? email.split('@')[0] : 'مستخدم'),
-      }).select('id,email,display_name,is_admin,avatar_url').maybeSingle();
+      }).select('id,email,display_name,is_admin,avatar_url,bio').maybeSingle();
       if (ins.data) state.me = ins.data;
     } catch (e) { /* keep going: chat still works */ }
   }
@@ -4020,7 +4020,14 @@
       '#profBar .pbin{max-width:940px;margin:0 auto;padding:7px 16px;display:flex;align-items:center;gap:10px}',
       '#profBar .pbav{width:32px;height:32px;border-radius:50%;overflow:hidden;border:1.5px solid rgba(255,106,26,.6);background:#241a14;color:#f7f0ea;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:.9rem;cursor:pointer;flex:0 0 auto;padding:0;line-height:1}',
       '#profBar .pbav img{width:100%;height:100%;object-fit:cover;display:block}',
-      '#profBar .pbname{font-weight:700;font-size:.86rem;color:#f7f0ea;flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}',
+      '#profBar .pbwho{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;justify-content:center}',
+      '#profBar .pbname{font-weight:700;font-size:.86rem;color:#f7f0ea;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.25}',
+      '#profBar .pbbio{font-size:.72rem;color:#a99c93;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.2;margin-top:1px}',
+      '#profBar .pbmenu textarea{font:inherit;font-size:.84rem;color:#f5efe9;background:#1d1815;border:1px solid rgba(255,255,255,.16);border-radius:10px;padding:9px 10px;resize:vertical;min-height:64px;margin:0 6px}',
+      '#profBar .pbrow{display:flex;gap:6px;padding:6px 6px 2px}',
+      '#profBar .pbrow button{flex:1 1 auto;border-radius:10px;padding:9px 10px;font-size:.82rem;font-weight:800;cursor:pointer;border:0}',
+      '#profBar .pbsave{background:linear-gradient(135deg,#ff6a1a,#ffb066);color:#1c0f08}',
+      '#profBar .pbcancel{background:rgba(255,255,255,.08);color:#f7f0ea;border:1px solid rgba(255,255,255,.16)!important}',
       '#profBar .pbedit{font:inherit;font-size:.76rem;font-weight:800;color:#1c0f08;background:linear-gradient(135deg,#ff6a1a,#ffb066);border:0;border-radius:999px;padding:6px 12px;cursor:pointer;flex:0 0 auto}',
       '#profBar .pbedit.ghost{background:rgba(255,255,255,.08);color:#f7f0ea;border:1px solid rgba(255,255,255,.16)}',
       '#profBar .pbmenu{position:absolute;top:100%;inset-inline-end:16px;margin-top:6px;background:#1b1512;border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:6px;box-shadow:0 18px 40px rgba(0,0,0,.45);display:flex;flex-direction:column;gap:2px;min-width:210px}',
@@ -4050,6 +4057,12 @@
       av.innerHTML = '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="#f7f0ea" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8.5" r="3.6"/><path d="M4.5 20c1.4-3.6 4.2-5.3 7.5-5.3s6.1 1.7 7.5 5.3"/></svg>';
     }
     nm.textContent = name;
+    var bioEl = document.getElementById('pbBio');
+    if (bioEl) {
+      var bt = signed ? ((state.me && state.me.bio) || '') : '';
+      bioEl.textContent = bt;
+      bioEl.hidden = !bt;
+    }
     ed.textContent = signed ? (pbEn() ? 'Change photo' : 'غيّر الصورة') : (pbEn() ? 'Sign in' : 'دخول');
     ed.className = 'pbedit' + (signed ? '' : ' ghost');
     ed.hidden = !signed;
@@ -4078,6 +4091,10 @@
       g.addEventListener('click', function () { pbUseGoogle(); });
       m.appendChild(g);
     }
+    var eb = el('button', null, pbEn() ? 'Edit my bio' : 'عدّل النبذة');
+    eb.type = 'button';
+    eb.addEventListener('click', function () { pbBioEditor(); });
+    m.appendChild(eb);
     var pr = el('button', null, pbEn() ? 'Open my profile' : 'افتح البروفايل');
     pr.type = 'button';
     pr.addEventListener('click', function () {
@@ -4092,6 +4109,47 @@
     bar.appendChild(m);
     PB.menu = m;
   }
+  function pbBioEditor() {
+    var m = PB.menu;
+    if (!m) return;
+    PB.hold = true;
+    m.innerHTML = '';
+    m.appendChild(el('div', 'pbstat', pbEn() ? 'Your bio (up to 300 characters)' : 'نبذتك (لحد 300 حرف)'));
+    var ta = document.createElement('textarea');
+    ta.id = 'pbBioInput';
+    ta.rows = 3;
+    ta.maxLength = 300;
+    ta.value = (state.me && state.me.bio) || '';
+    m.appendChild(ta);
+    var row = el('div', 'pbrow');
+    var save = el('button', 'pbsave', pbEn() ? 'Save' : 'احفظ');
+    save.type = 'button';
+    var cancel = el('button', 'pbcancel', pbEn() ? 'Cancel' : 'إلغاء');
+    cancel.type = 'button';
+    row.appendChild(save); row.appendChild(cancel);
+    m.appendChild(row);
+    var st = el('div', 'pbstat', '');
+    st.id = 'pbStat';
+    m.appendChild(st);
+    cancel.addEventListener('click', pbCloseMenu);
+    save.addEventListener('click', async function () {
+      var uid = state.session && state.session.user.id;
+      if (!uid) return;
+      var v = (ta.value || '').trim();
+      save.disabled = true;
+      st.textContent = pbEn() ? 'Saving…' : 'بنحفظ…';
+      var r = await sb.from('profiles').update({ bio: v || null }).eq('id', uid);
+      save.disabled = false;
+      if (r.error) { st.textContent = r.error.message; return; }
+      if (state.me) state.me.bio = v || null;
+      pbPaint();
+      try { refreshPeople(); } catch (e) {}
+      try { if (SOC.view && document.getElementById('pBox')) renderProfile(); } catch (e) {}
+      pbCloseMenu();
+    });
+    try { ta.focus(); } catch (e) {}
+  }
+
   async function pbUseGoogle() {
     var uid = state.session && state.session.user.id;
     var url = pbGoogle();
@@ -4132,11 +4190,16 @@
       var inner = el('div', 'pbin');
       var av = el('button', 'pbav');
       av.type = 'button'; av.id = 'pbAv';
+      var who = el('div', 'pbwho');
       var nm = el('div', 'pbname');
       nm.id = 'pbName';
+      var bio = el('div', 'pbbio');
+      bio.id = 'pbBio';
+      bio.hidden = true;
+      who.appendChild(nm); who.appendChild(bio);
       var ed = el('button', 'pbedit');
       ed.type = 'button'; ed.id = 'pbEdit';
-      inner.appendChild(av); inner.appendChild(nm); inner.appendChild(ed);
+      inner.appendChild(av); inner.appendChild(who); inner.appendChild(ed);
       bar.appendChild(inner);
       document.body.insertBefore(bar, document.body.firstChild);
       var f = document.createElement('input');
@@ -4156,6 +4219,7 @@
         pbMenu();
       });
       document.addEventListener('click', function (ev) {
+        if (PB.hold) { PB.hold = false; return; }
         if (!PB.menu) return;
         if (PB.menu.contains(ev.target) || ev.target === av || ev.target === ed || av.contains(ev.target) || ed.contains(ev.target)) return;
         pbCloseMenu();
