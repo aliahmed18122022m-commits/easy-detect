@@ -2789,8 +2789,7 @@
       };
     }
     var old = elm.querySelector('.decoSvg');
-    var pick = (h && h.hero && h.deco) ? h.deco : '';
-    try { elm.setAttribute('data-deco-state', 'h=' + (h ? '1' : '0') + ',hero=' + (h && h.hero ? 1 : 0) + ',deco=' + (h && h.deco ? h.deco : '-') + ',pick=' + (pick || '-')); } catch (eS) {}
+    var pick = (h && h.deco) ? h.deco : '';
     if (!pick) {
       if (old && old.parentNode) old.parentNode.removeChild(old);
       elm.classList.remove('heroring'); elm.classList.remove('decod');
