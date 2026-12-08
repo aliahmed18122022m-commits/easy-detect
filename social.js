@@ -4313,6 +4313,23 @@
       box.appendChild(el('div', 'rcnote', 'ده انت. تعديل بياناتك من البروفايل.'));
     } else {
       var acts = el('div', 'rcacts');
+      if (state.me && state.me.is_admin) {
+        acts.appendChild(rcBtn('خليه بطل (30 يوم)', 'pri', async function (b) {
+          b.disabled = true;
+          var rr = await sb.rpc('hero_grant', { p_user: uid, p_days: 30 });
+          b.disabled = false;
+          if (rr && rr.error) { rcStat('السيرفر رفض: ' + rr.error.message); return; }
+          var until = rr.data || null;
+          var prevH = HERO.info[String(uid)] || {};
+          HERO.info[String(uid)] = { until: until, ring: prevH.ring || 'ring-metal', deco: prevH.deco || '', hero: true, supporter: !!prevH.supporter, admin: !!prevH.admin };
+          b.textContent = 'بقى بطل \u2713';
+          b.className = 'rcact on';
+          rcStat('الهيرو اتفعّل لحد ' + rcDate(until));
+          try { repaintRings(); } catch (e1) {}
+          try { roomPageRender(); } catch (e2) {}
+          try { renderPeople(); } catch (e3) {}
+        }));
+      }
       var fol = !!SOC.following[uid];
       acts.appendChild(rcBtn(fol ? 'إلغاء المتابعة' : 'متابعة', fol ? 'on' : 'pri', async function (b) {
         b.disabled = true;
