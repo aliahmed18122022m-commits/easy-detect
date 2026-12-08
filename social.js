@@ -3611,7 +3611,7 @@
     mrow('في الغرفة من', rcAgo(mem && mem.joined_at));
     mrow('عضو في الموقع من', rcDate(p.created_at));
     mrow('آخر ظهور', mem && mem.last_seen ? rcAgo(mem.last_seen) : '');
-    if (stt) mrow('متابع / يتابع / صديق', (stt.followers || 0) + ' / ' + (stt.following || 0) + ' / ' + (stt.friends || 0))
+    if (stt) mrow('متابع / يتابع / صديق', (stt.followers || 0) + ' / ' + (stt.following || 0) + ' / ' + (stt.friends || 0));
     box.appendChild(meta);
 
     if (isMe) {
@@ -5267,7 +5267,7 @@
       for (i = 0; i < wc.length; i++) {
         var c = wc[i];
         var cn = null;
-        try { cn = document.querySelr(String(c.k).replace(/^words\./, '')); } catch (e) { cn = null; }
+        try { cn = document.querySelector(String(c.k).replace(/^words\./, '')); } catch (e) { cn = null; }
         if (!cn || !c.t) continue;
         if (cn.closest && cn.closest('[data-dict]')) continue;
         if (cn.__wchOrig === undefined) { cn.__wchOrig = cn.textContent; WCH_NODES.push(cn); }
@@ -6527,4 +6527,3 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
 })();
-ecto;
