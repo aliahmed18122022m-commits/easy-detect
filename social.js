@@ -67,6 +67,7 @@
   function paint() {
     var on = !!state.session;
     var admin = !!(state.me && state.me.is_admin);
+    try { admFab(); } catch (e) {}
 
     var authCard = q('#authCard');
     if (authCard) authCard.hidden = on;
@@ -343,8 +344,27 @@
     n.className = 'status' + (kind ? ' ' + kind : '');
   }
 
-  function socAvatar(url, name, big) {
+  var ADM = { ids: {}, ready: false,
+    has: function (id) { return !!(id && this.ids[String(id)]); },
+    add: function (id) { if (id) this.ids[String(id)] = 1; },
+    load: async function () {
+      try { if (state.me && state.me.is_admin) ADM.add(state.me.id); } catch (e) {}
+      try {
+        if (sb && state.session) {
+          var r = await sb.from('profiles_public').select('id,is_admin').eq('is_admin', true).limit(200);
+          ((r.data) || []).forEach(function (x) { if (x.is_admin) ADM.add(x.id); });
+        }
+      } catch (e) {}
+      ADM.ready = true;
+      try { refreshPeople(); } catch (e) {}
+      try { roomsRender(); } catch (e) {}
+      try { roomPageRender(); } catch (e) {}
+      try { pbPaint(); } catch (e) {}
+    } };
+
+  function socAvatar(url, name, big, uid) {
     var w = el('div', 'av' + (big ? ' big' : ''));
+    if (uid && ADM.has(uid)) w.classList.add('admring');
     if (url) {
       var img = document.createElement('img');
       img.src = url; img.alt = name || ''; img.loading = 'lazy';
@@ -458,7 +478,7 @@
 
   function personRow(p) {
     var row = el('div', 'prow');
-    row.appendChild(socAvatar(p.avatar_url, socName(p)));
+    row.appendChild(socAvatar(p.avatar_url, socName(p), false, p.id));
     var who = el('div', 'who');
     var nm = el('div', 'nm', socName(p));
     nm.style.cursor = 'pointer';
@@ -577,7 +597,7 @@
     box.innerHTML = '';
 
     var head = el('div', 'phead');
-    head.appendChild(socAvatar(p.avatar_url, socName(p), true));
+    head.appendChild(socAvatar(p.avatar_url, socName(p), true, uid));
     var hw = el('div');
     hw.appendChild(el('div', 'nm', socName(p)));
     hw.appendChild(el('div', 'bio', p.bio || (isMe ? 'ضيف نبذة عنك.' : '')));
@@ -1672,7 +1692,7 @@
     mem.forEach(function (m) {
       var t = el('div', 'rcseat');
       t.title = m.display_name || '';
-      t.appendChild(socAvatar(m.avatar_url, m.display_name));
+      t.appendChild(socAvatar(m.avatar_url, m.display_name, false, m.user_id));
       var c = el('div', 'rcpc');
       c.appendChild(document.createTextNode('♥ ' + String(m.followers || 0)));
       t.appendChild(c);
@@ -1901,7 +1921,11 @@
     var r = await sb.from('room_messages')
       .insert({ room_id: ROOM.open, user_id: uid, body: text })
       .select('id,room_id,user_id,body,created_at');
-    if (r.error) return { error: r.error.message };
+    if (r.error) {
+      var bmsg = '';
+      try { bmsg = await admBanMsg(); } catch (e) {}
+      return { error: bmsg || r.error.message };
+    }
     var row = r.data && r.data[0];
     if (row) {
       var seen = false;
@@ -2808,7 +2832,7 @@
     box.innerHTML = '';
 
     var head = el('div', 'rchead');
-    head.appendChild(socAvatar(p.avatar_url, p.display_name || 'عضو', true));
+    head.appendChild(socAvatar(p.avatar_url, p.display_name || 'عضو', true, uid));
     var hw = el('div', 'rcwho');
     hw.appendChild(el('div', 'rcname', (p.display_name || 'عضو') + (isMe ? ' (انت)' : '')));
     var myRole = rrMyRole();
@@ -3408,7 +3432,7 @@
           try { tv.srcObject = tstream; } catch (e) {}
           t.appendChild(tv);
         } else {
-          t.appendChild(socAvatar(prof.avatar_url, isMe ? (displayName() || 'انت') : prof.display_name));
+          t.appendChild(socAvatar(prof.avatar_url, isMe ? (displayName() || 'انت') : prof.display_name, false, id));
         }
         t.appendChild(el('div', 'rrtname', isMe ? 'انت' : (prof.display_name || 'عضو')));
         var rtag = rrRoleTag(id);
@@ -3448,7 +3472,7 @@
           var tg2 = rrRoleTag(m.user_id);
           var meta2 = el('div', 'rmeta tap');
           var who2 = roomWho(m.user_id) || {};
-          var av2 = socAvatar((rrProfile(m.user_id) || {}).avatar_url, who2.display_name || 'عضو');
+          var av2 = socAvatar((rrProfile(m.user_id) || {}).avatar_url, who2.display_name || 'عضو', false, m.user_id);
           av2.classList.add('avxs');
           meta2.appendChild(av2);
           meta2.appendChild(document.createTextNode((who2.display_name || 'عضو') + (tg2 ? ' · ' + tg2.t : '') + (mu ? ' · مكتوم' : '')));
@@ -4881,6 +4905,7 @@
     var signed = !!state.session;
     var url = pbUrl();
     var name = pbName();
+    av.classList.toggle('admring', !!(state.me && state.me.is_admin));
     av.innerHTML = '';
     if (url) {
       var im = document.createElement('img');
@@ -4925,6 +4950,12 @@
       g.type = 'button';
       g.addEventListener('click', function () { pbUseGoogle(); });
       m.appendChild(g);
+    }
+    if (admIsMe()) {
+      var adb = el('button', null, pbEn() ? 'Admin panel' : 'لوحة الأدمن');
+      adb.type = 'button';
+      adb.addEventListener('click', function () { pbCloseMenu(); admOpen(); });
+      m.appendChild(adb);
     }
     var eb = el('button', null, pbEn() ? 'Edit my bio' : 'عدّل النبذة');
     eb.type = 'button';
@@ -5065,6 +5096,442 @@
   }
   window.dgProfBar = profBar;
 
+  /* ================= admin: ring + panel ================= */
+  function admCss() {
+    if (document.getElementById('admCss')) return;
+    var st = document.createElement('style');
+    st.id = 'admCss';
+    st.textContent = [
+      '@keyframes admspin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}',
+      '.av.admring{position:relative;overflow:visible}',
+      '.av.admring>img{border-radius:50%}',
+      '.av.admring::after{content:"";position:absolute;inset:-3px;border-radius:50%;border:2px dashed #ff3b3b;box-shadow:0 0 7px rgba(255,59,59,.55);animation:admspin 4s linear infinite;pointer-events:none}',
+      '.avxs.admring::after{inset:-2px;border-width:1.5px;animation-duration:3s}',
+      '#profBar .pbav.admring{overflow:visible}',
+      '#profBar .pbav.admring>img{border-radius:50%}',
+      '#profBar .pbav.admring::after{content:"";position:absolute;inset:-3px;border-radius:50%;border:2px dashed #ff3b3b;box-shadow:0 0 7px rgba(255,59,59,.55);animation:admspin 4s linear infinite;pointer-events:none}',
+      '#admFab{position:fixed;left:16px;bottom:calc(88px + env(safe-area-inset-bottom,0px));z-index:96;width:48px;height:48px;border-radius:50%;border:1px solid rgba(255,59,59,.55);background:rgba(22,15,13,.94);color:#ff9b9b;font-size:21px;line-height:1;display:flex;align-items:center;justify-content:center;box-shadow:0 8px 20px rgba(0,0,0,.5);cursor:pointer}',
+      '#admPanel{position:fixed;inset:0;z-index:210;background:rgba(8,6,5,.74);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);display:flex;align-items:flex-end;justify-content:center}',
+      '#admPanel[hidden]{display:none}',
+      '#admPanel .apbox{width:100%;max-width:740px;max-height:90vh;display:flex;flex-direction:column;background:#14100e;border:1px solid rgba(255,255,255,.1);border-radius:18px 18px 0 0;box-shadow:0 -12px 44px rgba(0,0,0,.65)}',
+      '#admPanel .aphead{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid rgba(255,255,255,.08)}',
+      '#admPanel .aptitle{font-weight:800;color:#fff;flex:1;font-size:15px}',
+      '#admPanel .apx{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);color:#eee;border-radius:10px;width:32px;height:32px;cursor:pointer;font-size:15px;line-height:1}',
+      '#admPanel .aptabs{display:flex;gap:8px;padding:10px 14px 0}',
+      '#admPanel .aptab{font:inherit;font-size:13px;padding:7px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.04);color:#ddd;cursor:pointer}',
+      '#admPanel .aptab[aria-pressed="true"]{background:#ff6a1a;color:#1a0d05;border-color:#ff6a1a;font-weight:800}',
+      '#admPanel .apbody{padding:12px 14px calc(20px + env(safe-area-inset-bottom,0px));overflow:auto;display:flex;flex-direction:column;gap:10px}',
+      '#admPanel .apsearch{display:flex;gap:8px}',
+      '#admPanel .apin{flex:1;min-width:0;font:inherit;font-size:13px;padding:8px 12px;border-radius:10px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.05);color:#f5efe9}',
+      '#admPanel .aplist{display:flex;flex-direction:column;gap:10px}',
+      '#admPanel .apitem{display:flex;flex-direction:column;gap:6px}',
+      '#admPanel .aprow{display:flex;align-items:center;gap:10px;padding:10px;border-radius:14px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07)}',
+      '#admPanel .apwho{flex:1;min-width:0}',
+      '#admPanel .apnm{font-weight:700;color:#fff;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
+      '#admPanel .apmini{font-size:11px;color:#a99c93;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
+      '#admPanel .apacts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}',
+      '#admPanel .apbtn{font:inherit;font-size:11.5px;padding:6px 10px;border-radius:999px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.05);color:#eee;cursor:pointer;white-space:nowrap}',
+      '#admPanel .apbtn.dan{background:rgba(255,59,59,.16);border-color:rgba(255,59,59,.5);color:#ffb3b3}',
+      '#admPanel .apbtn.good{background:rgba(46,204,113,.14);border-color:rgba(46,204,113,.45);color:#b6f0c9}',
+      '#admPanel .apstat{font-size:12px;color:#ffb083;min-height:16px}',
+      '#admPanel .apmem{display:flex;flex-direction:column;gap:7px;padding:9px;border-radius:12px;background:rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.05)}',
+      '#admPanel .apm{display:flex;align-items:center;gap:7px;font-size:12.5px;color:#e8ded6;flex-wrap:wrap}',
+      '#admPanel .aptag{font-size:9.5px;font-weight:800;letter-spacing:.04em;padding:2px 7px;border-radius:999px;background:rgba(255,106,26,.2);color:#ffb083}',
+      '#admPanel .apempty{font-size:12.5px;color:#a99c93;padding:14px;text-align:center}',
+      '@media(min-width:700px){#admPanel{align-items:center;padding:24px}#admPanel .apbox{border-radius:18px;max-height:82vh}}'
+    ].join('\n');
+    document.head.appendChild(st);
+  }
+
+  var AP = { tab: 'rooms', rooms: [], profs: [], bans: {}, members: {}, open: {}, errs: {}, q: '' };
+
+  function admIsMe() { return !!(state.me && state.me.is_admin); }
+  function apProf(uid) { for (var i = 0; i < AP.profs.length; i++) if (String(AP.profs[i].id) === String(uid)) return AP.profs[i]; return null; }
+  function apName(uid) { var p = apProf(uid); return (p && (p.display_name || p.email)) || String(uid).slice(0, 8); }
+  function apStat(t, bad) {
+    var s = document.getElementById('apStat');
+    if (!s) return;
+    s.textContent = t || '';
+    s.style.color = bad ? '#ffb3b3' : '#ffb083';
+  }
+
+  async function admBanMsg() {
+    if (!sb || !state.session) return '';
+    try {
+      var r = await sb.from('bans').select('expires_at,reason').eq('user_id', state.session.user.id).maybeSingle();
+      if (r.error || !r.data) return '';
+      var until = r.data.expires_at ? new Date(r.data.expires_at).toLocaleString() : '';
+      return pbEn()
+        ? ('You are banned from posting' + (until ? ' until ' + until : ' permanently') + '.')
+        : ('انت محظور من الكتابة' + (until ? ' لحد ' + until : ' بشكل دائم') + '.');
+    } catch (e) { return ''; }
+  }
+
+  function admFab() {
+    var old = document.getElementById('admFab');
+    if (!admIsMe()) { if (old && old.parentNode) old.parentNode.removeChild(old); return; }
+    if (old) return;
+    var b = el('button', null, '🛡');
+    b.id = 'admFab'; b.type = 'button';
+    b.title = pbEn() ? 'Admin panel' : 'لوحة الأدمن';
+    b.addEventListener('click', admOpen);
+    document.body.appendChild(b);
+  }
+
+  function admPanel() {
+    admCss();
+    var p = document.getElementById('admPanel');
+    if (p) return p;
+    p = el('div'); p.id = 'admPanel'; p.hidden = true;
+    var box = el('div', 'apbox');
+    var head = el('div', 'aphead');
+    head.appendChild(el('div', 'aptitle', pbEn() ? 'Admin panel' : 'لوحة الأدمن'));
+    var x = el('button', 'apx', '✕'); x.type = 'button';
+    x.addEventListener('click', function () { p.hidden = true; });
+    head.appendChild(x);
+    box.appendChild(head);
+    var tabs = el('div', 'aptabs');
+    [['rooms', pbEn() ? 'Rooms' : 'الغرف'], ['accs', pbEn() ? 'Accounts' : 'الحسابات']].forEach(function (t) {
+      var b = el('button', 'aptab', t[1]);
+      b.type = 'button';
+      b.setAttribute('data-aptab', t[0]);
+      b.addEventListener('click', function () { AP.tab = t[0]; admRender(); });
+      tabs.appendChild(b);
+    });
+    box.appendChild(tabs);
+    var body = el('div', 'apbody'); body.id = 'apBody';
+    box.appendChild(body);
+    p.appendChild(box);
+    document.body.appendChild(p);
+    return p;
+  }
+
+  function admOpen() {
+    if (!admIsMe()) return;
+    var p = admPanel();
+    p.hidden = false;
+    admLoad();
+  }
+
+  async function admLoad() {
+    if (!sb || !admIsMe()) return;
+    admRender();
+    apStat(pbEn() ? 'Loading…' : 'بنجيب البيانات…');
+    var errs = {};
+    try {
+      var r = await sb.from('rooms_public')
+        .select('id,owner_id,title,language,level,capacity,kind,created_at,members,owner_name,closed_at')
+        .order('created_at', { ascending: false }).limit(200);
+      AP.rooms = (r.data) || [];
+      if (r.error) errs.roomsErr = r.error.message;
+    } catch (e) { errs.roomsErr = String(e); }
+    try {
+      var pr = await sb.from('profiles')
+        .select('id,email,display_name,is_admin,hidden,avatar_url,created_at')
+        .order('created_at', { ascending: false }).limit(300);
+      AP.profs = (pr.data) || [];
+      if (pr.error) errs.profsErr = pr.error.message;
+    } catch (e) { errs.profsErr = String(e); }
+    try {
+      var bn = await sb.from('bans').select('user_id,reason,severity,expires_at,created_at').limit(200);
+      AP.bans = {};
+      ((bn.data) || []).forEach(function (b) { AP.bans[b.user_id] = b; });
+      if (bn.error) errs.bansErr = bn.error.message;
+    } catch (e) { errs.bansErr = String(e); }
+    AP.errs = errs;
+    admRender();
+    apStat(errs.roomsErr || errs.profsErr || errs.bansErr || '');
+  }
+
+  function admRender() {
+    var p = document.getElementById('admPanel');
+    if (!p) return;
+    var body = document.getElementById('apBody');
+    if (!body) return;
+    var tabs = p.querySelectorAll('[data-aptab]');
+    for (var i = 0; i < tabs.length; i++) tabs[i].setAttribute('aria-pressed', String(tabs[i].getAttribute('data-aptab') === AP.tab));
+    body.innerHTML = '';
+    var st = el('div', 'apstat', ''); st.id = 'apStat';
+    body.appendChild(st);
+    var sw = el('div', 'apsearch');
+    var se = document.createElement('input');
+    se.className = 'apin'; se.id = 'apQ'; se.value = AP.q || '';
+    se.placeholder = AP.tab === 'rooms' ? (pbEn() ? 'Search room title or owner' : 'دوّر باسم الغرفة أو المالك') : (pbEn() ? 'Search name or email' : 'دوّر بالاسم أو الإيميل');
+    se.addEventListener('input', function () { AP.q = se.value; apList(); });
+    sw.appendChild(se);
+    body.appendChild(sw);
+    var list = el('div', 'aplist'); list.id = 'apList';
+    body.appendChild(list);
+    apList();
+  }
+
+  function apList() {
+    var w = document.getElementById('apList');
+    if (!w) return;
+    w.innerHTML = '';
+    var q = (AP.q || '').toLowerCase();
+    if (AP.tab === 'rooms') apRooms(w, q); else apAccs(w, q);
+  }
+
+  function apRooms(w, q) {
+    var list = (AP.rooms || []).filter(function (r) {
+      if (!q) return true;
+      return ((r.title || '') + ' ' + (r.owner_name || '') + ' #' + r.id).toLowerCase().indexOf(q) >= 0;
+    });
+    if (!list.length) { w.appendChild(el('div', 'apempty', pbEn() ? 'No rooms found' : 'مفيش غرف')); return; }
+    list.forEach(function (r) {
+      var item = el('div', 'apitem');
+      var row = el('div', 'aprow');
+      var who = el('div', 'apwho');
+      who.appendChild(el('div', 'apnm', (r.title || ('#' + r.id)) + (r.closed_at ? (pbEn() ? ' · closed' : ' · مقفولة') : '')));
+      var mini = '#' + r.id + ' · ' + (r.owner_name || '?') + ' · ' + (r.members != null ? r.members : '?') + ' ' + (pbEn() ? 'members' : 'عضو');
+      if (r.language) mini += ' · ' + r.language + (r.level ? ' ' + r.level : '');
+      who.appendChild(el('div', 'apmini', mini));
+      row.appendChild(who);
+      var acts = el('div', 'apacts');
+      var b1 = el('button', 'apbtn', pbEn() ? 'Members' : 'الأعضاء');
+      b1.type = 'button';
+      b1.addEventListener('click', function () {
+        var k = 'm' + r.id;
+        AP.open[k] = !AP.open[k];
+        if (AP.open[k] && !AP.members[r.id]) apMembers(r.id); else apList();
+      });
+      acts.appendChild(b1);
+      var b2 = el('button', 'apbtn', pbEn() ? 'Set owner' : 'تعيين مالك');
+      b2.type = 'button';
+      b2.addEventListener('click', function () {
+        var k = 'o' + r.id;
+        AP.open[k] = !AP.open[k];
+        apList();
+      });
+      acts.appendChild(b2);
+      row.appendChild(acts);
+      item.appendChild(row);
+      if (AP.open['m' + r.id]) item.appendChild(apMemberBox(r));
+      if (AP.open['o' + r.id]) item.appendChild(apOwnerPicker(r));
+      w.appendChild(item);
+    });
+  }
+
+  function apMemberBox(r) {
+    var box = el('div', 'apmem');
+    var mem = AP.members[r.id];
+    if (!mem) { box.appendChild(el('div', 'apmini', pbEn() ? 'Loading members…' : 'بنجيب الأعضاء…')); return box; }
+    if (!mem.length) { box.appendChild(el('div', 'apmini', pbEn() ? 'No members' : 'مفيش أعضاء')); return box; }
+    mem.forEach(function (m) {
+      var line = el('div', 'apm');
+      line.appendChild(el('span', null, apName(m.user_id)));
+      if (m.role && m.role !== 'member') line.appendChild(el('span', 'aptag', String(m.role).toUpperCase()));
+      var sp = el('span', null, ''); sp.style.flex = '1 1 auto';
+      line.appendChild(sp);
+      var kick = el('button', 'apbtn dan', pbEn() ? 'Kick' : 'كيك');
+      kick.type = 'button';
+      kick.addEventListener('click', function () {
+        if (kick.getAttribute('data-c') === '1') { apKick(r.id, m.user_id); return; }
+        kick.setAttribute('data-c', '1');
+        kick.textContent = pbEn() ? 'Sure?' : 'متأكد؟';
+        setTimeout(function () { kick.setAttribute('data-c', ''); kick.textContent = pbEn() ? 'Kick' : 'كيك'; }, 4000);
+      });
+      line.appendChild(kick);
+      var own = el('button', 'apbtn', pbEn() ? 'Make owner' : 'خليه المالك');
+      own.type = 'button';
+      own.addEventListener('click', function () {
+        if (own.getAttribute('data-c') === '1') { apOwner(r.id, m.user_id); return; }
+        own.setAttribute('data-c', '1');
+        own.textContent = pbEn() ? 'Sure?' : 'متأكد؟';
+        setTimeout(function () { own.setAttribute('data-c', ''); own.textContent = pbEn() ? 'Make owner' : 'خليه المالك'; }, 4000);
+      });
+      line.appendChild(own);
+      box.appendChild(line);
+    });
+    return box;
+  }
+
+  function apOwnerPicker(r) {
+    var box = el('div', 'apmem');
+    var inp = document.createElement('input');
+    inp.className = 'apin'; inp.placeholder = pbEn() ? 'Find any account' : 'دوّر على أي حساب';
+    box.appendChild(inp);
+    var holder = el('div', 'apmem');
+    box.appendChild(holder);
+    function paint() {
+      holder.innerHTML = '';
+      var q = (inp.value || '').toLowerCase();
+      var list = (AP.profs || []).filter(function (p) {
+        if (!q) return true;
+        return ((p.display_name || '') + ' ' + (p.email || '') + ' ' + p.id).toLowerCase().indexOf(q) >= 0;
+      }).slice(0, 12);
+      if (!list.length) { holder.appendChild(el('div', 'apmini', pbEn() ? 'No match' : 'مفيش نتايج')); return; }
+      list.forEach(function (p) {
+        var line = el('div', 'apm');
+        line.appendChild(el('span', null, (p.display_name || p.email || p.id.slice(0, 8))));
+        var sp = el('span', null, ''); sp.style.flex = '1 1 auto';
+        line.appendChild(sp);
+        var b = el('button', 'apbtn', pbEn() ? 'Make owner' : 'خليه المالك');
+        b.type = 'button';
+        b.addEventListener('click', function () { apOwner(r.id, p.id); });
+        line.appendChild(b);
+        holder.appendChild(line);
+      });
+    }
+    inp.addEventListener('input', paint);
+    paint();
+    return box;
+  }
+
+  function apAccs(w, q) {
+    var list = (AP.profs || []).filter(function (p) {
+      if (!q) return true;
+      return ((p.display_name || '') + ' ' + (p.email || '') + ' ' + p.id).toLowerCase().indexOf(q) >= 0;
+    });
+    if (!list.length) { w.appendChild(el('div', 'apempty', pbEn() ? 'No accounts' : 'مفيش حسابات')); return; }
+    list.forEach(function (p) {
+      var item = el('div', 'apitem');
+      var row = el('div', 'aprow');
+      row.appendChild(socAvatar(p.avatar_url, p.display_name || p.email || '؟', false, p.id));
+      var who = el('div', 'apwho');
+      who.appendChild(el('div', 'apnm', (p.display_name || '—') + (p.is_admin ? ' · ADMIN' : '')));
+      var tags = [];
+      if (p.email) tags.push(p.email);
+      if (p.hidden) tags.push(pbEn() ? 'hidden' : 'مخفي');
+      var ban = AP.bans[p.id];
+      if (ban) tags.push((pbEn() ? 'banned' : 'محظور') + (ban.expires_at ? ' → ' + new Date(ban.expires_at).toLocaleString() : (pbEn() ? ' (permanent)' : ' (دائم)')));
+      who.appendChild(el('div', 'apmini', tags.join(' · ')));
+      row.appendChild(who);
+      var acts = el('div', 'apacts');
+      var hb = el('button', 'apbtn', p.hidden ? (pbEn() ? 'Show' : 'إظهار') : (pbEn() ? 'Hide' : 'إخفاء'));
+      hb.type = 'button';
+      hb.addEventListener('click', function () { apHide(p.id, !p.hidden); });
+      acts.appendChild(hb);
+      if (ban) {
+        var ub = el('button', 'apbtn good', pbEn() ? 'Unban' : 'رفع الحظر');
+        ub.type = 'button';
+        ub.addEventListener('click', function () { apUnban(p.id); });
+        acts.appendChild(ub);
+      } else {
+        var bb = el('button', 'apbtn dan', pbEn() ? 'Ban' : 'حظر');
+        bb.type = 'button';
+        bb.addEventListener('click', function () { AP.open['b' + p.id] = !AP.open['b' + p.id]; apList(); });
+        acts.appendChild(bb);
+      }
+      row.appendChild(acts);
+      item.appendChild(row);
+      if (AP.open['b' + p.id] && !ban) item.appendChild(apBanForm(p));
+      w.appendChild(item);
+    });
+  }
+
+  function apBanForm(p) {
+    var box = el('div', 'apmem');
+    var sel = document.createElement('select');
+    sel.className = 'apin';
+    var opts = [[60, pbEn() ? '1 hour' : 'ساعة'], [360, pbEn() ? '6 hours' : '٦ ساعات'], [1440, pbEn() ? '1 day' : 'يوم'], [4320, pbEn() ? '3 days' : '٣ أيام'], [10080, pbEn() ? '1 week' : 'أسبوع'], [43200, pbEn() ? '30 days' : '٣٠ يوم'], [0, pbEn() ? 'Permanent' : 'دائم']];
+    opts.forEach(function (o) {
+      var op = document.createElement('option');
+      op.value = String(o[0]); op.textContent = o[1];
+      sel.appendChild(op);
+    });
+    box.appendChild(sel);
+    var mins = document.createElement('input');
+    mins.className = 'apin'; mins.type = 'number'; mins.min = '0';
+    mins.placeholder = pbEn() ? 'custom minutes (optional)' : 'دقايق مخصصة (اختياري)';
+    box.appendChild(mins);
+    var rs = document.createElement('input');
+    rs.className = 'apin';
+    rs.placeholder = pbEn() ? 'reason (optional)' : 'السبب (اختياري)';
+    box.appendChild(rs);
+    var go = el('button', 'apbtn dan', pbEn() ? 'Apply ban' : 'نفّذ الحظر');
+    go.type = 'button';
+    go.addEventListener('click', function () {
+      var m = Number(mins.value);
+      var minutes = (mins.value !== '' && !isNaN(m) && m >= 0) ? m : Number(sel.value);
+      apBan(p.id, minutes, rs.value);
+    });
+    box.appendChild(go);
+    return box;
+  }
+
+  async function apMembers(roomId) {
+    apStat(pbEn() ? 'Loading members…' : 'بنجيب الأعضاء…');
+    var r = await sb.from('room_members').select('user_id,role').eq('room_id', roomId);
+    AP.members[roomId] = r.error ? [] : (r.data || []);
+    apList();
+    apStat(r.error ? r.error.message : '', !!r.error);
+  }
+
+  async function apKick(roomId, userId) {
+    apStat((pbEn() ? 'Kicking ' : 'بشيل ') + apName(userId) + '…');
+    var r = await sb.from('room_members').delete().eq('room_id', roomId).eq('user_id', userId).select('user_id');
+    if (r.error) { apStat(r.error.message, true); return; }
+    if (!r.data || !r.data.length) { apStat(pbEn() ? 'Refused: nothing was deleted' : 'مرفوض: مفيش حاجة اتشالت', true); return; }
+    apStat((pbEn() ? 'Kicked ' : 'اتشال ') + apName(userId));
+    delete AP.members[roomId];
+    try { roomsLoad(); } catch (e) {}
+    try { roomPageRender(); } catch (e) {}
+    admLoad();
+  }
+
+  async function apOwner(roomId, userId) {
+    var room = null;
+    for (var i = 0; i < AP.rooms.length; i++) if (String(AP.rooms[i].id) === String(roomId)) room = AP.rooms[i];
+    var prev = room ? room.owner_id : null;
+    apStat(pbEn() ? 'Transferring ownership…' : 'بننقل الملكية…');
+    var u = await sb.from('rooms').update({ owner_id: userId }).eq('id', roomId).select('id,owner_id');
+    if (u.error) { apStat(u.error.message, true); return; }
+    if (!u.data || !u.data.length) { apStat(pbEn() ? 'Refused: room not updated' : 'مرفوض: الغرفة ماتغيرتش', true); return; }
+    var m1 = await sb.from('room_members').update({ role: 'owner' }).eq('room_id', roomId).eq('user_id', userId).select('user_id');
+    if (!m1.error && (!m1.data || !m1.data.length)) {
+      var ins = await sb.from('room_members').insert({ room_id: roomId, user_id: userId, role: 'owner' }).select('user_id');
+      if (ins.error) apStat(ins.error.message, true);
+    } else if (m1.error) apStat(m1.error.message, true);
+    if (prev && String(prev) !== String(userId)) {
+      var m2 = await sb.from('room_members').update({ role: 'moderator' }).eq('room_id', roomId).eq('user_id', prev).select('user_id');
+      if (m2.error) apStat(m2.error.message, true);
+    }
+    apStat((pbEn() ? 'Owner is now ' : 'المالك بقى ') + apName(userId));
+    delete AP.members[roomId];
+    try { roomsLoad(); } catch (e) {}
+    try { roomPageRender(); } catch (e) {}
+    admLoad();
+  }
+
+  async function apHide(userId, hide) {
+    apStat(pbEn() ? 'Saving…' : 'بنحفظ…');
+    var r = await sb.from('profiles').update({ hidden: hide }).eq('id', userId).select('id,hidden');
+    if (r.error) { apStat(r.error.message, true); return; }
+    if (!r.data || !r.data.length) { apStat(pbEn() ? 'Refused: profile not updated' : 'مرفوض: البروفايل ماتغيرش', true); return; }
+    apStat(hide ? (pbEn() ? 'Hidden' : 'اتخبى') : (pbEn() ? 'Visible again' : 'بقى ظاهر'));
+    admLoad();
+  }
+
+  async function apBan(userId, minutes, reason) {
+    var exp = minutes > 0 ? new Date(Date.now() + minutes * 60000).toISOString() : null;
+    apStat(pbEn() ? 'Applying ban…' : 'بننفّذ الحظر…');
+    var r = await sb.from('bans')
+      .upsert({ user_id: userId, reason: reason || null, severity: 1, expires_at: exp, created_by: state.session.user.id }, { onConflict: 'user_id' })
+      .select('user_id,expires_at');
+    if (r.error) { apStat(r.error.message, true); return; }
+    if (!r.data || !r.data.length) { apStat(pbEn() ? 'Refused: ban not saved' : 'مرفوض: الحظر ماتسجّلش', true); return; }
+    apStat((pbEn() ? 'Banned ' : 'اتحظر ') + apName(userId) + (exp ? '' : (pbEn() ? ' permanently' : ' بشكل دائم')));
+    delete AP.open['b' + userId];
+    admLoad();
+  }
+
+  async function apUnban(userId) {
+    apStat(pbEn() ? 'Removing ban…' : 'بنشيل الحظر…');
+    var r = await sb.from('bans').delete().eq('user_id', userId).select('user_id');
+    if (r.error) { apStat(r.error.message, true); return; }
+    if (!r.data || !r.data.length) { apStat(pbEn() ? 'Refused: nothing removed' : 'مرفوض: مفيش حاجة اتشالت', true); return; }
+    apStat((pbEn() ? 'Unbanned ' : 'اتشال الحظر عن ') + apName(userId));
+    admLoad();
+  }
+
+  function admBoot() {
+    admCss();
+    try { admFab(); } catch (e) {}
+    ADM.load();
+  }
+
   /* ---------------- boot ---------------- */
   async function boot() {
     wire();
@@ -5085,6 +5552,7 @@
     } catch (e) { state.session = null; }
     await loadMe();
     paint();
+    try { admBoot(); } catch (e) {}
     try { socialBoot(); } catch (e) {}
     if (returningFromOauth()) {
       try { history.replaceState(null, '', location.pathname + '#/community'); } catch (e) {}
