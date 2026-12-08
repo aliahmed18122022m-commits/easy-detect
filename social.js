@@ -6176,12 +6176,12 @@
     if (left + w > vw - 10) left = vw - 10 - w;
     if (left < 10) left = 10;
     m.style.position = 'fixed';
-    m.style.top = Math.round(r.bottom + 6) + 'px';
-    m.style.left = Math.round(left) + 'px';
-    m.style.right = 'auto';
     m.style.insetInlineEnd = 'auto';
+    m.style.right = 'auto';
     m.style.marginTop = '0';
     m.style.width = Math.round(w) + 'px';
+    m.style.top = Math.round(r.bottom + 6) + 'px';
+    m.style.left = Math.round(left) + 'px';
   }
   function pbMenu() {
     var bar = document.getElementById('profBar');
