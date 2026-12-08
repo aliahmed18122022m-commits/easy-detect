@@ -70,8 +70,6 @@
 
     var authCard = q('#authCard');
     if (authCard) authCard.hidden = on;
-    var chatBox = q('#chatBox');
-    if (chatBox) chatBox.hidden = !on;
     var dmForm = q('#dmForm');
     if (dmForm) dmForm.hidden = !on;
     var dmGate = q('#dmGate');
@@ -100,71 +98,6 @@
   }
 
   /* ---------------- chat ---------------- */
-  function appendMsg(row, live) {
-    var list = q('#chatList');
-    if (!list) return;
-    if (!row || row.id == null) return;
-    var key = 'm' + row.id;
-    if (state.seen[key]) return;
-    state.seen[key] = 1;
-    var empty = list.querySelector('.chatempty');
-    if (empty) empty.remove();
-
-    var mine = !!(state.session && row.user_id === state.session.user.id);
-    var wrap = el('div', 'msg' + (mine ? ' mine' : ''));
-    var who = el('div', 'who');
-    who.appendChild(el('b', null, mine ? displayName() : (row.display_name || 'مستخدم')));
-    who.appendChild(el('time', null, fmtTime(row.created_at)));
-    wrap.appendChild(who);
-    wrap.appendChild(el('div', 'txt', row.body));
-    list.appendChild(wrap);
-    if (live) list.scrollTop = list.scrollHeight;
-  }
-
-  async function loadChat() {
-    if (!state.session) return;
-    var res = await sb.from('chat_messages')
-      .select('id,user_id,display_name,body,created_at')
-      .order('created_at', { ascending: true })
-      .limit(80);
-    var list = q('#chatList');
-    if (!list) return;
-    if (res.error) {
-      list.innerHTML = '';
-      list.appendChild(el('div', 'chatempty', 'مش قادر يجيب الرسايل دلوقتي. جرّب تحديث الصفحة.'));
-      setStatus(q('#chatStatus'), res.error.message, 'no');
-      return;
-    }
-    list.innerHTML = '';
-    state.seen = {};
-    if (!res.data.length) {
-      list.appendChild(el('div', 'chatempty', 'لسه مفيش رسايل. ابدأ انت الكلام.'));
-    } else {
-      res.data.forEach(function (r) { appendMsg(r, false); });
-    }
-    list.scrollTop = list.scrollHeight;
-    state.chatLoaded = true;
-  }
-
-  function subscribeChat() {
-    if (state.channel || !state.session) return;
-    try {
-      state.channel = sb.channel('chat_messages_live')
-        .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'chat_messages' }, function (p) {
-          appendMsg(p.new, true);
-        })
-        .subscribe();
-    } catch (e) { /* realtime is a bonus; the send still works */ }
-  }
-
-  function unsubscribeChat() {
-    if (!state.channel) return;
-    try { sb.removeChannel(state.channel); } catch (e) {}
-    state.channel = null;
-    state.chatLoaded = false;
-    state.seen = {};
-  }
-
   /* ---------------- admin inbox ---------------- */
   async function loadAdmin() {
     var list = q('#adminList');
@@ -230,7 +163,6 @@
     var r = routeName();
     if (r === 'community') {
       paint();
-      if (state.session) { loadChat(); subscribeChat(); }
     } else if (r === 'admin') {
       paint();
       loadAdmin();
@@ -310,29 +242,6 @@
       }
     });
 
-    var cf = q('#chatForm');
-    if (cf) cf.addEventListener('submit', async function (ev) {
-      ev.preventDefault();
-      var input = q('#chatInput');
-      var body = (input.value || '').trim();
-      var out = q('#chatStatus');
-      if (!body) return;
-      if (!state.session) { setStatus(out, 'ادخل الأول عشان تبعت.', 'no'); return; }
-      var btn = q('#chatSend');
-      btn.disabled = true;
-      var res = await sb.from('chat_messages').insert({
-        user_id: state.session.user.id,
-        display_name: displayName(),
-        body: body
-      }).select('id,user_id,display_name,body,created_at').maybeSingle();
-      btn.disabled = false;
-      if (res.error) { setStatus(out, res.error.message, 'no'); return; }
-      input.value = '';
-      input.style.height = '';
-      if (res.data) { appendMsg(res.data, true); }
-      setStatus(out, '');
-    });
-
     var df = q('#dmForm');
     if (df) df.addEventListener('submit', async function (ev) {
       ev.preventDefault();
@@ -364,11 +273,6 @@
     var ar = q('#adminRefresh');
     if (ar) ar.addEventListener('click', loadAdmin);
 
-    var ci = q('#chatInput');
-    if (ci) ci.addEventListener('input', function () {
-      ci.style.height = 'auto';
-      ci.style.height = Math.min(130, ci.scrollHeight) + 'px';
-    });
   }
 
   /* ================= stage 3a: profiles, follow, friends ================= */
@@ -1125,8 +1029,6 @@
       '.dmcompose{display:flex;gap:8px;padding-top:8px;border-top:1px solid rgba(255,255,255,.08);flex:0 0 auto;position:relative;z-index:3;background:#141110}',
       '.dmcompose textarea{flex:1;font:inherit;font-size:14px;padding:10px;border-radius:12px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);color:#fff;resize:none;max-height:110px}',
       '.dmcompose button{font:inherit;font-weight:700;padding:0 16px;border-radius:12px;border:none;background:var(--accent,#ff6a1a);color:#1a0d05;cursor:pointer}',
-      '#paneGlobal #chatBox{border:none;background:transparent;padding:0;height:100%;display:flex;flex-direction:column;min-height:0}',
-      '#paneGlobal #chatBox[hidden]{display:none}',
       '.pnote{color:var(--muted,#9a9a9a);font-size:13px;line-height:1.6;padding:8px 2px}',
       '.rhead{display:flex;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap}',
       '.rhead .rtitle{flex:1;font-weight:800;color:#fff;font-size:15px}',
@@ -1178,35 +1080,25 @@
     var bg = el('div', 'pbg');
     var sheet = el('div', 'psheet');
     var tabs = el('div', 'ptabs');
-    var t1 = el('button', 'ptab', 'الشات العام'); t1.type = 'button'; t1.id = 'tabGlobal';
     var t2 = el('button', 'ptab', 'الرسايل'); t2.type = 'button'; t2.id = 'tabDMs';
     var t3 = el('button', 'ptab', 'الغرف'); t3.type = 'button'; t3.id = 'tabRooms';
-    tabs.appendChild(t1); tabs.appendChild(t2); tabs.appendChild(t3);
+    tabs.appendChild(t2); tabs.appendChild(t3);
     var panes = el('div', 'ppanes');
-    var p1 = el('div', 'ppane'); p1.id = 'paneGlobal';
     var p2 = el('div', 'ppane'); p2.id = 'paneDMs';
     var p3 = el('div', 'ppane'); p3.id = 'paneRooms';
-    panes.appendChild(p1); panes.appendChild(p2); panes.appendChild(p3);
+    panes.appendChild(p2); panes.appendChild(p3);
     sheet.appendChild(tabs); sheet.appendChild(panes);
     wrap.appendChild(bg); wrap.appendChild(sheet);
     document.body.appendChild(wrap);
 
-    var chat = document.getElementById('chatBox');
-    if (chat) p1.appendChild(chat);
-    var note = el('div', 'pnote');
-    note.id = 'globalNote';
-    note.textContent = 'ادخل بحسابك عشان تشارك في الشات العام.';
-    p1.appendChild(note);
-
     bg.addEventListener('click', panelClose);
-    fab.addEventListener('click', function () { panelOpen('global'); });
-    t1.addEventListener('click', function () { panelTab('global'); });
+    fab.addEventListener('click', function () { panelOpen('dms'); });
     t2.addEventListener('click', function () { panelTab('dms'); });
     t3.addEventListener('click', function () { panelClose(); location.hash = '#/rooms'; });
   }
 
   function panelTab(which) {
-    var map = { global: ['tabGlobal', 'paneGlobal'], dms: ['tabDMs', 'paneDMs'] };
+    var map = { dms: ['tabDMs', 'paneDMs'] };
     var keys = Object.keys(map);
     keys.forEach(function (k) {
       var t = document.getElementById(map[k][0]), p = document.getElementById(map[k][1]);
@@ -1221,7 +1113,7 @@
     panelBuild();
     var w = document.getElementById('circlePanel');
     if (w) w.hidden = false;
-    panelTab(which || 'global');
+    panelTab(which || 'dms');
     panelSync();
   }
 
@@ -1230,12 +1122,7 @@
     if (w) w.hidden = true;
   }
 
-  function panelSync() {
-    var note = document.getElementById('globalNote');
-    var chat = document.getElementById('chatBox');
-    if (note) note.hidden = !!state.session;
-    if (chat && state.session) chat.hidden = false;
-  }
+  function panelSync() {}
 
   function dmBadge() {
     var b = document.getElementById('fabBadge');
@@ -5206,8 +5093,8 @@
 
     sb.auth.onAuthStateChange(async function (evt, s) {
       state.session = s || null;
-      if (!state.session) { unsubscribeChat(); state.me = null; }
-      else { await loadMe(); subscribeChat(); }
+      if (!state.session) { state.me = null; }
+      else { await loadMe(); }
       paint();
       try { socialPaint(); } catch (e) {}
       if (state.session && returningFromOauth()) {
