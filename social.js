@@ -2909,6 +2909,7 @@
     roomPageMount();
     roomPageUnloadWire();
     var r = routeName();
+    if (r === 'room') { location.hash = '#/rooms'; return; }
     var isRoom = r.indexOf('room/') === 0;
     var pg = document.getElementById('pageRoom');
     if (pg) pg.classList.toggle('on', isRoom);
@@ -3278,6 +3279,8 @@
     try { i18nEl(wrap); } catch (e) {}
   }
 
+  try { window.I18N = I18N; } catch (e) {}
+
   function i18nApply(lang, silent) {
     I18N.lang = lang === 'en' ? 'en' : 'ar';
     try { localStorage.setItem('dg_lang', I18N.lang); } catch (e) {}
@@ -3296,6 +3299,7 @@
       try { i18nEl(document.body); } catch (e) {}
     }
     try { basicsRender(I18N.lang); } catch (e) {}
+    try { if (window.dgDictSync) window.dgDictSync(); } catch (e) {}
     try { brandPaint(); } catch (e) {}
     try { homeApply(); } catch (e) {}
     try { homeApplySoon(); } catch (e) {}
@@ -3313,7 +3317,10 @@
     [/^(\d+) فعل$/, '$1 verbs'],
     [/^(\d+) سؤال$/, '$1 questions'],
     [/^(\d+) جملة$/, '$1 sentences'],
-    [/^(\d+) موضوع$/, '$1 topics']
+    [/^(\d+) موضوع$/, '$1 topics'],
+    [/^الجمع: (.+)$/, 'plural: $1'],
+    [/^غلط — الصح: (.+)$/, 'Wrong. The right answer: $1'],
+    [/^صح ✅$/, 'Right ✅']
   ];
   function i18nRule(s) {
     for (var i = 0; i < I18N_RULES.length; i++) {
@@ -3343,7 +3350,7 @@
       }
       return;
     }
-    if (!I18N_ORIG.has(node)) I18N_ORIG.set(node, node.nodeValue);
+    if (!I18N_ORIG.has(node) || (node.__i18nLast !== undefined && node.nodeValue !== node.__i18nLast)) I18N_ORIG.set(node, node.nodeValue);
     var base = I18N_ORIG.get(node);
     if (I18N.hide) {
       var hm = /^(\s*)([\s\S]*?)(\s*)$/.exec(base || '');
@@ -3351,6 +3358,7 @@
     }
     var v = i18nTr(base);
     if (v !== node.nodeValue) node.nodeValue = v;
+    node.__i18nLast = v;
   }
   function i18nEl(root) {
     if (!root) return;
