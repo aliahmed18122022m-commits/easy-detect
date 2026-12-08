@@ -2675,6 +2675,9 @@
   function decoTighten(svg, elm) {
     if (!svg || !elm) return;
     if (elm.closest && elm.closest('.rcard')) return;
+    if (elm.getAttribute && elm.getAttribute('data-deco-inside') === '1') {
+      svg.classList.add('decoTight'); svg.setAttribute('viewBox', '-14 -14 128 128'); return;
+    }
     var set = function () { svg.classList.add('decoTight'); svg.setAttribute('viewBox', '-14 -14 128 128'); };
     var w = 0;
     try { w = elm.getBoundingClientRect().width; } catch (e0) {}
