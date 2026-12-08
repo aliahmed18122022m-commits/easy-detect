@@ -2258,16 +2258,18 @@
     return out;
   }
 
-  function buildRingSvg(t) {
+  function buildRingSvg(t, hero) {
     if (!t) return null;
     RING_SEQ++;
     var k = 'rg' + RING_SEQ;
     var ns = 'http://www.w3.org/2000/svg';
     var svg = document.createElementNS(ns, 'svg');
     svg.setAttribute('viewBox', '0 0 100 100');
-    svg.setAttribute('class', 'heroSvg');
+    svg.setAttribute('class', 'heroSvg' + (hero ? ' heroSvgBig' : ''));
     svg.setAttribute('aria-hidden', 'true');
-    svg.innerHTML = ringDefs(k, t) + ringBody(t, k);
+    var body = ringDefs(k, t) + ringBody(t, k);
+    if (hero) body = '<g transform="translate(50 50) scale(0.82) translate(-50 -50)">' + body + '</g>';
+    svg.innerHTML = body;
     return svg;
   }
 
@@ -2278,7 +2280,7 @@
     var old = elm.querySelector('.heroSvg');
     if (old && old.parentNode) old.parentNode.removeChild(old);
     if (!h || !h.hero) { elm.classList.remove('heroring'); return; }
-    var svg = buildRingSvg(ringTint(h.ring));
+    var svg = buildRingSvg(ringTint(h.ring), true);
     if (!svg) return;
     elm.classList.add('heroring');
     elm.appendChild(svg);
