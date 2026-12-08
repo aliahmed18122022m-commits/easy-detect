@@ -1346,6 +1346,7 @@
   var ROOM = { list: [], mine: {}, members: {}, roles: {}, roleMap: {}, rrChan: null, open: null, msgs: [], names: {}, pending: {}, chan: null, busy: false, form: false, page: false, lang: null, chipsAll: false, onlyFree: false, sortNew: true, menu: null, enteredAt: 0, loaded: false, openRoom: null, hb: null, hbAt: 0, pres: null, liveChan: null, liveT: null };
   var RLEVELS = [['any', 'الكل'], ['beginner', 'مبتدئ'], ['intermediate', 'متوسط'], ['advanced', 'متقدم']];
 
+  function rrTr(s) { try { return I18N.lang === 'en' ? i18nTr(s) : s; } catch (e) { return s; } }
   function roomLevelLabel(k) {
     for (var i = 0; i < RLEVELS.length; i++) if (RLEVELS[i][0] === k) return RLEVELS[i][1];
     return k || '';
@@ -1675,7 +1676,7 @@
     var lang = el('div', 'rclang');
     lang.appendChild(el('span', 'rclangname', roomLangDisplay(r.language)));
     lang.appendChild(el('span', 'rclevel', roomLevelLabel(r.level)));
-    lang.appendChild(el('span', r.kind === 'voice' ? 'rckind' : 'rckind off', r.kind === 'voice' ? '· صوتية' : '· نصية'));
+    lang.appendChild(el('span', r.kind === 'voice' ? 'rckind' : 'rckind off', r.kind === 'voice' ? '· ' + rrTr('صوتية') : '· ' + rrTr('نصية')));
     top.appendChild(lang);
     if (state.session && r.owner_id === state.session.user.id) {
       var gear = el('button', 'rcgear', '⚙');
@@ -1916,7 +1917,7 @@
     });
     head.appendChild(lv);
     box.appendChild(head);
-    if (room) box.appendChild(el('div', 'rmeta', [(room.kind === 'voice' ? 'صوتية' : 'نصية'), roomLangDisplay(room.language), roomLevelLabel(room.level), room.members + '/' + room.capacity].join(' · ')));
+    if (room) box.appendChild(el('div', 'rmeta', [(room.kind === 'voice' ? rrTr('صوتية') : rrTr('نصية')), roomLangDisplay(room.language), rrTr(roomLevelLabel(room.level)), room.members + '/' + room.capacity].join(' · ')));
     if (room && room.kind === 'voice') box.appendChild(voicePanel());
 
     var msgs = el('div', 'dmmsgs');
@@ -2815,7 +2816,7 @@
     var hw = el('div', 'rclang');
     hw.appendChild(el('span', 'rclangname', roomLangDisplay(r.language)));
     hw.appendChild(el('span', 'rclevel', roomLevelLabel(r.level)));
-    hw.appendChild(el('span', r.kind === 'voice' ? 'rckind' : 'rckind off', r.kind === 'voice' ? '· صوتية' : '· نصية'));
+    hw.appendChild(el('span', r.kind === 'voice' ? 'rckind' : 'rckind off', r.kind === 'voice' ? '· ' + rrTr('صوتية') : '· ' + rrTr('نصية')));
     head.appendChild(hw);
     if (state.session && r.owner_id === state.session.user.id) {
       var gb2 = el('button', 'rcgear', '⚙');
@@ -2828,7 +2829,7 @@
     box.appendChild(head);
     box.appendChild(el('div', 'rctopic', r.title || 'غرفة'));
     var n = (ids || []).length;
-    box.appendChild(el('div', 'rrminfo', n + ' في الغرفة دلوقتي'));
+    box.appendChild(el('div', 'rrminfo', I18N.lang === 'en' ? (n + (Number(n) === 1 ? ' person in the room now' : ' people in the room now')) : (n + ' في الغرفة دلوقتي')));
 
   }
   function rrRoomSettings() {
@@ -3358,7 +3359,7 @@
     var sub = document.getElementById('rrSub');
     var liveN = room ? (ROOM.members[room.id] || []).length : 0;
     if (RR.presOk) liveN = Math.max(1, rrPresenceIds().length);
-    if (sub) sub.textContent = room ? [voice ? 'صوتية' : 'نصية', roomLangDisplay(room.language), roomLevelLabel(room.level), liveN + '/' + (room.capacity || 0)].filter(Boolean).join(' · ') : '';
+    if (sub) sub.textContent = room ? [voice ? rrTr('صوتية') : rrTr('نصية'), roomLangDisplay(room.language), rrTr(roomLevelLabel(room.level)), liveN + '/' + (room.capacity || 0)].filter(Boolean).join(' · ') : '';
     var tm = document.getElementById('rrTimer');
     if (tm) tm.textContent = rrFmt(ROOM.enteredAt ? Date.now() - ROOM.enteredAt : 0);
 
