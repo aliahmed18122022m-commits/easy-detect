@@ -1650,6 +1650,20 @@ window.__DQ = { newQuestion, answer, pool, store: () => store, speak };
 </script>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script>window.DG_BUILD = '2512082445';document.write('<scr' + 'ipt src="social.js?v=' + (window.DG_BUILD==='__BUILD__'?Date.now():window.DG_BUILD) + '"><\/scr' + 'ipt>');</script>
+<script>window.DG_BUILD = '2512082455';document.write('<scr' + 'ipt src="social.js?v=' + (window.DG_BUILD==='__BUILD__'?Date.now():window.DG_BUILD) + '"><\/scr' + 'ipt>');</script>
+<style id="dgMotion">
+:root{--dg-t1:130ms;--dg-t2:220ms;--dg-ease:cubic-bezier(.2,.7,.3,1)}
+button,a,.btn,.chip,.tab,.prow,.card,.glass,.tile,.wcard,.gtopic,.rrtile,.spk,.fab,input,select,textarea,[role="button"]{transition:background-color var(--dg-t1) var(--dg-ease),color var(--dg-t1) var(--dg-ease),border-color var(--dg-t1) var(--dg-ease),box-shadow var(--dg-t1) var(--dg-ease),opacity var(--dg-t1) var(--dg-ease),transform var(--dg-t1) var(--dg-ease),filter var(--dg-t1) var(--dg-ease)}
+button:active,.btn:active,.chip:active,.tab:active,.spk:active,.fab:active,.rrtile:active,[role="button"]:active{transform:translateY(1px) scale(.985);transition-duration:70ms}
+:where(button,a,[role="button"],input,select,textarea):focus-visible{outline:2px solid var(--accent2);outline-offset:2px}
+.panel{transition:opacity var(--dg-t2) var(--dg-ease),display var(--dg-t2) allow-discrete}
+.panel[hidden]{opacity:0}
+@starting-style{.panel:not([hidden]){opacity:0}}
+.panel .psheet{transition:transform var(--dg-t2) var(--dg-ease)}
+.panel[hidden] .psheet{transform:translateY(14px)}
+[class*="toast"],[class*="Toast"],.dgIn{animation:dgIn var(--dg-t2) var(--dg-ease) both}
+@keyframes dgIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:1ms!important;animation-delay:0ms!important;transition-duration:1ms!important;scroll-behavior:auto!important}}
+</style>
 </body>
   </html>
