@@ -7950,6 +7950,14 @@
       + '#rcMsgNote{font-size:12px;color:#3ddc84;margin-top:6px}';
     document.head.appendChild(st);
   }
+  setInterval(function () {
+    try {
+      var fb = document.getElementById('rrFriends');
+      if (!fb || getComputedStyle(fb).display === 'none') return;
+      var sig = online().join(',');
+      if (sig !== fb.__sig) { fb.__sig = sig; paint(); }
+    } catch (e) {}
+  }, 2500);
   function online() {
     var out = [], t = document.querySelectorAll('.rrtile[data-user]');
     for (var i = 0; i < t.length; i++) { var u = t[i].getAttribute('data-user'); if (u) out.push(u); }
