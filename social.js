@@ -51,7 +51,7 @@
         .select('id,email,display_name,is_admin,avatar_url,bio,german_level,native_language,country,level_de,level_fr,level_es,hero_until,hero_ring,supporter')
         .eq('id', state.session.user.id)
         .maybeSingle();
-      if (res.data) { state.me = res.data; try { pbPaint(); repaintRings(); paintProfileDeco(8); } catch (e1) {} return; }
+      if (res.data) { state.me = res.data; try { pbPaint(); repaintRings(); paintProfileDeco(25); } catch (e1) {} return; }
       if (res.error) return;
       var email = state.session.user.email || null;
       var meta = (state.session.user.user_metadata || {});
@@ -1199,7 +1199,7 @@
 
   function socialBoot() {
     try { modLoadDb(); } catch (e) {}
-    try { ringsLoad().then(function () { try { repaintRings(); paintProfileDeco(8); } catch (e2) {} }); } catch (e) {}
+    try { ringsLoad().then(function () { try { repaintRings(); paintProfileDeco(25); } catch (e2) {} }); } catch (e) {}
     socCss();
     ensureModal();
     mountPeopleCard();
@@ -2342,6 +2342,15 @@
     if (!elm || !uid) return;
     elm.setAttribute('data-hero-uid', String(uid));
     var h = heroInfo(uid);
+    if (!h && state.me && String(state.me.id) === String(uid)) {
+      h = {
+        until: state.me.hero_until || null,
+        ring: state.me.hero_ring || '',
+        hero: !!(state.me.is_admin || (state.me.hero_until && new Date(state.me.hero_until) > new Date())),
+        supporter: !!state.me.supporter,
+        admin: !!state.me.is_admin
+      };
+    }
     var old = elm.querySelector('.decoSvg');
     if (!h || !h.hero || !h.ring) {
       if (old && old.parentNode) old.parentNode.removeChild(old);
@@ -2359,10 +2368,11 @@
 
   function paintProfileDeco(tries) {
     var av = document.getElementById('pbAv');
-    if (!av) { if (tries > 0) setTimeout(function () { paintProfileDeco(tries - 1); }, 400); return; }
-    if (!RINGS.length) { if (tries > 0) setTimeout(function () { paintProfileDeco(tries - 1); }, 400); return; }
-    if (!state.me) { if (tries > 0) setTimeout(function () { paintProfileDeco(tries - 1); }, 400); return; }
+    if (!av || !state.me) { if (tries > 0) setTimeout(function () { paintProfileDeco(tries - 1); }, 500); return; }
+    if (!RINGS.length) { try { ringsLoad(); } catch (e3) {} }
     paintHeroRing(av, state.me.id);
+    var want = (state.me.hero_ring || '').trim();
+    if (want && !av.querySelector('.decoSvg') && tries > 0) setTimeout(function () { paintProfileDeco(tries - 1); }, 500);
   }
 
   function repaintRings() {
