@@ -7748,12 +7748,29 @@
       st.textContent = '#rrViewStrip{display:flex;gap:6px;padding:2px 2px 8px;flex:0 0 auto}'
         + '#rrViewStrip .rrvbtn{flex:0 0 auto;min-width:44px;height:34px;border-radius:10px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.05);color:#e8e0d8;font-size:16px;line-height:1;cursor:pointer}'
         + '#rrViewStrip .rrvbtn.on{background:rgba(255,106,26,.2);border-color:rgba(255,106,26,.6);color:#ffb083}'
+        + '#rrPeople{display:flex;flex-direction:column;gap:6px;overflow-y:auto;flex:1 1 auto;min-height:0}'
+        + '#rrPeople .rrprow{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);font-size:13px;color:#eee5dd}'
+        + '#rrPeople .rrpdot{width:8px;height:8px;border-radius:50%;background:#3ddc84;flex:0 0 auto}'
+        + '#rrPeople .rrpempty{color:#9d9188}'
         + '@media (prefers-reduced-motion: reduce){#rrSide .rrtiles,#rrSide .rrchat{transition:none!important}}';
       document.head.appendChild(st);
     } catch (e0) {}
     function setView(vw, instant) {
       var side = document.getElementById('rrSide'); if (!side) return;
-      var tiles = side.querySelector('.rrtiles'), chat = side.querySelector('.rrchat');
+      var chat = side.querySelector('.rrchat');
+      var people = document.getElementById('rrPeople');
+      if (!people) { people = document.createElement('div'); people.id = 'rrPeople'; side.appendChild(people); }
+      if (vw === 'people') {
+        var names = document.querySelectorAll('.rrtile .rrtname, .rrtile .rrname');
+        var seen = {}, rows = '';
+        for (var n = 0; n < names.length; n++) {
+          var nm = (names[n].textContent || '').trim();
+          if (!nm || seen[nm]) continue; seen[nm] = 1;
+          rows += '<div class="rrprow"><span class="rrpdot"></span><span class="rrpname">' + nm.replace(/[<>&]/g, '') + '</span></div>';
+        }
+        people.innerHTML = rows || '<div class="rrprow rrpempty">مفيش حد في الغرفة غيرك</div>';
+      }
+      var tiles = people;
       var show = vw === 'people' ? tiles : chat, hide = vw === 'people' ? chat : tiles;
       var btns = document.querySelectorAll('#rrViewStrip .rrvbtn');
       for (var i = 0; i < btns.length; i++) btns[i].classList.toggle('on', btns[i].getAttribute('data-view') === vw);
