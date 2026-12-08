@@ -4706,18 +4706,6 @@
     ap.type = 'button'; ap.id = 'rrApps'; ap.title = 'التطبيقات والأدوات';
     ap.textContent = '\u25a6';
     ap.addEventListener('click', function () { rrAppsToggle(); });
-    var ct = el('button', 'rrbtn on');
-    ct.type = 'button'; ct.id = 'rrChatToggle'; ct.title = 'الشات';
-    ct.textContent = '\uD83D\uDCAC';
-    ct.setAttribute('aria-pressed', 'true');
-    ct.addEventListener('click', function () {
-      var sd = document.getElementById('rrSide');
-      if (!sd) return;
-      var closed = sd.classList.toggle('chatclosed');
-      ct.classList.toggle('on', !closed);
-      ct.setAttribute('aria-pressed', String(!closed));
-    });
-    bar.appendChild(ct);
     bar.appendChild(mic); bar.appendChild(cam);
     bar.appendChild(mir); bar.appendChild(sh); bar.appendChild(ap); bar.appendChild(lv);
 
@@ -4889,7 +4877,26 @@
     return anyFail ? 'failed' : 'connecting';
   }
 
+  function rrChatToggleEnsure() {
+    var bar = document.querySelector('#pageRoom .rrbar');
+    if (!bar || document.getElementById('rrChatToggle')) return;
+    var ct = document.createElement('button');
+    ct.type = 'button'; ct.className = 'rrbtn on'; ct.id = 'rrChatToggle'; ct.title = 'الشات';
+    ct.textContent = '\uD83D\uDCAC';
+    ct.setAttribute('aria-pressed', 'true');
+    ct.addEventListener('click', function () {
+      var sd = document.getElementById('rrSide');
+      if (!sd) return;
+      var closed = sd.classList.toggle('chatclosed');
+      ct.classList.toggle('on', !closed);
+      ct.setAttribute('aria-pressed', String(!closed));
+    });
+    var lv = document.getElementById('rrLeave');
+    if (lv && lv.parentNode === bar) bar.insertBefore(ct, lv); else bar.appendChild(ct);
+  }
+
   function roomPageRender() {
+    try { rrChatToggleEnsure(); } catch (eCt) {}
     var box = roomPageSkeleton();
     if (!box) return;
     var me = state.session ? state.session.user.id : null;
