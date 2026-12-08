@@ -2918,10 +2918,29 @@
       var b1 = el('button', 'btn', en ? 'Gift 30 days' : 'اهديه 30 يوم');
       b1.type = 'button';
       b1.addEventListener('click', async function () {
-        var id = (inp.value || '').trim();
-        if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)) { modFlash(en ? 'That is not an account ID' : 'ده مش ID حساب'); return; }
+        var raw = (inp.value || '').trim();
+        if (!raw) { modFlash(en ? 'Paste an account ID or a display name' : 'الصق ID الحساب أو اكتب اسمه'); return; }
+        var id = raw;
+        var isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(raw);
+        if (!isUuid) {
+          b1.disabled = true;
+          var found = null;
+          try { var qq = await sb.from('profiles_public').select('id,display_name').ilike('display_name', '%' + raw + '%').limit(3); found = (qq.data || []); } catch (eQ) {}
+          b1.disabled = false;
+          if (!found || !found.length) { modFlash(en ? 'No account with that ID or name' : 'مفيش حساب بالاسم أو الـ ID ده'); return; }
+          if (found.length > 1) { modFlash(en ? 'More than one match, paste the account ID' : 'فيه أكتر من حساب بالاسم ده — الصق الـ ID'); return; }
+          id = found[0].id;
+        }
+        b1.disabled = true;
         var r = await sb.rpc('hero_grant', { p_user: id, p_days: 30 });
-        modFlash(r && r.error ? r.error.message : (en ? 'Hero granted for 30 days' : 'الهيرو اتفعّل 30 يوم'));
+        b1.disabled = false;
+        if (r && r.error) { modFlash(r.error.message); return; }
+        var prevG = HERO.info[String(id)] || {};
+        HERO.info[String(id)] = { until: (r && r.data) || prevG.until || null, ring: prevG.ring || 'ring-metal', deco: prevG.deco || 'cap-blue', hero: true, supporter: !!prevG.supporter, admin: !!prevG.admin };
+        try { repaintRings(); } catch (e1) {}
+        try { renderPeople(); } catch (e2) {}
+        try { if (inp) inp.value = ''; } catch (e3) {}
+        modFlash(en ? 'Hero granted for 30 days' : 'الهيرو اتفعّل 30 يوم');
       });
       row.appendChild(b1);
       bx.appendChild(row);
@@ -3038,7 +3057,20 @@
   function modFlash(txt) {
     try {
       var cm = document.getElementById('rrChatMsgs');
-      if (!cm) return;
+      if (!cm) {
+        var tt = document.getElementById('dgToast');
+        if (!tt) {
+          tt = document.createElement('div');
+          tt.id = 'dgToast';
+          tt.style.cssText = 'position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:9999;background:#1b1714;color:#f7f0ea;border:1px solid rgba(255,106,26,.35);border-radius:12px;padding:10px 16px;font:600 13px/1.4 system-ui,sans-serif;box-shadow:0 10px 26px rgba(0,0,0,.5);max-width:min(90vw,420px);text-align:center';
+          document.body.appendChild(tt);
+        }
+        tt.textContent = txt || '';
+        tt.style.display = 'block';
+        clearTimeout(window.__dgToastT);
+        window.__dgToastT = setTimeout(function () { if (tt) tt.style.display = 'none'; }, 3600);
+        return;
+      }
       var n = el('div', 'pnote modflash', txt);
       cm.appendChild(n);
       cm.scrollTop = cm.scrollHeight;
