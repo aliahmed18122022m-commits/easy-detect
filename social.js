@@ -7890,3 +7890,153 @@
   }
   try { setInterval(function () { ensureBtn(); tick(); }, 900); } catch (e) {}
 })();
+
+/* ---- friends view + profile message box (self-contained, appended) ---- */
+(function () {
+  var TAB = 'online', Q = '';
+  function me() { return state.session && state.session.user.id; }
+  function nmOf(u) {
+    var pr = {};
+    try { pr = (typeof rrProfile === 'function' ? rrProfile(u) : null) || {}; } catch (e) {}
+    return pr.display_name || 'عضو';
+  }
+  function avOf(u) {
+    var pr = {};
+    try { pr = (typeof rrProfile === 'function' ? rrProfile(u) : null) || {}; } catch (e) {}
+    return pr.avatar_url || null;
+  }
+  function css() {
+    if (document.getElementById('rrFrCss')) return;
+    var st = document.createElement('style'); st.id = 'rrFrCss';
+    st.textContent = '#rrFriends{display:none;flex-direction:column;gap:8px;flex:1 1 auto;min-height:0;overflow:hidden;padding:2px 2px 0}'
+      + '#rrFriends .frsearch{width:100%;box-sizing:border-box;padding:8px 10px;border-radius:10px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.05);color:#eee5dd;font-size:13px}'
+      + '#rrFriends .frtabs{display:flex;gap:6px;flex-wrap:wrap}'
+      + '#rrFriends .frtab{flex:0 0 auto;padding:5px 10px;border-radius:9px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.04);color:#cfc4ba;font-size:12px;cursor:pointer}'
+      + '#rrFriends .frtab.on{background:rgba(255,106,26,.2);border-color:rgba(255,106,26,.6);color:#ffb083}'
+      + '#rrFriends .frlist{display:flex;flex-direction:column;gap:6px;overflow-y:auto;flex:1 1 auto;min-height:0}'
+      + '#rrFriends .frrow{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);font-size:13px;color:#eee5dd;cursor:pointer}'
+      + '#rrFriends .frrow .av{width:26px;height:26px;border-radius:50%;flex:0 0 auto;order:-1}'
+      + '#rrFriends .frnm{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}'
+      + '#rrFriends .frnote{color:#9d9188;font-size:12px;padding:6px 2px}'
+      + '#rcMsgBox{margin-top:12px;display:flex;gap:8px;align-items:flex-end}'
+      + '#rcMsgBox textarea{flex:1 1 auto;min-height:40px;max-height:90px;resize:none;padding:9px 11px;border-radius:10px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.05);color:#eee5dd;font-size:13px}'
+      + '#rcMsgBox button{flex:0 0 auto;padding:9px 14px;border-radius:10px;border:0;background:#ff6a1a;color:#241407;font-weight:800;cursor:pointer}'
+      + '#rcMsgNote{font-size:12px;color:#3ddc84;margin-top:6px}';
+    document.head.appendChild(st);
+  }
+  function online() {
+    var out = [], t = document.querySelectorAll('.rrtile[data-user]');
+    for (var i = 0; i < t.length; i++) { var u = t[i].getAttribute('data-user'); if (u) out.push(u); }
+    return out;
+  }
+  function idsFor(tab) {
+    var out = [], k;
+    if (tab === 'online') return online();
+    if (tab === 'all') { for (k in (SOC.friendRows || {})) out.push(k); return out; }
+    if (tab === 'pending') {
+      for (k in (SOC.pendingIn || {})) out.push(k);
+      for (k in (SOC.pendingOut || {})) out.push(k);
+      return out;
+    }
+    return out;
+  }
+  function paint() {
+    var box = document.getElementById('rrFriends');
+    if (!box) return;
+    var list = box.querySelector('.frlist');
+    if (!list) return;
+    var ids = idsFor(TAB);
+    list.innerHTML = '';
+    if (TAB === 'blocked') { list.appendChild(el2('div', 'frnote', 'الحظر مش متاح من جوه الغرفة.')); return; }
+    var shown = 0;
+    for (var i = 0; i < ids.length; i++) {
+      var u = ids[i];
+      var nm = nmOf(u);
+      if (Q && nm.toLowerCase().indexOf(Q) < 0) continue;
+      var row = el2('div', 'frrow');
+      try { row.appendChild(socAvatar(avOf(u), nm, false, u, true)); } catch (e) {}
+      row.appendChild(el2('span', 'frnm', nm));
+      row.setAttribute('data-uid', u);
+      row.addEventListener('click', function (ev) {
+        var uid = ev.currentTarget.getAttribute('data-uid');
+        try { memberCard(uid); } catch (e) {}
+      });
+      list.appendChild(row);
+      shown++;
+    }
+    if (!shown) {
+      var msg = TAB === 'online' ? 'مفيش حد تاني في الغرفة دلوقتي' : (TAB === 'all' ? 'لسه مفيش أصدقاء' : (TAB === 'pending' ? 'مفيش طلبات صداقة' : 'مفيش حد'));
+      list.appendChild(el2('div', 'frnote', msg));
+    }
+  }
+  function el2(tag, cls, txt) { var d = document.createElement(tag); if (cls) d.className = cls; if (txt != null) d.textContent = txt; return d; }
+  function build() {
+    var side = document.getElementById('rrSide');
+    var strip = document.getElementById('rrViewStrip');
+    if (!side || !strip) return;
+    if (!document.getElementById('rrFrBtn')) {
+      var b = document.createElement('button');
+      b.type = 'button'; b.id = 'rrFrBtn'; b.className = 'rrvbtn'; b.title = 'الأصدقاء'; b.textContent = '\uD83E\uD1F1';
+      b.addEventListener('click', function (ev) {
+        ev.stopPropagation();
+        var box = document.getElementById('rrFriends');
+        if (!box) return;
+        var open = box.style.display === 'flex';
+        if (open) { box.style.setProperty('display', 'none', 'important'); var c = side.querySelector('.rrchat'); if (c) c.style.removeProperty('display'); }
+        else { box.style.setProperty('display', 'flex', 'important'); var c2 = side.querySelector('.rrchat'); if (c2) c2.style.setProperty('display', 'none', 'important'); var p2 = document.getElementById('rrPeople'); if (p2) p2.style.setProperty('display', 'none', 'important'); paint(); }
+      });
+      var muteBtn = document.getElementById('rrSndBtn');
+      if (muteBtn) strip.insertBefore(b, muteBtn); else strip.appendChild(b);
+    }
+    if (!document.getElementById('rrFriends')) {
+      var box2 = document.createElement('div'); box2.id = 'rrFriends';
+      var s = document.createElement('input'); s.className = 'frsearch'; s.type = 'text'; s.placeholder = 'دور على حد…';
+      s.addEventListener('input', function () { Q = (s.value || '').trim().toLowerCase(); paint(); });
+      box2.appendChild(s);
+      var tabs = document.createElement('div'); tabs.className = 'frtabs';
+      var defs = [['online', 'متصل'], ['all', 'الكل'], ['pending', 'طلبات'], ['blocked', 'محظور']];
+      defs.forEach(function (pair) {
+        var t = document.createElement('button'); t.type = 'button'; t.className = 'frtab' + (pair[0] === TAB ? ' on' : ''); t.textContent = pair[1];
+        t.setAttribute('data-tab', pair[0]);
+        t.addEventListener('click', function (ev) {
+          TAB = ev.currentTarget.getAttribute('data-tab');
+          var all = tabs.querySelectorAll('.frtab');
+          for (var i = 0; i < all.length; i++) all[i].classList.toggle('on', all[i].getAttribute('data-tab') === TAB);
+          paint();
+        });
+        tabs.appendChild(t);
+      });
+      box2.appendChild(tabs);
+      var list = document.createElement('div'); list.className = 'frlist'; box2.appendChild(list);
+      side.appendChild(box2);
+    }
+  }
+  function profileBox() {
+    var box = document.getElementById('rcBox');
+    if (!box || document.getElementById('rcMsgBox')) return;
+    var uid = null;
+    var av = box.querySelector('[data-hero-uid]');
+    if (av) uid = av.getAttribute('data-hero-uid');
+    if (!uid && typeof RCP !== 'undefined' && RCP && RCP.uid) uid = RCP.uid;
+    if (!uid || uid === me()) return;
+    var wrap = document.createElement('div'); wrap.id = 'rcMsgBox';
+    var ta = document.createElement('textarea'); ta.rows = 1; ta.maxLength = 2000; ta.placeholder = 'اكتب رسالة خاصة…';
+    var send = document.createElement('button'); send.type = 'button'; send.textContent = 'ابعت';
+    send.addEventListener('click', async function () {
+      var body = (ta.value || '').trim();
+      if (!body || send.disabled) return;
+      send.disabled = true;
+      var res = await sb.from('direct_messages').insert({ sender_id: me(), recipient_id: uid, body: body });
+      send.disabled = false;
+      if (res.error) { note.textContent = 'مش قادر أبعت: ' + res.error.message; note.style.color = '#ff8a7a'; return; }
+      ta.value = '';
+      note.textContent = 'اتبعت ✓'; note.style.color = '#3ddc84';
+      setTimeout(function () { note.textContent = ''; }, 2500);
+    });
+    var note = document.createElement('div'); note.id = 'rcMsgNote';
+    wrap.appendChild(ta); wrap.appendChild(send);
+    box.appendChild(wrap); box.appendChild(note);
+  }
+  function tick() { try { css(); build(); profileBox(); } catch (e) {} }
+  try { setInterval(tick, 1000); } catch (e) {}
+})();
