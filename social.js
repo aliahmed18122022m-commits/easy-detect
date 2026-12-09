@@ -8438,14 +8438,53 @@
 
 /* DG mobile layout (phone) - real phone layout under 600px */
 (function(){
-  var CSS="@media (max-width:600px){\n  #pageRoom{overflow-x:hidden!important}\n  .rrwrap{padding:0 8px 14px!important;gap:8px!important;min-height:0!important;max-width:100%!important}\n  .rrbar{display:flex!important;flex-wrap:wrap!important;gap:6px!important;align-items:center!important;padding:6px 0!important;height:auto!important;min-height:0!important;position:static!important}\n  .rrbar .rrbtn{width:44px!important;height:44px!important;min-width:44px!important;flex:0 0 auto!important;font-size:17px!important;margin:0!important}\n  .rrbar .rrtimer{order:-1!important;width:auto!important;height:auto!important;font-size:13px!important;padding:4px 8px!important;flex:0 0 auto!important;margin-inline-start:0!important}\n  .rrbar .rrmeta{flex:1 1 60%!important;min-width:0!important;max-width:100%!important;width:auto!important;height:auto!important;text-align:start!important}\n  .rrbar .rrmeta *{white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;max-width:100%!important}\n  #fabDock{display:none!important}\n  .rrbody{display:flex!important;flex-direction:column!important;gap:8px!important;width:100%!important}\n  .rrmain{order:1!important;width:100%!important;min-width:0!important;max-width:100%!important}\n  .rrside{order:2!important;position:fixed!important;left:0!important;right:0!important;bottom:0!important;top:auto!important;width:100%!important;min-width:0!important;max-width:100%!important;height:auto!important;max-height:72vh!important;z-index:400!important;border-radius:18px 18px 0 0!important;background:#171412!important;border:1px solid rgba(255,255,255,.14)!important;box-shadow:0 -14px 40px rgba(0,0,0,.6)!important;overflow:auto!important;padding:10px 10px 16px!important;transform:none!important;opacity:1!important;transition:transform 220ms cubic-bezier(.2,.7,.3,1),opacity 220ms cubic-bezier(.2,.7,.3,1)!important}\n  .rrside.chatclosed{transform:translateY(110%)!important;opacity:0!important;pointer-events:none!important}\n  .rrstage{width:100%!important;min-width:0!important;max-width:100%!important;min-height:0!important}\n  .rrtiles{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:10px 6px!important;overflow:visible!important;padding:4px 0 8px!important;justify-items:center!important}\n  .rrtiles>*{width:auto!important;min-width:0!important;max-width:100%!important;flex:none!important;height:auto!important}\n  .rrtile{display:flex!important;flex-direction:column!important;align-items:center!important;gap:4px!important;border:none!important;background:none!important;padding:0!important;overflow:visible!important;height:auto!important}\n  .rrtile .av,.rrtile .rrtvid{position:static!important;width:74px!important;height:74px!important;inset:auto!important;top:auto!important;left:auto!important;border-radius:50%!important;font-size:26px!important;line-height:74px!important;z-index:auto!important}\n  .rrtile .av .decoSvg{inset:-8%!important;width:116%!important;height:116%!important}\n  .rrtile .rrtname{position:static!important;width:100%!important;max-width:100%!important;height:auto!important;background:none!important;color:#f2ece6!important;font-size:11px!important;text-align:center!important;border-radius:0!important;padding:0 2px!important;bottom:auto!important;left:auto!important;right:auto!important}\n  .rrtile .rrtmic,.rrtile .rrtgear{position:static!important;font-size:11px!important;opacity:.9!important}\n  .rrseatempty{width:74px!important;height:74px!important}\n  .rctop{flex-wrap:wrap!important;gap:6px!important;overflow:visible!important}\n  #rcBox{position:fixed!important;left:0!important;right:0!important;top:0!important;bottom:0!important;width:min(94vw,420px)!important;height:fit-content!important;max-height:86vh!important;margin:auto!important;overflow:auto!important;z-index:950!important;background:#15110e!important;border:1px solid rgba(255,255,255,.14)!important;border-radius:16px!important;padding:14px!important;box-shadow:0 24px 60px rgba(0,0,0,.65)!important}\n  #rcMsgBox{position:sticky!important;bottom:0!important;background:#15110e!important;padding-top:8px!important}\n}";
+  var CSS="@media (max-width:600px){\n  #pageRoom{overflow-x:hidden!important}\n  .rrwrap{padding:0 8px 14px!important;gap:8px!important;min-height:0!important;max-width:100%!important}\n  .rrbar{display:flex!important;flex-wrap:wrap!important;gap:5px!important;align-items:center!important;padding:6px 0!important;height:auto!important;min-height:0!important;position:static!important}\n  .rrbar .rrbtn{width:40px!important;height:40px!important;min-width:40px!important;flex:0 0 auto!important;font-size:16px!important;margin:0!important}\n  .rrbar .rrtimer{order:2!important;width:auto!important;height:auto!important;font-size:12px!important;padding:3px 6px!important;flex:0 0 auto!important;margin-inline-start:auto!important}\n  .rrbar .rrmeta{order:1!important;flex:1 1 0!important;min-width:0!important;max-width:100%!important;width:auto!important;height:auto!important;text-align:start!important}\n  .rrbar .rrbtn{order:4!important;margin:0!important}\n  .rrbar .dgbrk{order:3!important;flex:0 0 100%!important;width:100%!important;height:0!important;padding:0!important;margin:0!important;border:0!important}\n  .rrbar .rrbtn.leave{order:5!important}\n  .rrbar .rrmeta *{white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;max-width:100%!important}\n  #fabDock{display:none!important}\n  .rrbody{display:flex!important;flex-direction:column!important;gap:8px!important;width:100%!important}\n  .rrmain{order:1!important;width:100%!important;min-width:0!important;max-width:100%!important}\n  .rrside{order:2!important;position:fixed!important;left:0!important;right:0!important;bottom:0!important;top:auto!important;width:100%!important;min-width:0!important;max-width:100%!important;height:auto!important;max-height:72vh!important;z-index:400!important;border-radius:18px 18px 0 0!important;background:#171412!important;border:1px solid rgba(255,255,255,.14)!important;box-shadow:0 -14px 40px rgba(0,0,0,.6)!important;overflow:auto!important;padding:10px 10px 16px!important;transform:none!important;opacity:1!important;transition:transform 220ms cubic-bezier(.2,.7,.3,1),opacity 220ms cubic-bezier(.2,.7,.3,1)!important}\n  .rrside.chatclosed{transform:translateY(110%)!important;opacity:0!important;pointer-events:none!important}\n  .rrstage{width:100%!important;min-width:0!important;max-width:100%!important;min-height:0!important}\n  .rrtiles{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:10px 6px!important;overflow:visible!important;padding:4px 0 8px!important;justify-items:center!important}\n  .rrtiles>*{width:auto!important;min-width:0!important;max-width:100%!important;flex:none!important;height:auto!important}\n  .rrtile{display:flex!important;flex-direction:column!important;align-items:center!important;gap:4px!important;border:none!important;background:none!important;padding:0!important;overflow:visible!important;height:auto!important}\n  .rrtile .av,.rrtile .rrtvid{position:static!important;width:74px!important;height:74px!important;inset:auto!important;top:auto!important;left:auto!important;border-radius:50%!important;font-size:26px!important;line-height:74px!important;z-index:auto!important}\n  .rrtile .av .decoSvg{inset:-8%!important;width:116%!important;height:116%!important}\n  .rrtile .rrtname{position:static!important;width:100%!important;max-width:100%!important;height:auto!important;background:none!important;color:#f2ece6!important;font-size:11px!important;text-align:center!important;border-radius:0!important;padding:0 2px!important;bottom:auto!important;left:auto!important;right:auto!important}\n  .rrtile .rrtmic,.rrtile .rrtgear{position:static!important;font-size:11px!important;opacity:.9!important}\n  .rrseatempty{width:74px!important;height:74px!important}\n  .rctop{flex-wrap:wrap!important;gap:6px!important;overflow:visible!important}\n  #rcBox{position:fixed!important;left:0!important;right:0!important;top:0!important;bottom:0!important;width:min(94vw,420px)!important;height:fit-content!important;max-height:86vh!important;margin:auto!important;overflow:auto!important;z-index:950!important;background:#15110e!important;border:1px solid rgba(255,255,255,.14)!important;border-radius:16px!important;padding:14px!important;box-shadow:0 24px 60px rgba(0,0,0,.65)!important}\n  #rcMsgBox{position:sticky!important;bottom:0!important;background:#15110e!important;padding-top:8px!important}\n  .rrbar .rrmeta{flex:1 1 auto!important;min-width:0!important;max-width:100%!important;width:auto!important}\n  .rrbar .rrtimer{flex:0 0 auto!important}\n}";
   function phone(){try{return window.matchMedia('(max-width:600px)').matches}catch(e){return false}}
+  function barBreak(){
+    var bar=document.querySelector('.rrbar');
+    if(!bar||!phone())return;
+    if(bar.querySelector('.dgbrk'))return;
+    var sp=document.createElement('div');sp.className='dgbrk';
+    var f=bar.querySelector('.rrbtn');
+    if(f)bar.insertBefore(sp,f);else bar.appendChild(sp);
+  }
   function ensure(){
     var s=document.getElementById('dgMob');
     if(!s){s=document.createElement('style');s.id='dgMob';s.textContent=CSS;(document.head||document.documentElement).appendChild(s);}
     var side=document.getElementById('rrSide');
     if(side&&phone()&&!side.getAttribute('data-dgmob')){side.setAttribute('data-dgmob','1');if(!window.__dgMobTouched)side.classList.add('chatclosed');}
+    barBreak();
   }
+  function cardBox(){
+    var b=document.getElementById('rcBox');
+    if(!b||b.hidden)return null;
+    return document.getElementById('rcMsgBox');
+  }
+  function focusBox(tries){
+    var box=cardBox();
+    if(box){
+      try{box.scrollIntoView({block:'nearest'});}catch(e){}
+      var ta=box.querySelector('textarea');
+      if(ta){try{ta.focus({preventScroll:true});}catch(e2){ta.focus();}}
+      return true;
+    }
+    if(tries>0)setTimeout(function(){focusBox(tries-1);},120);
+    return false;
+  }
+  function isCardMsgBtn(t){
+    if(!t||!t.closest)return false;
+    var btn=t.closest('button');
+    if(!btn||!btn.closest('#rcBox'))return false;
+    var txt=(btn.textContent||'').replace(/\s+/g,' ').trim();
+    return /^\u0631\u0633\u0627\u0644\u0629/.test(txt);
+  }
+  document.addEventListener('click',function(e){
+    if(!isCardMsgBtn(e.target))return;
+    e.preventDefault();
+    e.stopPropagation();
+    try{if(e.stopImmediatePropagation)e.stopImmediatePropagation();}catch(x){}
+    focusBox(20);
+  },true);
   document.addEventListener('click',function(e){var t=e.target;while(t&&t!==document){if(t.classList&&t.classList.contains('rrbtn')){window.__dgMobTouched=1;break;}t=t.parentNode;}},true);
   setInterval(ensure,700);
   ensure();
