@@ -7691,37 +7691,47 @@
     } catch (e) { got = null; }
     state.session = (got && got !== 'TIMEOUT' && got.data && got.data.session) || null;
     window.__dbg.push('race:' + (got === 'TIMEOUT' ? 'T' : (got ? 'ok' : 'null')));
-    if (!state.session) {
-      /* the client can stall reading a stored session whose token has expired, so refresh the token ourselves
-         and hand the client a fresh session instead of waiting on it forever */
-      try {
-        var rawS = null;
-        try { rawS = localStorage.getItem('sb-eovyffjaeckqjcgiraks-auth-token'); } catch (e0) {}
-        var jsS = rawS ? JSON.parse(rawS) : null;
-        if (jsS && jsS.refresh_token) {
-          window.__dbg.push('fetch0');
-          var resp = await fetch(SUPABASE_URL + '/auth/v1/token?grant_type=refresh_token', {
-            method: 'POST',
-            headers: { apikey: SUPABASE_KEY, 'Content-Type': 'application/json' },
-            body: JSON.stringify({ refresh_token: jsS.refresh_token })
-          });
-          window.__dbg.push('fetch:' + (resp ? resp.status : 'none'));
-          var fresh = resp.ok ? await resp.json() : null;
-          if (fresh && fresh.access_token) {
+    if (!state.session && got === 'TIMEOUT') {
+      /* never block the page on a stalled session read: restore in the background, then repaint and open the room */
+      setTimeout(function () {
+        (async function () {
+          try {
+            var rawS = null;
+            try { rawS = localStorage.getItem('sb-eovyffjaeckqjcgiraks-auth-token'); } catch (e0) {}
+            var jsS = rawS ? JSON.parse(rawS) : null;
+            if (!jsS || !jsS.refresh_token) { window.__dbg.push('bg:notoken'); return; }
+            window.__dbg.push('bg:start');
+            var ctrl = null;
+            try { ctrl = new AbortController(); } catch (eC) { ctrl = null; }
+            var to = setTimeout(function () { try { if (ctrl) ctrl.abort(); } catch (eA) {} }, 4000);
+            var resp = null;
             try {
-              sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
-                auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, flowType: 'pkce' }
+              resp = await fetch(SUPABASE_URL + '/auth/v1/token?grant_type=refresh_token', {
+                method: 'POST',
+                headers: { apikey: SUPABASE_KEY, 'Content-Type': 'application/json' },
+                body: JSON.stringify({ refresh_token: jsS.refresh_token }),
+                signal: ctrl ? ctrl.signal : undefined
               });
-              var st = await Promise.race([
-                sb.auth.setSession({ access_token: fresh.access_token, refresh_token: fresh.refresh_token }),
-                new Promise(function (r) { setTimeout(function () { r(null); }, 3000); })
-              ]);
-              state.session = (st && st.data && st.data.session) || null;
-              window.__dbg.push('set:' + (state.session ? 'y' : 'n'));
-            } catch (eS) { state.session = null; window.__dbg.push('setErr'); }
-          }
-        }
-      } catch (eR) { state.session = null; }
+            } catch (eF) { resp = null; }
+            clearTimeout(to);
+            window.__dbg.push('bg:resp' + (resp ? resp.status : 'none'));
+            if (!resp || !resp.ok) return;
+            var fresh = await resp.json();
+            if (!fresh || !fresh.access_token) return;
+            sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
+              auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, flowType: 'pkce' }
+            });
+            var st = await sb.auth.setSession({ access_token: fresh.access_token, refresh_token: fresh.refresh_token });
+            state.session = (st && st.data && st.data.session) || null;
+            window.__dbg.push('bg:set' + (state.session ? 'y' : 'n'));
+            if (!state.session) return;
+            await loadMe();
+            paint();
+            onRoute();
+            if (ROOM.view === 'room' && ROOM.open) setTimeout(function () { rrRolesNow(ROOM.open); }, 300);
+          } catch (eB) { window.__dbg.push('bg:err'); }
+        })();
+      }, 0);
     }
     window.__dbg.push('rec:' + (state.session ? 'y' : 'n'));
     await loadMe();
