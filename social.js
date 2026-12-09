@@ -8129,6 +8129,7 @@
     var url = location.origin + location.pathname + '#/room/' + id;
     var w = null;
     try { w = window.open(url, '_blank'); } catch (e) { w = null; }
-    if (!w) location.href = url;
+    if (!w) { location.href = url; }
+    else { try { if (ev.stopImmediatePropagation) ev.stopImmediatePropagation(); } catch (e2) {} }
   }, true);
 })();
