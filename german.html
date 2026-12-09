@@ -129,7 +129,8 @@
   .ghead h3{margin:0; font-size:1rem; font-weight:800}
   .ghead .tag{font-size:.76rem; color:var(--dim); direction:ltr}
   .wcard{padding:13px 14px; margin-bottom:10px; direction:ltr; text-align:left; cursor:pointer; display:block;
-    border-radius:18px; border:1px solid var(--stroke); background:var(--glass); backdrop-filter:blur(10px); transition:transform .08s ease, border-color .2s ease}
+    border-radius:18px; border:1px solid var(--stroke); background:var(--glass); backdrop-filter:blur(10px); transition:transform .08s ease, border-color .2s ease;
+    content-visibility:auto; contain-intrinsic-size:auto 88px}
   .wcard:active{transform:scale(.994)}
   .wcard.speaking{border-color:rgba(255,106,26,.6); box-shadow:0 0 0 3px rgba(255,106,26,.14)}
   .wtop{display:flex; align-items:center; gap:10px}
@@ -1650,7 +1651,7 @@ window.__DQ = { newQuestion, answer, pool, store: () => store, speak };
 </script>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script>window.DG_BUILD = '2512083095';document.write('<scr' + 'ipt src="social.js?v=' + (window.DG_BUILD==='__BUILD__'?Date.now():window.DG_BUILD) + '"><\/scr' + 'ipt>');</script>
+<script>window.DG_BUILD = '2512083105';document.write('<scr' + 'ipt src="social.js?v=' + (window.DG_BUILD==='__BUILD__'?Date.now():window.DG_BUILD) + '"><\/scr' + 'ipt>');</script>
 <style id="dgMotion">
 :root{--dg-t1:130ms;--dg-t2:220ms;--dg-ease:cubic-bezier(.2,.7,.3,1)}
 button,a,.btn,.chip,.tab,.prow,.card,.glass,.tile,.wcard,.gtopic,.rrtile,.spk,.fab,input,select,textarea,[role="button"]{transition:background-color var(--dg-t1) var(--dg-ease),color var(--dg-t1) var(--dg-ease),border-color var(--dg-t1) var(--dg-ease),box-shadow var(--dg-t1) var(--dg-ease),opacity var(--dg-t1) var(--dg-ease),transform var(--dg-t1) var(--dg-ease),filter var(--dg-t1) var(--dg-ease)}
