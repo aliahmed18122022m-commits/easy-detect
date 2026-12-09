@@ -3247,7 +3247,7 @@
     }
     try { roomPageRender(); } catch (e) {}
     try { roomsRender(); } catch (e) {}
-    try { rrInfoRender(rrPresenceIds()); } catch (e) {}
+    try { rrInfoRender(RR.lastIds || rrPresenceIds()); } catch (e) {}
   }
 
   async function rrRefreshRoom(rid) {
@@ -4255,6 +4255,7 @@
     RCP.uid = null;
   }
   function rrInfoRender(ids) {
+    ids = rrUniqIds(ids || []);
     var box = document.getElementById('rrInfo');
     if (!box) return;
     if (RS.open) { rrRoomSettings(); return; }
@@ -4855,18 +4856,46 @@
         if (status === 'SUBSCRIBED') {
           RR.presOk = true;
           try { ch.track({ user_id: uid, at: Date.now() }); } catch (e) {}
+          try {
+            if (RR.heart) clearInterval(RR.heart);
+            RR.heart = setInterval(function () {
+              try { if (RR.pres === ch) ch.track({ user_id: uid, at: Date.now() }); } catch (e) {}
+            }, 20000);
+          } catch (e) {}
           roomPageRender();
         }
       });
   }
   function roomPresenceStop() {
     var ch = RR.pres;
-    RR.pres = null; RR.presIds = {}; RR.presOk = false;
+    RR.pres = null; RR.presIds = {}; RR.presOk = false; RR.lastIds = [];
+    try { if (RR.heart) { clearInterval(RR.heart); RR.heart = null; } } catch (e) {}
     if (!ch) return;
     try { ch.untrack(); } catch (e) {}
     try { sb.removeChannel(ch); } catch (e) {}
   }
-  function rrPresenceIds() { return Object.keys(RR.presIds || {}); }
+  function rrUniqIds(arr) {
+    var out = [], seen = {};
+    (arr || []).forEach(function (x) { if (x && !seen[x]) { seen[x] = 1; out.push(x); } });
+    return out;
+  }
+  function rrPresenceIds() {
+    var st = RR.presIds || {}, now = Date.now(), out = [];
+    Object.keys(st).forEach(function (k) {
+      var metas = st[k];
+      var live = false;
+      if (metas && metas.length) {
+        for (var i = 0; i < metas.length; i++) {
+          var m = metas[i] || {};
+          var uid = m.user_id || k;
+          var at = Number(m.at || 0);
+          if (!at || (now - at) < 70000) { live = true; if (uid && out.indexOf(uid) < 0) out.push(uid); }
+        }
+      }
+      if (!live && out.indexOf(k) < 0 && !metas) out.push(k);
+    });
+    return rrUniqIds(out);
+  }
 
   function rrShowFull(isMeActive, active, isScreen) {
     if (!active) return false;
@@ -4937,8 +4966,10 @@
       rrPresenceIds().forEach(function (k) { if (ids.indexOf(k) < 0) ids.push(k); });
     }
     if (!voice && room && ROOM.members[room.id]) {
-      ids = ROOM.members[room.id].map(function (m) { return m.user_id; });
+      ids = rrUniqIds(ROOM.members[room.id].map(function (m) { return m.user_id; }));
     }
+    ids = rrUniqIds(ids);
+    try { RR.lastIds = ids.slice(); } catch (e) {}
     try { rrHydrate(ids); } catch (e) {}
     var active = null;
     for (var k = 0; k < ids.length; k++) if (V.speak[ids[k]]) { active = ids[k]; break; }
@@ -5128,7 +5159,7 @@
       }
     }
 
-    rrInfoRender(ids);
+    rrInfoRender(RR.lastIds || ids);
 
     var cm = document.getElementById('rrChatMsgs');
     if (cm) {
@@ -5369,7 +5400,7 @@
         .on('postgres_changes', { event: '*', schema: 'public', table: 'room_members', filter: 'room_id=eq.' + id }, function () {
           rrLoadRoles(id).then(function () {
             try { roomPageRender(); } catch (e) {}
-            try { rrInfoRender(rrPresenceIds()); } catch (e) {}
+            try { rrInfoRender(RR.lastIds || rrPresenceIds()); } catch (e) {}
           });
           rrRefreshRoom(id);
         })
