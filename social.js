@@ -7690,6 +7690,7 @@
       got = await Promise.race([sb.auth.getSession(), new Promise(function (r) { setTimeout(function () { r('TIMEOUT'); }, 2500); })]);
     } catch (e) { got = null; }
     state.session = (got && got !== 'TIMEOUT' && got.data && got.data.session) || null;
+    window.__dbg.push('race:' + (got === 'TIMEOUT' ? 'T' : (got ? 'ok' : 'null')));
     if (!state.session) {
       /* the client can stall reading a stored session whose token has expired, so refresh the token ourselves
          and hand the client a fresh session instead of waiting on it forever */
@@ -7698,11 +7699,13 @@
         try { rawS = localStorage.getItem('sb-eovyffjaeckqjcgiraks-auth-token'); } catch (e0) {}
         var jsS = rawS ? JSON.parse(rawS) : null;
         if (jsS && jsS.refresh_token) {
+          window.__dbg.push('fetch0');
           var resp = await fetch(SUPABASE_URL + '/auth/v1/token?grant_type=refresh_token', {
             method: 'POST',
             headers: { apikey: SUPABASE_KEY, 'Content-Type': 'application/json' },
             body: JSON.stringify({ refresh_token: jsS.refresh_token })
           });
+          window.__dbg.push('fetch:' + (resp ? resp.status : 'none'));
           var fresh = resp.ok ? await resp.json() : null;
           if (fresh && fresh.access_token) {
             try {
@@ -7714,7 +7717,8 @@
                 new Promise(function (r) { setTimeout(function () { r(null); }, 3000); })
               ]);
               state.session = (st && st.data && st.data.session) || null;
-            } catch (eS) { state.session = null; }
+              window.__dbg.push('set:' + (state.session ? 'y' : 'n'));
+            } catch (eS) { state.session = null; window.__dbg.push('setErr'); }
           }
         }
       } catch (eR) { state.session = null; }
