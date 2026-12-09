@@ -4863,7 +4863,12 @@
             }, 10000);
             if (RR.tick) clearInterval(RR.tick);
             RR.tick = setInterval(function () {
-              try { if (ROOM.view === 'room' && ROOM.open) roomPageRender(); } catch (e) {}
+              try {
+                if (ROOM.view === 'room' && ROOM.open) {
+                  try { RR.presIds = ch.presenceState() || RR.presIds; } catch (eS) {}
+                  roomPageRender();
+                }
+              } catch (e) {}
             }, 12000);
           } catch (e) {}
           roomPageRender();
@@ -4894,7 +4899,7 @@
           var m = metas[i] || {};
           var uid = m.user_id || k;
           var at = Number(m.at || 0);
-          if (!at || (now - at) < 35000) { live = true; if (uid && out.indexOf(uid) < 0) out.push(uid); }
+          if (!at || (now - at) < 180000) { live = true; if (uid && out.indexOf(uid) < 0) out.push(uid); }
         }
       }
       if (!live && out.indexOf(k) < 0 && !metas) out.push(k);
