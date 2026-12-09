@@ -8153,6 +8153,11 @@
       side.appendChild(box2);
     }
   }
+  function dgSb() {
+    if (window.__dgSb) return window.__dgSb;
+    window.__dgSb = window.supabase.createClient('https://eovyffjaeckqjcgiraks.supabase.co', 'sb_publishable_5CVQ5s80wC-1vA7YxIswaQ_9HgswYFF', { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false, flowType: 'pkce' } });
+    return window.__dgSb;
+  }
   function profileBox() {
     var box = document.getElementById('rcBox');
     if (!box || document.getElementById('rcMsgBox')) return;
@@ -8172,7 +8177,7 @@
         if (send.disabled) { send.disabled = false; note.textContent = 'السيرفر ماردّش — جرّب تاني'; note.style.color = '#ff8a7a'; }
       }, 12000);
       try {
-        var res = await sb.from('direct_messages').insert({ sender_id: me(), recipient_id: uid, body: body });
+        var res = await dgSb().from('direct_messages').insert({ sender_id: me(), recipient_id: uid, body: body });
         clearTimeout(guard);
         if (res && res.error) {
           var msg = String(res.error.message || '');
