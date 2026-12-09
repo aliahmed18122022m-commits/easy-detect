@@ -4960,13 +4960,13 @@
     var ids = [];
     if (me) ids.push(me);
     (V.peers || []).forEach(function (p) { if (p.user_id !== me && ids.indexOf(p.user_id) < 0) ids.push(p.user_id); });
-    if (voice && RR.presOk) {
+    var presNow = rrPresenceIds();
+    if (RR.presOk && presNow.length) {
       ids = [];
       if (me) ids.push(me);
-      rrPresenceIds().forEach(function (k) { if (ids.indexOf(k) < 0) ids.push(k); });
-    }
-    if (!voice && room && ROOM.members[room.id]) {
-      ids = rrUniqIds(ROOM.members[room.id].map(function (m) { return m.user_id; }));
+      presNow.forEach(function (k) { if (ids.indexOf(k) < 0) ids.push(k); });
+    } else if (!voice && room && ROOM.members[room.id]) {
+      ids = ROOM.members[room.id].map(function (m) { return m.user_id; });
     }
     ids = rrUniqIds(ids);
     try { RR.lastIds = ids.slice(); } catch (e) {}
