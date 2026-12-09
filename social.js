@@ -8168,12 +8168,29 @@
       var body = (ta.value || '').trim();
       if (!body || send.disabled) return;
       send.disabled = true;
-      var res = await sb.from('direct_messages').insert({ sender_id: me(), recipient_id: uid, body: body });
-      send.disabled = false;
-      if (res.error) { note.textContent = 'مش قادر أبعت: ' + res.error.message; note.style.color = '#ff8a7a'; return; }
-      ta.value = '';
-      note.textContent = 'اتبعت ✓'; note.style.color = '#3ddc84';
-      setTimeout(function () { note.textContent = ''; }, 2500);
+      var guard = setTimeout(function () {
+        if (send.disabled) { send.disabled = false; note.textContent = 'السيرفر ماردّش — جرّب تاني'; note.style.color = '#ff8a7a'; }
+      }, 12000);
+      try {
+        var res = await sb.from('direct_messages').insert({ sender_id: me(), recipient_id: uid, body: body });
+        clearTimeout(guard);
+        if (res && res.error) {
+          var msg = String(res.error.message || '');
+          note.textContent = /row-level security|42501/i.test(msg) ? 'مش قادر أبعت: لازم تكونوا أصحاب الأول — ابعت طلب صداقة' : 'مش قادر أبعت: ' + msg;
+          note.style.color = '#ff8a7a';
+        } else {
+          ta.value = '';
+          note.textContent = 'اتبعت ✓';
+          note.style.color = '#3ddc84';
+          setTimeout(function () { note.textContent = ''; }, 2500);
+        }
+      } catch (e) {
+        clearTimeout(guard);
+        note.textContent = 'مش قادر أبعت: ' + ((e && e.message) || 'خطأ');
+        note.style.color = '#ff8a7a';
+      } finally {
+        send.disabled = false;
+      }
     });
     var note = document.createElement('div'); note.id = 'rcMsgNote';
     wrap.appendChild(ta); wrap.appendChild(send);
