@@ -1,6 +1,9 @@
 /* ============ community / auth layer (stage 1) ============ */
 (function () {
   'use strict';
+  window.__dbg = [];
+  window.addEventListener('error', function (eE) { try { window.__dbg.push('ERR:' + String(eE.message || '').slice(0, 120) + '@' + (eE.lineno || 0)); } catch (x) {} });
+  window.addEventListener('unhandledrejection', function (eP) { try { window.__dbg.push('REJ:' + String((eP.reason && eP.reason.message) || eP.reason || '').slice(0, 120)); } catch (x) {} });
   var SUPABASE_URL = 'https://eovyffjaeckqjcgiraks.supabase.co';
   var SUPABASE_KEY = 'sb_publishable_5CVQ5s80wC-1vA7YxIswaQ_9HgswYFF';
 
@@ -7681,10 +7684,12 @@
     sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
       auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, flowType: 'pkce' }
     });
+    window.__dbg.push('client');
     try {
       var got = await sb.auth.getSession();
       state.session = (got.data && got.data.session) || null;
     } catch (e) { state.session = null; }
+    window.__dbg.push('gs:' + (state.session ? 'y' : 'n'));
     if (!state.session) {
       /* recovery: supabase-js can report an empty session while it is still reading storage, so retry with backoff,
          then refresh from the stored refresh token ourselves and hand the new session back to the client */
@@ -7727,8 +7732,11 @@
         } catch (eR) { state.session = null; }
       }
     }
+    window.__dbg.push('rec:' + (state.session ? 'y' : 'n'));
     await loadMe();
+    window.__dbg.push('me:' + (state.me ? 'y' : 'n'));
     paint();
+    window.__dbg.push('paint2');
     try { admBoot(); } catch (e) {}
     try { socialBoot(); } catch (e) {}
     if (returningFromOauth()) {
