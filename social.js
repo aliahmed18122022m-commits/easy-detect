@@ -1,9 +1,6 @@
 /* ============ community / auth layer (stage 1) ============ */
 (function () {
   'use strict';
-  window.__dbg = [];
-  window.addEventListener('error', function (eE) { try { window.__dbg.push('ERR:' + String(eE.message || '').slice(0, 120) + '@' + (eE.lineno || 0)); } catch (x) {} });
-  window.addEventListener('unhandledrejection', function (eP) { try { window.__dbg.push('REJ:' + String((eP.reason && eP.reason.message) || eP.reason || '').slice(0, 120)); } catch (x) {} });
   var SUPABASE_URL = 'https://eovyffjaeckqjcgiraks.supabase.co';
   var SUPABASE_KEY = 'sb_publishable_5CVQ5s80wC-1vA7YxIswaQ_9HgswYFF';
 
@@ -7684,13 +7681,11 @@
     sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
       auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, flowType: 'pkce' }
     });
-    window.__dbg.push('client');
     var got = null;
     try {
       got = await Promise.race([sb.auth.getSession(), new Promise(function (r) { setTimeout(function () { r('TIMEOUT'); }, 2500); })]);
     } catch (e) { got = null; }
     state.session = (got && got !== 'TIMEOUT' && got.data && got.data.session) || null;
-    window.__dbg.push('race:' + (got === 'TIMEOUT' ? 'T' : (got ? 'ok' : 'null')));
     if (!state.session && got === 'TIMEOUT') {
       /* never block the page on a stalled session read: restore in the background, then repaint and open the room */
       setTimeout(function () {
@@ -7699,8 +7694,7 @@
             var rawS = null;
             try { rawS = localStorage.getItem('sb-eovyffjaeckqjcgiraks-auth-token'); } catch (e0) {}
             var jsS = rawS ? JSON.parse(rawS) : null;
-            if (!jsS || !jsS.refresh_token) { window.__dbg.push('bg:notoken'); return; }
-            window.__dbg.push('bg:start');
+            if (!jsS || !jsS.refresh_token) {  return; }
             var ctrl = null;
             try { ctrl = new AbortController(); } catch (eC) { ctrl = null; }
             var to = setTimeout(function () { try { if (ctrl) ctrl.abort(); } catch (eA) {} }, 4000);
@@ -7714,7 +7708,6 @@
               });
             } catch (eF) { resp = null; }
             clearTimeout(to);
-            window.__dbg.push('bg:resp' + (resp ? resp.status : 'none'));
             if (!resp || !resp.ok) return;
             var fresh = await resp.json();
             if (!fresh || !fresh.access_token) return;
@@ -7723,21 +7716,17 @@
             });
             var st = await sb.auth.setSession({ access_token: fresh.access_token, refresh_token: fresh.refresh_token });
             state.session = (st && st.data && st.data.session) || null;
-            window.__dbg.push('bg:set' + (state.session ? 'y' : 'n'));
             if (!state.session) return;
             await loadMe();
             paint();
             onRoute();
             if (ROOM.view === 'room' && ROOM.open) setTimeout(function () { rrRolesNow(ROOM.open); }, 300);
-          } catch (eB) { window.__dbg.push('bg:err'); }
+          } catch (eB) {  }
         })();
       }, 0);
     }
-    window.__dbg.push('rec:' + (state.session ? 'y' : 'n'));
     await loadMe();
-    window.__dbg.push('me:' + (state.me ? 'y' : 'n'));
     paint();
-    window.__dbg.push('paint2');
     try { admBoot(); } catch (e) {}
     try { socialBoot(); } catch (e) {}
     if (returningFromOauth()) {
@@ -8230,4 +8219,36 @@
     }
   }
   setInterval(function () { try { wire(); } catch (e) {} }, 1500);
+})();
+
+/* ---- room deep-link re-route guard: a room address must not sit on home ---- */
+(function () {
+  'use strict';
+  var KEY = 'sb-eovyffjaeckqjcgiraks-auth-token';
+  var tries = 0;
+  function roomShown() {
+    var s = document.querySelector('.rrside');
+    if (s && s.clientWidth > 0) return true;
+    if (document.querySelector('#rrMain')) return true;
+    return false;
+  }
+  function tick() {
+    if (!/#\/room\/\d+/.test(location.hash || '')) return;
+    if (roomShown()) return;
+    if (tries++ > 4) return;
+    var raw = null;
+    try { raw = localStorage.getItem(KEY); } catch (e) { return; }
+    if (!raw) return;
+    var tok = null;
+    try { tok = JSON.parse(raw); } catch (e) { return; }
+    if (!tok || !tok.access_token) return;
+    var fresh = !!(tok.expires_at && tok.expires_at * 1000 > Date.now() + 10000);
+    if (!fresh) { setTimeout(tick, 1200); return; }
+    var done = null;
+    try { done = sessionStorage.getItem('dgRoomReroute'); } catch (e) {}
+    if (done) return;
+    try { sessionStorage.setItem('dgRoomReroute', '1'); } catch (e) {}
+    location.reload();
+  }
+  setTimeout(tick, 2000);
 })();
