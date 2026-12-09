@@ -8133,3 +8133,75 @@
     else { try { if (ev.stopImmediatePropagation) ev.stopImmediatePropagation(); } catch (e2) {} }
   }, true);
 })();
+
+/* ---- admin: delete any room (server-side RPC admin_delete_room checks is_site_admin or owner) ---- */
+(function () {
+  var SB_URL = 'https://eovyffjaeckqjcgiraks.supabase.co';
+  var SB_KEY = 'sb_publishable_5CVQ5s80wC-1vA7YxIswaQ_9HgswYFF';
+  var armed = {};
+  function token() {
+    try {
+      var raw = localStorage.getItem('sb-eovyffjaeckqjcgiraks-auth-token');
+      return raw ? (JSON.parse(raw).access_token || null) : null;
+    } catch (e) { return null; }
+  }
+  function client() {
+    var tok = token();
+    var opts = { auth: { persistSession: false, autoRefreshToken: false } };
+    if (tok) opts.global = { headers: { Authorization: 'Bearer ' + tok } };
+    return window.supabase.createClient(SB_URL, SB_KEY, opts);
+  }
+  function isAdmin() {
+    var n = document.getElementById('navAdmin');
+    return !!(n && !n.hidden && getComputedStyle(n).display !== 'none');
+  }
+  function wire() {
+    if (!isAdmin()) return;
+    var cards = document.querySelectorAll('.rcard');
+    for (var i = 0; i < cards.length; i++) {
+      (function (c) {
+        if (c.querySelector('.rcAdmDel')) return;
+        var id = c.getAttribute('data-room');
+        if (!id) return;
+        if (getComputedStyle(c).position === 'static') c.style.position = 'relative';
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'rcAdmDel';
+        b.setAttribute('data-rid', id);
+        b.title = 'حذف الغرفة';
+        b.textContent = '\uD83D\uDDD1';
+        b.style.cssText = 'position:absolute;top:8px;inset-inline-start:8px;z-index:5;min-width:30px;height:30px;padding:0 6px;border-radius:9px;border:1px solid rgba(255,255,255,.18);background:rgba(0,0,0,.45);color:#ffb083;font-size:14px;line-height:1;cursor:pointer';
+        b.addEventListener('click', function (ev) {
+          ev.preventDefault();
+          ev.stopPropagation();
+          if (ev.stopImmediatePropagation) ev.stopImmediatePropagation();
+          var rid = b.getAttribute('data-rid');
+          if (!armed[rid]) {
+            armed[rid] = 1;
+            b.textContent = 'تأكيد';
+            setTimeout(function () { armed[rid] = 0; if (b.isConnected) b.textContent = '\uD83D\uDDD1'; }, 3000);
+            return;
+          }
+          b.disabled = true;
+          b.textContent = '…';
+          var cl = client();
+          cl.rpc('admin_delete_room', { p_room: rid }).then(function (r) {
+            if (r && r.error) {
+              b.disabled = false;
+              b.textContent = 'خطأ';
+              setTimeout(function () { if (b.isConnected) b.textContent = '\uD83D\uDDD1'; }, 2500);
+              return;
+            }
+            var card = b.closest('.rcard');
+            if (card && card.parentNode) card.parentNode.removeChild(card);
+          }).catch(function () {
+            b.disabled = false;
+            b.textContent = 'خطأ';
+          });
+        }, true);
+        c.appendChild(b);
+      })(cards[i]);
+    }
+  }
+  setInterval(function () { try { wire(); } catch (e) {} }, 1500);
+})();
