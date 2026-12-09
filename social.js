@@ -7738,6 +7738,8 @@
     if (ROOM.view === 'room' && ROOM.open) setTimeout(function () { rrRolesNow(ROOM.open); }, 400);
 
     sb.auth.onAuthStateChange(async function (evt, s) {
+      /* the client emits an initial event with a null session while it is still settling; that must not wipe a session we already restored */
+      if (!s && state.session && (evt === 'INITIAL_SESSION' || evt === 'TOKEN_REFRESHED' || evt === 'USER_UPDATED')) { return; }
       state.session = s || null;
       if (!state.session) { state.me = null; }
       else { await loadMe(); }
