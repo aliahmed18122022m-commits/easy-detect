@@ -7739,7 +7739,11 @@
 
     sb.auth.onAuthStateChange(async function (evt, s) {
       /* the client emits an initial event with a null session while it is still settling; that must not wipe a session we already restored */
-      if (!s && state.session && (evt === 'INITIAL_SESSION' || evt === 'TOKEN_REFRESHED' || evt === 'USER_UPDATED')) { return; }
+      if (!s && state.session) {
+        var storedKeep = null;
+        try { storedKeep = localStorage.getItem('sb-eovyffjaeckqjcgiraks-auth-token'); } catch (eK) {}
+        if (storedKeep) { return; }
+      }
       state.session = s || null;
       if (!state.session) { state.me = null; }
       else { await loadMe(); }
