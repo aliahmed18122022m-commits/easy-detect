@@ -7685,52 +7685,39 @@
       auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, flowType: 'pkce' }
     });
     window.__dbg.push('client');
+    var got = null;
     try {
-      var got = await sb.auth.getSession();
-      state.session = (got.data && got.data.session) || null;
-    } catch (e) { state.session = null; }
-    window.__dbg.push('gs:' + (state.session ? 'y' : 'n'));
+      got = await Promise.race([sb.auth.getSession(), new Promise(function (r) { setTimeout(function () { r('TIMEOUT'); }, 2500); })]);
+    } catch (e) { got = null; }
+    state.session = (got && got !== 'TIMEOUT' && got.data && got.data.session) || null;
     if (!state.session) {
-      /* recovery: supabase-js can report an empty session while it is still reading storage, so retry with backoff,
-         then refresh from the stored refresh token ourselves and hand the new session back to the client */
-      var tries = [250, 800, 1800];
-      for (var ti = 0; ti < tries.length && !state.session; ti++) {
-        await new Promise(function (r) { setTimeout(r, tries[ti]); });
-        try { var gt = await sb.auth.getSession(); state.session = (gt.data && gt.data.session) || null; } catch (et) { state.session = null; }
-      }
-      if (!state.session) {
-        try {
-          var rawS = null;
-          try { rawS = localStorage.getItem('sb-eovyffjaeckqjcgiraks-auth-token'); } catch (e0) {}
-          if (!rawS) {
+      /* the client can stall reading a stored session whose token has expired, so refresh the token ourselves
+         and hand the client a fresh session instead of waiting on it forever */
+      try {
+        var rawS = null;
+        try { rawS = localStorage.getItem('sb-eovyffjaeckqjcgiraks-auth-token'); } catch (e0) {}
+        var jsS = rawS ? JSON.parse(rawS) : null;
+        if (jsS && jsS.refresh_token) {
+          var resp = await fetch(SUPABASE_URL + '/auth/v1/token?grant_type=refresh_token', {
+            method: 'POST',
+            headers: { apikey: SUPABASE_KEY, 'Content-Type': 'application/json' },
+            body: JSON.stringify({ refresh_token: jsS.refresh_token })
+          });
+          var fresh = resp.ok ? await resp.json() : null;
+          if (fresh && fresh.access_token) {
             try {
-              for (var ki = 0; ki < localStorage.length; ki++) {
-                var kk = localStorage.key(ki);
-                if (kk && /-auth-token$/.test(kk)) { rawS = localStorage.getItem(kk); break; }
-              }
-            } catch (e1) {}
+              sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
+                auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, flowType: 'pkce' }
+              });
+              var st = await Promise.race([
+                sb.auth.setSession({ access_token: fresh.access_token, refresh_token: fresh.refresh_token }),
+                new Promise(function (r) { setTimeout(function () { r(null); }, 3000); })
+              ]);
+              state.session = (st && st.data && st.data.session) || null;
+            } catch (eS) { state.session = null; }
           }
-          var jsS = rawS ? JSON.parse(rawS) : null;
-          if (jsS && jsS.refresh_token) {
-            var resp = await fetch(SUPABASE_URL + '/auth/v1/token?grant_type=refresh_token', {
-              method: 'POST',
-              headers: { apikey: SUPABASE_KEY, 'Content-Type': 'application/json' },
-              body: JSON.stringify({ refresh_token: jsS.refresh_token })
-            });
-            var fresh = resp.ok ? await resp.json() : null;
-            if (fresh && fresh.access_token) {
-              var setr = await sb.auth.setSession({ access_token: fresh.access_token, refresh_token: fresh.refresh_token });
-              state.session = (setr && setr.data && setr.data.session) || null;
-              if (!state.session) {
-                try {
-                  var rawNew = JSON.parse(localStorage.getItem('sb-eovyffjaeckqjcgiraks-auth-token') || 'null');
-                  if (rawNew && rawNew.access_token) state.session = rawNew;
-                } catch (e5) {}
-              }
-            }
-          }
-        } catch (eR) { state.session = null; }
-      }
+        }
+      } catch (eR) { state.session = null; }
     }
     window.__dbg.push('rec:' + (state.session ? 'y' : 'n'));
     await loadMe();
