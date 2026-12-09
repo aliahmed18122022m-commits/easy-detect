@@ -5514,6 +5514,13 @@
     }
     var id = Number(r.split('/')[1]);
     if (!id) { location.hash = '#/home'; return; }
+    if (!state.session) {
+      var storedTok = null;
+      try { storedTok = localStorage.getItem('sb-eovyffjaeckqjcgiraks-auth-token'); } catch (eTok) {}
+      var rrTries = window.__rrWait || 0;
+      if (storedTok && rrTries < 60) { window.__rrWait = rrTries + 1; setTimeout(function () { roomRoute(); }, 200); return; }
+    }
+    window.__rrWait = 0;
     if (ROOM.view === 'room' && ROOM.open === id) { roomPageRender(); return; }
     roomPageEnter(id);
   }
@@ -7776,6 +7783,7 @@
             await loadMe();
             paint();
             onRoute();
+            try { roomRoute(); } catch (eRR) {}
             if (ROOM.view === 'room' && ROOM.open) setTimeout(function () { rrRolesNow(ROOM.open); }, 300);
           } catch (eB) {  }
         })();
@@ -7807,6 +7815,7 @@
         try { history.replaceState(null, '', location.pathname + '#/community'); } catch (e) {}
       }
       onRoute();
+      if (state.session) { try { roomRoute(); } catch (eRR2) {} }
       if (state.session && ROOM.view === 'room' && ROOM.open) setTimeout(function () { rrRolesNow(ROOM.open); }, 400);
     });
   }
@@ -7996,10 +8005,16 @@
 /* ---- friends view + profile message box (self-contained, appended) ---- */
 (function () {
   var TAB = 'online', Q = '';
-  function me() {
-    try { if (state.session && state.session.user && state.session.user.id) return state.session.user.id; } catch (e) {}
-    try { if (typeof SOC !== 'undefined' && SOC && SOC.me) return SOC.me.id || SOC.me.user_id || null; } catch (e) {}
-    return null;
+  var MYID = null;
+  function me() { return MYID; }
+  async function ensureMe() {
+    if (MYID) return MYID;
+    try {
+      var ss = await dgSb().auth.getSession();
+      var se = ss && ss.data && ss.data.session;
+      if (se && se.user && se.user.id) MYID = se.user.id;
+    } catch (e) {}
+    return MYID;
   }
   function person(u) {
     var arr = (typeof SOC !== 'undefined' && SOC && SOC.people) || [];
@@ -8009,7 +8024,18 @@
     return pr;
   }
   function tileFor(u) { return document.querySelector('.rrtile[data-user="' + u + '"]'); }
+  var NAMES = {};
+  async function loadNames(ids) {
+    var need = [];
+    (ids || []).forEach(function (u) { if (u && !NAMES[u]) need.push(u); });
+    if (!need.length) return;
+    try {
+      var r = await dgSb().from('profiles_public').select('id,display_name,avatar_url').in('id', need);
+      if (r && r.data) { r.data.forEach(function (p) { NAMES[p.id] = p; }); try { paint(); } catch (e) {} }
+    } catch (e) {}
+  }
   function nmOf(u) {
+    if (NAMES[u] && NAMES[u].display_name) return NAMES[u].display_name;
     var p = person(u);
     if (p && p.display_name) return p.display_name;
     if (u === me()) return displayName() || 'انت';
@@ -8024,6 +8050,7 @@
     return w.display_name || 'عضو';
   }
   function avOf(u) {
+    if (NAMES[u] && NAMES[u].avatar_url) return NAMES[u].avatar_url;
     var p = person(u);
     if (p && p.avatar_url) return p.avatar_url;
     var t = tileFor(u);
@@ -8065,13 +8092,34 @@
     for (var i = 0; i < t.length; i++) { var u = t[i].getAttribute('data-user'); if (u && out.indexOf(u) < 0) out.push(u); }
     return out;
   }
+  var FR = { accepted: {}, pendingIn: {}, pendingOut: {} };
+  var FRAT = 0;
+  async function loadFriends() {
+    var myId = await ensureMe();
+    if (!myId) return;
+    if (Date.now() - FRAT < 8000) return;
+    FRAT = Date.now();
+    try {
+      var r = await dgSb().from('friend_requests').select('id,requester_id,addressee_id,status').or('requester_id.eq.' + myId + ',addressee_id.eq.' + myId);
+      if (!r || r.error || !r.data) return;
+      var nx = { accepted: {}, pendingIn: {}, pendingOut: {} };
+      r.data.forEach(function (x) {
+        var other = x.requester_id === myId ? x.addressee_id : x.requester_id;
+        if (!other) return;
+        if (x.status === 'accepted') nx.accepted[other] = 1;
+        else if (x.status === 'pending') { if (x.addressee_id === myId) nx.pendingIn[other] = 1; else nx.pendingOut[other] = 1; }
+      });
+      FR = nx;
+      try { paint(); } catch (eP) {}
+    } catch (e) {}
+  }
   function idsFor(tab) {
     var out = [], k;
     if (tab === 'online') return online();
-    if (tab === 'all') { for (k in (SOC.friendRows || {})) out.push(k); return out; }
+    if (tab === 'all') { for (k in FR.accepted) out.push(k); return out; }
     if (tab === 'pending') {
-      for (k in (SOC.pendingIn || {})) out.push(k);
-      for (k in (SOC.pendingOut || {})) out.push(k);
+      for (k in FR.pendingIn) out.push(k);
+      for (k in FR.pendingOut) out.push(k);
       return out;
     }
     return out;
@@ -8082,6 +8130,7 @@
     var list = box.querySelector('.frlist');
     if (!list) return;
     var ids = idsFor(TAB);
+    try { loadNames(ids); } catch (eN) {}
     list.innerHTML = '';
     if (TAB === 'blocked') { list.appendChild(el2('div', 'frnote', 'الحظر مش متاح من جوه الغرفة.')); return; }
     var shown = 0;
@@ -8177,7 +8226,9 @@
         if (send.disabled) { send.disabled = false; note.textContent = 'السيرفر ماردّش — جرّب تاني'; note.style.color = '#ff8a7a'; }
       }, 12000);
       try {
-        var res = await dgSb().from('direct_messages').insert({ sender_id: me(), recipient_id: uid, body: body });
+        var myId = await ensureMe();
+        if (!myId) { note.textContent = '\u0645\u0634 \u0642\u0627\u062f\u0631 \u0623\u0628\u0639\u062a: \u0627\u062f\u062e\u0644 \u062a\u0627\u0646\u064a \u0627\u0644\u0623\u0648\u0644'; note.style.color = '#ff8a7a'; return; }
+        var res = await dgSb().from('direct_messages').insert({ sender_id: myId, recipient_id: uid, body: body });
         clearTimeout(guard);
         if (res && res.error) {
           var msg = String(res.error.message || '');
@@ -8201,7 +8252,33 @@
     wrap.appendChild(ta); wrap.appendChild(send);
     box.appendChild(wrap); box.appendChild(note);
   }
-  function tick() { try { css(); build(); profileBox(); } catch (e) {} }
+  var BADGEAT = 0;
+  async function badgePoll() {
+    var myId = await ensureMe();
+    if (!myId) return;
+    if (Date.now() - BADGEAT < 10000) return;
+    BADGEAT = Date.now();
+    try {
+      var r = await dgSb().from('direct_messages').select('id').eq('recipient_id', myId).is('read_at', null);
+      if (!r || r.error) return;
+      var n = (r.data || []).length;
+      var b = document.getElementById('fabBadge');
+      if (b) { b.hidden = n === 0; b.textContent = n > 99 ? '99+' : String(n); }
+      var t2 = document.getElementById('tabDMs');
+      if (t2) {
+        t2.textContent = '\u0627\u0644\u0631\u0633\u0627\u064a\u0644';
+        if (n > 0) { var sp = document.createElement('span'); sp.className = 'cnt'; sp.textContent = String(n); t2.appendChild(sp); }
+      }
+    } catch (e) {}
+  }
+  function tick() {
+    try { css(); build(); profileBox(); } catch (e) {}
+    try { badgePoll(); } catch (e2) {}
+    try {
+      var fb = document.getElementById('rrFriends');
+      if (fb && getComputedStyle(fb).display !== 'none') loadFriends();
+    } catch (e3) {}
+  }
   try { setInterval(tick, 1000); } catch (e) {}
 })();
 
