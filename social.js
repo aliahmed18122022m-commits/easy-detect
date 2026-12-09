@@ -7700,8 +7700,15 @@
         }
         var jsS = rawS ? JSON.parse(rawS) : null;
         if (jsS && jsS.refresh_token) {
-          var rr = await sb.auth.setSession({ access_token: jsS.access_token, refresh_token: jsS.refresh_token });
+          var rr = null;
+          try { rr = await sb.auth.refreshSession({ refresh_token: jsS.refresh_token }); } catch (eRF) { rr = null; }
           state.session = (rr && rr.data && rr.data.session) || null;
+          if (!state.session) {
+            try {
+              var rr2 = await sb.auth.setSession({ access_token: jsS.access_token, refresh_token: jsS.refresh_token });
+              state.session = (rr2 && rr2.data && rr2.data.session) || null;
+            } catch (eSS) { state.session = null; }
+          }
         }
       } catch (eR) { state.session = null; }
       if (!state.session) {
