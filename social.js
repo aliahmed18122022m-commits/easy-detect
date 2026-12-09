@@ -5685,7 +5685,7 @@
       '.rrside .rrchat .rrchatmsgs{flex:1 1 auto!important;min-height:0;max-height:none!important;overflow-y:auto}',
       '#rrStatus:empty{display:none!important}',
       '.rrside .rrchat .rrcompose{flex:0 0 auto!important;margin-top:auto!important;order:3!important}',
-      '.rrside{transition:transform 220ms cubic-bezier(.2,.7,.3,1),opacity 220ms cubic-bezier(.2,.7,.3,1)}',
+      '.rrside{transition:transform 220ms cubic-bezier(.2,.7,.3,1),opacity 220ms cubic-bezier(.2,.7,.3,1);will-change:transform,opacity;backface-visibility:hidden}',
       '.rrside.chatclosed{transform:translateX(-36px);opacity:0;pointer-events:none}',
       '@media (prefers-reduced-motion: reduce){.rrside{transition:none!important}}',
       '.rrside .rrchat .status{flex:0 0 auto!important;order:2!important}',
