@@ -1668,7 +1668,7 @@
             var meK = state.session && state.session.user.id;
             var uidK = (p && p.old && p.old.user_id) || (p && p.new && p.new.user_id);
             var ridK = (p && p.old && p.old.room_id) || (p && p.new && p.new.room_id);
-            if (meK && p && p.eventType === 'DELETE' && String(uidK) === String(meK) && String(ridK) === String(ROOM.open)) { rrKickedOut(); return; }
+            if (meK && p && p.eventType === 'DELETE' && String(uidK) === String(meK) && String(ridK) === String(ROOM.open)) { rrKickCheck(ridK); return; }
           } catch (e) {}
           if (ROOM.view === 'room') return;
           if (ROOM.liveT) clearTimeout(ROOM.liveT);
@@ -3913,6 +3913,19 @@
     if (r === 'moderator') return { t: 'MODERATOR', c: ' mod' };
     if (r === 'guest') return { t: 'GUEST', c: ' guest' };
     return null;
+  }
+  function rrKickCheck(rid) {
+    setTimeout(function () {
+      if (!state.session || String(ROOM.open) !== String(rid)) return;
+      try {
+        sb.from('room_members').select('user_id').eq('room_id', rid).eq('user_id', state.session.user.id).maybeSingle().then(function (r) {
+          if (r && r.data && r.data.user_id) return;
+          if (r && r.error) return;
+          if (!state.session || String(ROOM.open) !== String(rid)) return;
+          rrKickedOut();
+        }, function () {});
+      } catch (e) {}
+    }, 1500);
   }
   function rrKickedOut() {
     if (document.getElementById('rrKickOv')) return;
