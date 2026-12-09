@@ -8005,17 +8005,17 @@
 /* ---- friends view + profile message box (self-contained, appended) ---- */
 (function () {
   var TAB = 'online', Q = '';
-  var MYID = null;
-  function me() { return MYID; }
-  async function ensureMe() {
-    if (MYID) return MYID;
+  var DGTOK = null, DGCL = null;
+  function dgTok() {
     try {
-      var ss = await dgSb().auth.getSession();
-      var se = ss && ss.data && ss.data.session;
-      if (se && se.user && se.user.id) MYID = se.user.id;
-    } catch (e) {}
-    return MYID;
+      var raw = localStorage.getItem('sb-eovyffjaeckqjcgiraks-auth-token');
+      if (!raw) return null;
+      var j = JSON.parse(raw);
+      return j && j.access_token ? j : null;
+    } catch (e) { return null; }
   }
+  function me() { var j = dgTok(); return j && j.user && j.user.id ? j.user.id : null; }
+  async function ensureMe() { return me(); }
   function person(u) {
     var arr = (typeof SOC !== 'undefined' && SOC && SOC.people) || [];
     for (var i = 0; i < arr.length; i++) { var p = arr[i]; if (p && (p.id === u || p.user_id === u)) return p; }
@@ -8203,9 +8203,14 @@
     }
   }
   function dgSb() {
-    if (window.__dgSb) return window.__dgSb;
-    window.__dgSb = window.supabase.createClient('https://eovyffjaeckqjcgiraks.supabase.co', 'sb_publishable_5CVQ5s80wC-1vA7YxIswaQ_9HgswYFF', { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false, flowType: 'pkce' } });
-    return window.__dgSb;
+    var j = dgTok();
+    var tok = j ? j.access_token : null;
+    if (DGCL && tok && tok === DGTOK) return DGCL;
+    DGTOK = tok;
+    var opts = { auth: { persistSession: false, autoRefreshToken: false } };
+    if (tok) opts.global = { headers: { Authorization: 'Bearer ' + tok } };
+    DGCL = window.supabase.createClient('https://eovyffjaeckqjcgiraks.supabase.co', 'sb_publishable_5CVQ5s80wC-1vA7YxIswaQ_9HgswYFF', opts);
+    return DGCL;
   }
   function profileBox() {
     var box = document.getElementById('rcBox');
