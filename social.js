@@ -5472,7 +5472,22 @@
       try { document.body.classList.remove('rrpage'); } catch (e) {}
       rrFabDock('page');
       document.body.style.paddingTop = '';
-      if (ROOM.view === 'room') { ROOM.view = 'grid'; ROOM.open = null; }
+      if (ROOM.view === 'room') {
+        var leaveId = ROOM.open;
+        try { rrStopClock(); } catch (e0) {}
+        try { if (ROOM.rrChan) { sb.removeChannel(ROOM.rrChan); ROOM.rrChan = null; } } catch (e1) {}
+        try { roomHeartbeatStop(); } catch (e2) {}
+        try { roomPresenceStop(); } catch (e3) {}
+        try { vStop(); } catch (e4) {}
+        if (leaveId && state.session) {
+          try {
+            sb.from('room_members').update({ last_seen: new Date(0).toISOString() }).eq('room_id', leaveId).eq('user_id', state.session.user.id)
+              .then(function () {}, function () {});
+          } catch (e5) {}
+        }
+        ROOM.open = null; ROOM.msgs = []; ROOM.view = 'grid'; ROOM.menu = null; ROOM.enteredAt = 0;
+        try { roomUnsubscribe(); } catch (e6) {}
+      }
       return;
     }
     var others = document.querySelectorAll('.page[data-route]');
