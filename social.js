@@ -3915,17 +3915,26 @@
     return null;
   }
   function rrKickCheck(rid) {
-    setTimeout(function () {
-      if (!state.session || String(ROOM.open) !== String(rid)) return;
+    function gone(cb) {
+      if (!state.session || String(ROOM.open) !== String(rid)) { cb(false); return; }
       try {
         sb.from('room_members').select('user_id').eq('room_id', rid).eq('user_id', state.session.user.id).maybeSingle().then(function (r) {
-          if (r && r.data && r.data.user_id) return;
-          if (r && r.error) return;
-          if (!state.session || String(ROOM.open) !== String(rid)) return;
-          rrKickedOut();
-        }, function () {});
-      } catch (e) {}
-    }, 1500);
+          cb(!!(r && !r.error && !(r.data && r.data.user_id)));
+        }, function () { cb(false); });
+      } catch (e) { cb(false); }
+    }
+    setTimeout(function () {
+      gone(function (a) {
+        if (!a) return;
+        setTimeout(function () {
+          gone(function (b) {
+            if (!b) return;
+            if (!state.session || String(ROOM.open) !== String(rid)) return;
+            rrKickedOut();
+          });
+        }, 3000);
+      });
+    }, 2000);
   }
   function rrKickedOut() {
     if (document.getElementById('rrKickOv')) return;
