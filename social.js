@@ -7685,6 +7685,30 @@
       var got = await sb.auth.getSession();
       state.session = (got.data && got.data.session) || null;
     } catch (e) { state.session = null; }
+    if (!state.session) {
+      /* recovery: restore from the stored session, then retry once, before showing the logged-out shell */
+      try {
+        var rawS = null;
+        try { rawS = localStorage.getItem('sb-eovyffjaeckqjcgiraks-auth-token'); } catch (e0) {}
+        if (!rawS) {
+          try {
+            for (var ki = 0; ki < localStorage.length; ki++) {
+              var kk = localStorage.key(ki);
+              if (kk && /-auth-token$/.test(kk)) { rawS = localStorage.getItem(kk); break; }
+            }
+          } catch (e1) {}
+        }
+        var jsS = rawS ? JSON.parse(rawS) : null;
+        if (jsS && jsS.refresh_token) {
+          var rr = await sb.auth.setSession({ access_token: jsS.access_token, refresh_token: jsS.refresh_token });
+          state.session = (rr && rr.data && rr.data.session) || null;
+        }
+      } catch (eR) { state.session = null; }
+      if (!state.session) {
+        await new Promise(function (r) { setTimeout(r, 900); });
+        try { var g2 = await sb.auth.getSession(); state.session = (g2.data && g2.data.session) || null; } catch (e2) { state.session = null; }
+      }
+    }
     await loadMe();
     paint();
     try { admBoot(); } catch (e) {}
@@ -8081,7 +8105,7 @@
   try { setInterval(tick, 1000); } catch (e) {}
 })();
 
-/* ---- same-tab room open: the app opens rooms in a new tab, which reads as nothing happening ---- */
+/* ---- room opens in a new tab: window.open runs inside the click itself so a popup blocker cannot eat it, with a same-tab fallback ---- */
 (function () {
   document.addEventListener('click', function (ev) {
     var t = ev.target;
@@ -8095,6 +8119,9 @@
     if (!id) return;
     ev.preventDefault();
     ev.stopPropagation();
-    location.hash = '#/room/' + id;
+    var url = location.origin + location.pathname + '#/room/' + id;
+    var w = null;
+    try { w = window.open(url, '_blank'); } catch (e) { w = null; }
+    if (!w) location.href = url;
   }, true);
 })();
