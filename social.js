@@ -8844,6 +8844,48 @@
 
   function roomUrl(id){ return location.origin + location.pathname + '#/room/' + id; }
 
+  /* pre-warm the room's data so the room tab paints sooner */
+  (function(){
+    var m=/^#\/room\/(\d+)/.exec(location.hash||'');
+    if(!m||window.__dgPre) return;
+    window.__dgPre=1;
+    var rid=m[1];
+    var tok=null; try{ var raw=localStorage.getItem('sb-eovyffjaeckqjcgiraks-auth-token'); tok=raw?JSON.parse(raw).access_token:null; }catch(e){}
+    if(!tok) return;
+    var B='https://eovyffjaeckqjcgiraks.supabase.co/rest/v1/';
+    var H={apikey:'sb_publishable_5CVQ5s80wC-1vA7YxIswaQ_9HgswYFF',Authorization:'Bearer '+tok};
+    var warm={};
+    function pre(kind,q){
+      var url=B+kind+'?select=*&'+q;
+      warm[kind]=fetch(url,{headers:H}).then(function(r){ return r.ok?r.text():null; }).then(function(t){ if(!t){ delete warm[kind]; return null; } return t; }).catch(function(){ delete warm[kind]; return null; });
+    }
+    pre('rooms_public','id=eq.'+rid);
+    pre('room_members','room_id=eq.'+rid);
+    pre('room_messages','room_id=eq.'+rid+'&order=created_at.asc&limit=200');
+    var of=window.fetch;
+    window.fetch=function(input,init){
+      try{
+        var u=typeof input==='string'?input:(input&&input.url)||'';
+        var meth=(init&&init.method)||(input&&input.method)||'GET';
+        if(meth==='GET'&&u.indexOf(B)===0){
+          var kind=null;
+          if(u.indexOf(B+'rooms_public?')===0&&u.indexOf('id=eq.'+rid)>=0) kind='rooms_public';
+          else if(u.indexOf(B+'room_members?')===0&&(u.indexOf('room_id=eq.'+rid)>=0||u.indexOf('room_id=in.('+rid)>=0||u.indexOf('room_id=in.(%22'+rid)>=0)) kind='room_members';
+          else if(u.indexOf(B+'room_messages?')===0&&u.indexOf('room_id=eq.'+rid)>=0) kind='room_messages';
+          if(kind&&warm[kind]){
+            var pr=warm[kind];
+            return pr.then(function(t){
+              if(!t) return of.call(window,input,init);
+              try{ window.__dgPreHits=(window.__dgPreHits||0)+1; }catch(e2){}
+              return new Response(t,{status:200,headers:{'Content-Type':'application/json'}});
+            });
+          }
+        }
+      }catch(e){}
+      return of.apply(window,arguments);
+    };
+  })();
+
   function linkCards(){
     var cards=document.querySelectorAll('.rcard[data-room]');
     for(var i=0;i<cards.length;i++){
