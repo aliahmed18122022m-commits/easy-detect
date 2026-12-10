@@ -4369,13 +4369,13 @@
     var cn = el('button', 'rcact', 'إلغاء');
     cn.type = 'button'; cn.id = 'rsCancel';
     row.appendChild(sv); row.appendChild(cn);
+    box.appendChild(row);
     var dgRow = el('div', 'rcacts');
     var dgDel = el('button', 'rcact', 'حذف الغرفة');
     dgDel.type = 'button'; dgDel.id = 'rsDelete';
-    dgDel.style.cssText = 'margin-top:10px;width:100%;background:#3a1512;border-color:#7a2a22;color:#ffb4a0';
+    dgDel.style.cssText = 'margin-top:16px;width:100%;background:#3a1512;border-color:#7a2a22;color:#ffb4a0';
     dgRow.appendChild(dgDel);
     box.appendChild(dgRow);
-    box.appendChild(row);
     var st = el('div', 'rcstat', '');
     st.id = 'rsStat';
     box.appendChild(st);
