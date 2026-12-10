@@ -4369,6 +4369,12 @@
     var cn = el('button', 'rcact', 'إلغاء');
     cn.type = 'button'; cn.id = 'rsCancel';
     row.appendChild(sv); row.appendChild(cn);
+    var dgRow = el('div', 'rcacts');
+    var dgDel = el('button', 'rcact', 'حذف الغرفة');
+    dgDel.type = 'button'; dgDel.id = 'rsDelete';
+    dgDel.style.cssText = 'margin-top:10px;width:100%;background:#3a1512;border-color:#7a2a22;color:#ffb4a0';
+    dgRow.appendChild(dgDel);
+    box.appendChild(dgRow);
     box.appendChild(row);
     var st = el('div', 'rcstat', '');
     st.id = 'rsStat';
@@ -4404,6 +4410,19 @@
       RS.open = false;
       try { roomPageRender(); } catch (e) {}
     });
+    var dgD = document.getElementById('rsDelete');
+    if (dgD) {
+      var dgArmed = false, dgT = null;
+      dgD.addEventListener('click', async function () {
+        if (!dgArmed) { dgArmed = true; dgD.textContent = 'اضغط تاني للتأكيد'; dgT = setTimeout(function () { dgArmed = false; dgD.textContent = 'حذف الغرفة'; }, 4000); return; }
+        clearTimeout(dgT); dgD.disabled = true; st.textContent = 'بنحذف الغرفة…';
+        var dr2 = await sb.rpc('admin_delete_room', { p_room: ROOM.open });
+        if (dr2 && dr2.error) { dgD.disabled = false; dgD.textContent = 'حذف الغرفة'; st.textContent = dr2.error.message; return; }
+        st.textContent = 'اتحذفت.';
+        location.hash = '#/home';
+        location.reload();
+      });
+    }
   }
   async function presenceRefresh() {
     if (!state.session || !sb) return;
@@ -8357,78 +8376,6 @@
   }, true);
 })();
 
-/* ---- admin: delete any room (server-side RPC admin_delete_room checks is_site_admin or owner) ---- */
-(function () {
-  var SB_URL = 'https://eovyffjaeckqjcgiraks.supabase.co';
-  var SB_KEY = 'sb_publishable_5CVQ5s80wC-1vA7YxIswaQ_9HgswYFF';
-  var armed = {};
-  function token() {
-    try {
-      var raw = localStorage.getItem('sb-eovyffjaeckqjcgiraks-auth-token');
-      return raw ? (JSON.parse(raw).access_token || null) : null;
-    } catch (e) { return null; }
-  }
-  function client() {
-    var tok = token();
-    var opts = { auth: { persistSession: false, autoRefreshToken: false } };
-    if (tok) opts.global = { headers: { Authorization: 'Bearer ' + tok } };
-    return window.supabase.createClient(SB_URL, SB_KEY, opts);
-  }
-  function isAdmin() {
-    var n = document.getElementById('navAdmin');
-    return !!(n && !n.hidden && getComputedStyle(n).display !== 'none');
-  }
-  function wire() {
-    if (!isAdmin()) return;
-    var cards = document.querySelectorAll('.rcard');
-    for (var i = 0; i < cards.length; i++) {
-      (function (c) {
-        if (c.querySelector('.rcAdmDel')) return;
-        var id = c.getAttribute('data-room');
-        if (!id) return;
-        if (getComputedStyle(c).position === 'static') c.style.position = 'relative';
-        var b = document.createElement('button');
-        b.type = 'button';
-        b.className = 'rcAdmDel';
-        b.setAttribute('data-rid', id);
-        b.title = 'حذف الغرفة';
-        b.textContent = '\uD83D\uDDD1';
-        b.style.cssText = 'position:absolute;top:8px;inset-inline-start:8px;z-index:5;min-width:30px;height:30px;padding:0 6px;border-radius:9px;border:1px solid rgba(255,255,255,.18);background:rgba(0,0,0,.45);color:#ffb083;font-size:14px;line-height:1;cursor:pointer';
-        b.addEventListener('click', function (ev) {
-          ev.preventDefault();
-          ev.stopPropagation();
-          if (ev.stopImmediatePropagation) ev.stopImmediatePropagation();
-          var rid = b.getAttribute('data-rid');
-          if (!armed[rid]) {
-            armed[rid] = 1;
-            b.textContent = 'تأكيد';
-            setTimeout(function () { armed[rid] = 0; if (b.isConnected) b.textContent = '\uD83D\uDDD1'; }, 3000);
-            return;
-          }
-          b.disabled = true;
-          b.textContent = '…';
-          var cl = client();
-          cl.rpc('admin_delete_room', { p_room: rid }).then(function (r) {
-            if (r && r.error) {
-              b.disabled = false;
-              b.textContent = 'خطأ';
-              setTimeout(function () { if (b.isConnected) b.textContent = '\uD83D\uDDD1'; }, 2500);
-              return;
-            }
-            var card = b.closest('.rcard');
-            if (card && card.parentNode) card.parentNode.removeChild(card);
-          }).catch(function () {
-            b.disabled = false;
-            b.textContent = 'خطأ';
-          });
-        }, true);
-        c.appendChild(b);
-      })(cards[i]);
-    }
-  }
-  setInterval(function () { try { wire(); } catch (e) {} }, 1500);
-})();
-
 /* ---- room deep-link re-route guard: a room address must not sit on home ---- */
 (function () {
   'use strict';
@@ -8754,7 +8701,12 @@
       '#dgRsCard button.dgprimary{background:#c8621f;border-color:#c8621f;color:#fff;font-weight:600;flex:1}'+
       '#dgRsMsg{margin-top:10px;font-size:13px;min-height:18px;color:#ffb4a0}'+
       '#dgRsX{position:absolute;top:10px;inset-inline-end:12px;background:none;border:0;color:#f5e9db;font-size:20px}'+
-      '.rcgear{cursor:pointer}';
+      '.rcgear{cursor:pointer}'+
+      '#dgRsDanger{margin-top:14px;padding-top:12px;border-top:1px solid #4d3b2b}'+
+      '#dgRsDanger .dgrsdlab{font-size:13px;opacity:.8;margin-bottom:6px}'+
+      '#dgRsCard #dgRsDel{width:100%;background:#3a1512;border-color:#7a2a22;color:#ffb4a0}'+
+      '#dgRsCard #dgRsDel.dgarmed{background:#7a2a22;color:#fff}'+
+      '#dgRsDanger .dgrsdnote{margin-top:6px;font-size:12px;opacity:.65}';
     (document.head||document.documentElement).appendChild(st);
   }
   function close(){var w=document.getElementById('dgRsWrap');if(w)w.classList.remove('on');}
@@ -8786,6 +8738,7 @@
         '<label><span>نوع الغرفة</span></label><div id="dgRsKindBox"></div>'+
         '<label><span>عدد الأماكن</span></label><div id="dgRsCapBox"></div>'+
         '<div class="dgrsrow"><button type="button" class="dgprimary" id="dgRsSave">احفظ</button><button type="button" id="dgRsCancel">إلغاء</button></div>'+
+        '<div id="dgRsDanger"><div class="dgrsdlab">حذف الغرفة</div><button type="button" id="dgRsDel">حذف الغرفة نهائي</button><div class="dgrsdnote">لو مسحت الغرفة مش هترجع تاني.</div></div>'+
         '<div id="dgRsMsg"></div>';
       w.appendChild(c);document.body.appendChild(w);
       w.addEventListener('click',function(ev){if(ev.target===w)close();});
@@ -8828,6 +8781,31 @@
       sv.disabled=false;
       setTimeout(function(){location.reload();},600);
     };
+    var delBtn=document.getElementById('dgRsDel');
+    if(delBtn){
+      var armed=false,armT=null;
+      function resetDel(){armed=false;delBtn.disabled=false;delBtn.classList.remove('dgarmed');delBtn.textContent='حذف الغرفة نهائي';}
+      delBtn.onclick=async function(){
+        if(!armed){
+          armed=true;delBtn.classList.add('dgarmed');delBtn.textContent='اضغط تاني للتأكيد';
+          armT=setTimeout(resetDel,4000);
+          return;
+        }
+        clearTimeout(armT);armed=false;delBtn.disabled=true;msg('بنحذف الغرفة…');
+        var ok=false;
+        try{
+          var dr=await fetch(SB_URL+'/rest/v1/rpc/admin_delete_room',{method:'POST',headers:{apikey:SB_KEY,Authorization:'Bearer '+s.access_token,'Content-Type':'application/json'},body:JSON.stringify({p_room:roomId})});
+          ok=dr.ok;
+          if(!ok){
+            var fx=await fetch(SB_URL+'/rest/v1/rooms?id=eq.'+encodeURIComponent(roomId),{method:'DELETE',headers:{apikey:SB_KEY,Authorization:'Bearer '+s.access_token,Prefer:'return=representation'}});
+            if(fx.ok){var rows=await fx.json();ok=!!(rows&&rows.length);}
+          }
+        }catch(e){ok=false;}
+        if(!ok){msg('مش قادر أحذف الغرفة.');resetDel();return;}
+        msg('اتحذفت.');
+        setTimeout(function(){location.href=location.pathname+'#/home';location.reload();},600);
+      };
+    }
   }
   document.addEventListener('click',function(ev){
     var t=ev.target;
