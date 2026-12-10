@@ -8489,3 +8489,170 @@
   setInterval(ensure,700);
   ensure();
 })();
+
+/* DG auth controls: visible Log in + Sign out */
+(function(){
+  var SB_URL='https://eovyffjaeckqjcgiraks.supabase.co';
+  var SB_KEY='sb_publishable_5CVQ5s80wC-1vA7YxIswaQ_9HgswYFF';
+  var TOK='sb-eovyffjaeckqjcgiraks-auth-token';
+  function session(){try{var j=JSON.parse(localStorage.getItem(TOK)||'null');return j&&j.access_token?j:null;}catch(e){return null;}}
+  var STR={
+    ar:{login:'دخول',out:'تسجيل الخروج',title:'ادخل لحسابك',sub:'بإيميلك وباسوردك، أو بحساب جوجل.',email:'الإيميل',pass:'الباسورد',name:'اسمك',go:'دخول',newacc:'حساب جديد',back:'عندي حساب',google:'كمّل بحساب جوجل',close:'إغلاق',busy:'بندخل…',bad:'مش قادرين ندخلك. راجع الإيميل والباسورد.'},
+    en:{login:'Log in',out:'Sign out',title:'Log in to your account',sub:'With your email and password, or with Google.',email:'Email',pass:'Password',name:'Your name',go:'Log in',newacc:'Create account',back:'I have an account',google:'Continue with Google',close:'Close',busy:'Signing in…',bad:'Could not sign you in. Check the email and password.'},
+    fr:{login:'Se connecter',out:'Se déconnecter',title:'Connecte-toi',sub:'Avec ton e-mail et ton mot de passe, ou avec Google.',email:'E-mail',pass:'Mot de passe',name:'Ton nom',go:'Se connecter',newacc:'Créer un compte',back:"J'ai un compte",google:'Continuer avec Google',close:'Fermer',busy:'Connexion…',bad:'Connexion impossible. Vérifie l e-mail et le mot de passe.'},
+    es:{login:'Iniciar sesión',out:'Cerrar sesión',title:'Inicia sesión',sub:'Con tu correo y contraseña, o con Google.',email:'Correo',pass:'Contraseña',name:'Tu nombre',go:'Iniciar sesión',newacc:'Crear cuenta',back:'Ya tengo cuenta',google:'Continuar con Google',close:'Cerrar',busy:'Entrando…',bad:'No se pudo entrar. Revisa el correo y la contraseña.'},
+    de:{login:'Anmelden',out:'Abmelden',title:'Anmelden',sub:'Mit E-Mail und Passwort oder mit Google.',email:'E-Mail',pass:'Passwort',name:'Dein Name',go:'Anmelden',newacc:'Konto erstellen',back:'Ich habe ein Konto',google:'Mit Google fortfahren',close:'Schließen',busy:'Anmelden…',bad:'Anmeldung fehlgeschlagen. Prüfe E-Mail und Passwort.'}
+  };
+  function pick(){
+    var cands=[];
+    try{cands.push(localStorage.getItem('dg_lang')||'');}catch(e){}
+    try{cands.push(document.documentElement.getAttribute('lang')||'');}catch(e){}
+    var s=cands.join(' ').toLowerCase();
+    if(s.indexOf('fr')>-1||s.indexOf('fran')>-1)return 'fr';
+    if(s.indexOf('es')>-1||s.indexOf('espa')>-1)return 'es';
+    if(s.indexOf('de')>-1||s.indexOf('deu')>-1||s.indexOf('germ')>-1)return 'de';
+    if(s.indexOf('en')>-1)return 'en';
+    return 'ar';
+  }
+  var T=STR[pick()]||STR.ar;
+  var signupMode=false;
+  function css(){
+    if(document.getElementById('dgAuthCss'))return;
+    var st=document.createElement('style');st.id='dgAuthCss';
+    st.textContent=
+      '#dgAuthWrap{position:fixed;inset:0;z-index:2147483000;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.74);padding:16px}'+
+      '#dgAuthWrap.on{display:flex}'+
+      '#dgAuthCard{background:#1d1611;border:1px solid #4d3b2b;border-radius:18px;padding:22px 20px;width:100%;max-width:380px;max-height:92vh;overflow:auto;color:#f5e9db;box-shadow:0 24px 70px rgba(0,0,0,.65);font-family:inherit}'+
+      '#dgAuthCard h3{margin:0 0 6px;font-size:20px}'+
+      '#dgAuthCard p.dgsub{margin:0 0 14px;font-size:13px;opacity:.75;line-height:1.5}'+
+      '#dgAuthCard label{display:block;margin:0 0 10px;font-size:13px}'+
+      '#dgAuthCard label span{display:block;margin-bottom:4px;opacity:.8}'+
+      '#dgAuthCard input{width:100%;box-sizing:border-box;padding:11px 12px;border-radius:10px;border:1px solid #4d3b2b;background:#120d09;color:#f5e9db;font-size:15px}'+
+      '#dgAuthCard .dgrow{display:flex;gap:8px;margin-top:6px}'+
+      '#dgAuthCard button{cursor:pointer;font-family:inherit;font-size:14px;border-radius:10px;padding:11px 14px;border:1px solid #4d3b2b;background:#241a13;color:#f5e9db}'+
+      '#dgAuthCard button.dgprimary{background:#c8621f;border-color:#c8621f;color:#fff;font-weight:600;flex:1}'+
+      '#dgAuthCard button.dgghost{background:transparent}'+
+      '#dgAuthCard button.dggoogle{width:100%;margin-top:10px;display:flex;align-items:center;justify-content:center;gap:8px}'+
+      '#dgAuthCard .dglink{background:none;border:0;padding:6px 0;color:#e59a5f;text-decoration:underline;font-size:13px}'+
+      '#dgAuthMsg{margin-top:10px;font-size:13px;min-height:18px;color:#ffb4a0}'+
+      '#dgAuthX{position:absolute;top:10px;right:12px;background:none;border:0;color:#f5e9db;font-size:20px}'+
+      '#dgAuthCard{position:relative}'+
+      '#dgOut{margin-inline-start:8px}'+
+      '@media(max-width:600px){#dgAuthCard{padding:18px 14px}}';
+    document.head.appendChild(st);
+  }
+  function build(){
+    if(document.getElementById('dgAuthWrap'))return;
+    css();
+    var w=document.createElement('div');w.id='dgAuthWrap';
+    var c=document.createElement('div');c.id='dgAuthCard';
+    c.innerHTML='<button type="button" id="dgAuthX" aria-label="close">×</button>'+
+      '<h3 id="dgAuthTitle"></h3><p class="dgsub" id="dgAuthSub"></p>'+
+      '<label id="dgNameRow" hidden><span></span><input id="dgName" type="text" autocomplete="name" maxlength="40"></label>'+
+      '<label><span id="dgEmailLbl"></span><input id="dgEmail" type="email" autocomplete="email" dir="ltr" placeholder="you@example.com"></label>'+
+      '<label><span id="dgPassLbl"></span><input id="dgPass" type="password" autocomplete="current-password" dir="ltr" placeholder="••••••••"></label>'+
+      '<div class="dgrow"><button type="button" class="dgprimary" id="dgGo"></button><button type="button" class="dgghost" id="dgCancel"></button></div>'+
+      '<button type="button" class="dggoogle" id="dgGoogle"><b>G</b><span></span></button>'+
+      '<button type="button" class="dglink" id="dgSwitch"></button>'+
+      '<div id="dgAuthMsg"></div>';
+    w.appendChild(c);document.body.appendChild(w);
+    w.addEventListener('click',function(ev){if(ev.target===w)close();});
+    document.getElementById('dgAuthX').onclick=close;
+    document.getElementById('dgCancel').onclick=close;
+    document.getElementById('dgGo').onclick=submit;
+    document.getElementById('dgSwitch').onclick=function(){signupMode=!signupMode;paint();};
+    document.getElementById('dgGoogle').onclick=function(){
+      var g=document.getElementById('googleBtn');
+      if(g){close();try{g.click();}catch(e){}}else{msg(T.bad);}
+    };
+    document.getElementById('dgPass').addEventListener('keydown',function(ev){if(ev.key==='Enter')submit();});
+    document.getElementById('dgEmail').addEventListener('keydown',function(ev){if(ev.key==='Enter')submit();});
+  }
+  function paint(){
+    build();
+    document.getElementById('dgAuthTitle').textContent=T.title;
+    document.getElementById('dgAuthSub').textContent=T.sub;
+    document.getElementById('dgEmailLbl').textContent=T.email;
+    document.getElementById('dgPassLbl').textContent=T.pass;
+    var nr=document.getElementById('dgNameRow');
+    nr.hidden=!signupMode;nr.querySelector('span').textContent=T.name;
+    document.getElementById('dgGo').textContent=signupMode?T.newacc:T.go;
+    document.getElementById('dgCancel').textContent=T.close;
+    document.getElementById('dgSwitch').textContent=signupMode?T.back:T.newacc;
+    document.getElementById('dgGoogle').querySelector('span').textContent=T.google;
+  }
+  function msg(s){var m=document.getElementById('dgAuthMsg');if(m)m.textContent=s||'';}
+  function open(){
+    paint();
+    var w=document.getElementById('dgAuthWrap');
+    w.classList.add('on');
+    setTimeout(function(){var e=document.getElementById('dgEmail');if(e)try{e.focus();}catch(x){}},60);
+  }
+  function close(){var w=document.getElementById('dgAuthWrap');if(w)w.classList.remove('on');}
+  function submit(){
+    build();
+    var f=document.getElementById('authForm');
+    var a=document.getElementById('authName');
+    var e=document.getElementById('authEmail');
+    var p=document.getElementById('authPass');
+    if(!f||!e||!p){msg(T.bad);return;}
+    var tab=document.getElementById(signupMode?'tabSignup':'tabSignin');
+    if(tab){try{tab.click();}catch(x){}}
+    if(a)a.value=document.getElementById('dgName').value||'';
+    e.value=document.getElementById('dgEmail').value||'';
+    p.value=document.getElementById('dgPass').value||'';
+    if(!e.value||!p.value){msg(T.bad);return;}
+    var before=null;try{before=localStorage.getItem(TOK);}catch(x){}
+    msg(T.busy);
+    try{f.requestSubmit();}catch(x){try{f.dispatchEvent(new Event('submit',{cancelable:true,bubbles:true}));}catch(y){}}
+    var n=0;
+    var iv=setInterval(function(){
+      n++;
+      var now=null;try{now=localStorage.getItem(TOK);}catch(x){}
+      if(now&&now!==before){clearInterval(iv);location.reload();return;}
+      var s=document.getElementById('authStatus');
+      var txt=s?(s.textContent||'').trim():'';
+      if(txt&&n>=4&&txt.indexOf('…')<0&&txt.indexOf('...')<0){clearInterval(iv);msg(txt);}
+      if(n>40)clearInterval(iv);
+    },350);
+  }
+  function signOut(){
+    var s=session();
+    var done=function(){try{localStorage.removeItem(TOK);}catch(e){}location.reload();};
+    if(!s){done();return;}
+    var fired=false;
+    var go=function(){if(fired)return;fired=true;done();};
+    try{
+      fetch(SB_URL+'/auth/v1/logout?scope=local',{method:'POST',headers:{apikey:SB_KEY,Authorization:'Bearer '+s.access_token}}).then(go,go);
+    }catch(e){go();}
+    setTimeout(go,4000);
+  }
+  function mount(){
+    var host=document.querySelector('.topactions');
+    if(!host){var ab=document.getElementById('authBtn');host=ab?ab.parentNode:null;}
+    if(!host)return;
+    if(session()){
+      if(!document.getElementById('dgOut')){
+        var b=document.createElement('button');
+        b.id='dgOut';b.type='button';b.className='pill';
+        b.textContent=T.out;
+        b.addEventListener('click',function(ev){ev.preventDefault();ev.stopPropagation();signOut();});
+        host.appendChild(b);
+      }
+    }else{
+      var o=document.getElementById('dgOut');if(o)o.parentNode.removeChild(o);
+    }
+  }
+  document.addEventListener('click',function(ev){
+    var t=ev.target;
+    var b=t&&t.closest?t.closest('#authBtn'):null;
+    if(!b)return;
+    if(session())return;
+    ev.preventDefault();ev.stopPropagation();
+    open();
+  },true);
+  document.addEventListener('keydown',function(ev){if(ev.key==='Escape')close();});
+  function boot(){try{mount();}catch(e){}}
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
+  setInterval(boot,1500);
+})();
