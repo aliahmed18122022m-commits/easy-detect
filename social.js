@@ -8715,6 +8715,7 @@
   (document.head||document.documentElement).appendChild(st);
 })();
 
+
 /* DG room settings from the card gear (appended) */
 (function(){
   var SB_URL='https://eovyffjaeckqjcgiraks.supabase.co';
@@ -8748,6 +8749,13 @@
     if(src){Array.prototype.forEach.call(src.options,function(o){sel.appendChild(new Option(o.text,o.value));});}
     if(cur!=null){sel.value=cur;if(!sel.value&&sel.options.length)sel.selectedIndex=0;}
   }
+  function ensureForm(){
+    if(document.getElementById('roomLang'))return false;
+    var nb=document.getElementById('newRoomBtn');
+    if(!nb)return false;
+    nb.click();
+    return true;
+  }
   function copySel(id,cur){var s=document.getElementById(id);var n=document.createElement('select');n.id=id+'_dg';fill(n,s,cur);return n;}
   async function open(roomId){
     css();
@@ -8769,6 +8777,7 @@
       document.getElementById('dgRsX').onclick=close;
       document.getElementById('dgRsCancel').onclick=close;
     }
+    var tmpForm=ensureForm();
     msg('بنحمّل…');
     var r=await fetch(SB_URL+'/rest/v1/rooms?id=eq.'+encodeURIComponent(roomId)+'&select=id,title,language,level,kind,capacity,owner_id',{headers:{apikey:SB_KEY,Authorization:'Bearer '+s.access_token}});
     var rows=await r.json();
@@ -8785,6 +8794,7 @@
     kdBox.appendChild(copySel('roomKind',room.kind==='voice'?'voice':'text'));
     var cpBox=document.getElementById('dgRsCapBox');cpBox.innerHTML='';
     cpBox.appendChild(copySel('roomCap',String(Math.min(Math.max(Number(room.capacity)||4,2),6))));
+    if(tmpForm){var nb2=document.getElementById('newRoomBtn');if(nb2)nb2.click();}
     msg('');
     var sv=document.getElementById('dgRsSave');
     sv.onclick=async function(){
