@@ -8714,3 +8714,108 @@
     '}';
   (document.head||document.documentElement).appendChild(st);
 })();
+
+/* DG room settings from the card gear (appended) */
+(function(){
+  var SB_URL='https://eovyffjaeckqjcgiraks.supabase.co';
+  var SB_KEY='sb_publishable_5CVQ5s80wC-1vA7YxIswaQ_9HgswYFF';
+  var TOK='sb-eovyffjaeckqjcgiraks-auth-token';
+  function sess(){try{var j=JSON.parse(localStorage.getItem(TOK)||'null');return j&&j.access_token?j:null;}catch(e){return null;}}
+  function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e;}
+  function css(){
+    if(document.getElementById('dgRsCss'))return;
+    var st=document.createElement('style');st.id='dgRsCss';
+    st.textContent=
+      '#dgRsWrap{position:fixed;inset:0;z-index:2147482000;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.72);padding:16px}'+
+      '#dgRsWrap.on{display:flex}'+
+      '#dgRsCard{position:relative;background:#1d1611;border:1px solid #4d3b2b;border-radius:18px;padding:20px;width:100%;max-width:420px;max-height:92vh;overflow:auto;color:#f5e9db;font-family:inherit;box-shadow:0 24px 70px rgba(0,0,0,.65)}'+
+      '#dgRsCard h3{margin:0 0 12px;font-size:19px}'+
+      '#dgRsCard label{display:block;margin:0 0 10px;font-size:13px}'+
+      '#dgRsCard label span{display:block;margin-bottom:4px;opacity:.8}'+
+      '#dgRsCard input,#dgRsCard select{width:100%;box-sizing:border-box;padding:10px 12px;border-radius:10px;border:1px solid #4d3b2b;background:#120d09;color:#f5e9db;font-size:15px}'+
+      '#dgRsCard .dgrsrow{display:flex;gap:8px;margin-top:10px}'+
+      '#dgRsCard button{cursor:pointer;font-family:inherit;font-size:14px;border-radius:10px;padding:11px 14px;border:1px solid #4d3b2b;background:#241a13;color:#f5e9db}'+
+      '#dgRsCard button.dgprimary{background:#c8621f;border-color:#c8621f;color:#fff;font-weight:600;flex:1}'+
+      '#dgRsMsg{margin-top:10px;font-size:13px;min-height:18px;color:#ffb4a0}'+
+      '#dgRsX{position:absolute;top:10px;inset-inline-end:12px;background:none;border:0;color:#f5e9db;font-size:20px}'+
+      '.rcgear{cursor:pointer}';
+    (document.head||document.documentElement).appendChild(st);
+  }
+  function close(){var w=document.getElementById('dgRsWrap');if(w)w.classList.remove('on');}
+  function msg(t){var m=document.getElementById('dgRsMsg');if(m)m.textContent=t||'';}
+  function fill(sel,src,cur){
+    sel.innerHTML='';
+    if(src){Array.prototype.forEach.call(src.options,function(o){sel.appendChild(new Option(o.text,o.value));});}
+    if(cur!=null){sel.value=cur;if(!sel.value&&sel.options.length)sel.selectedIndex=0;}
+  }
+  function copySel(id,cur){var s=document.getElementById(id);var n=document.createElement('select');n.id=id+'_dg';fill(n,s,cur);return n;}
+  async function open(roomId){
+    css();
+    var s=sess(); if(!s) return;
+    var w=document.getElementById('dgRsWrap');
+    if(!w){
+      w=el('div');w.id='dgRsWrap';
+      var c=el('div');c.id='dgRsCard';
+      c.innerHTML='<button type="button" id="dgRsX">×</button><h3>إعدادات الغرفة</h3>'+
+        '<label><span>اسم الغرفة</span><input id="dgRsTitle" type="text" maxlength="60"></label>'+
+        '<label><span>اللغة</span></label><div id="dgRsLangBox"></div>'+
+        '<label><span>المستوى</span></label><div id="dgRsLevelBox"></div>'+
+        '<label><span>نوع الغرفة</span></label><div id="dgRsKindBox"></div>'+
+        '<label><span>عدد الأماكن</span></label><div id="dgRsCapBox"></div>'+
+        '<div class="dgrsrow"><button type="button" class="dgprimary" id="dgRsSave">احفظ</button><button type="button" id="dgRsCancel">إلغاء</button></div>'+
+        '<div id="dgRsMsg"></div>';
+      w.appendChild(c);document.body.appendChild(w);
+      w.addEventListener('click',function(ev){if(ev.target===w)close();});
+      document.getElementById('dgRsX').onclick=close;
+      document.getElementById('dgRsCancel').onclick=close;
+    }
+    msg('بنحمّل…');
+    var r=await fetch(SB_URL+'/rest/v1/rooms?id=eq.'+encodeURIComponent(roomId)+'&select=id,title,language,level,kind,capacity,owner_id',{headers:{apikey:SB_KEY,Authorization:'Bearer '+s.access_token}});
+    var rows=await r.json();
+    var room=rows&&rows[0];
+    if(!room){msg('مش قادر أجيب بيانات الغرفة.');return;}
+    if(String(room.owner_id)!==String(s.user.id)){msg('الغرفة دي مش غرفتك.');return;}
+    w.classList.add('on');
+    document.getElementById('dgRsTitle').value=room.title||'';
+    var langBox=document.getElementById('dgRsLangBox');langBox.innerHTML='';
+    langBox.appendChild(copySel('roomLang',String(room.language||'').split(/\s*\+\s*/)[0]));
+    var lvBox=document.getElementById('dgRsLevelBox');lvBox.innerHTML='';
+    lvBox.appendChild(copySel('roomLevel',room.level||'any'));
+    var kdBox=document.getElementById('dgRsKindBox');kdBox.innerHTML='';
+    kdBox.appendChild(copySel('roomKind',room.kind==='voice'?'voice':'text'));
+    var cpBox=document.getElementById('dgRsCapBox');cpBox.innerHTML='';
+    cpBox.appendChild(copySel('roomCap',String(Math.min(Math.max(Number(room.capacity)||4,2),6))));
+    msg('');
+    var sv=document.getElementById('dgRsSave');
+    sv.onclick=async function(){
+      sv.disabled=true;msg('بنحفظ…');
+      var patch={
+        title:(document.getElementById('dgRsTitle').value||'').trim(),
+        language:document.getElementById('roomLang_dg').value,
+        level:document.getElementById('roomLevel_dg').value,
+        capacity:Number(document.getElementById('roomCap_dg').value||4)
+      };
+      var wantKind=document.getElementById('roomKind_dg').value;
+      if(wantKind!==room.kind){patch.kind=wantKind;}
+      var pr=await fetch(SB_URL+'/rest/v1/rooms?id=eq.'+encodeURIComponent(roomId),{method:'PATCH',headers:{apikey:SB_KEY,Authorization:'Bearer '+s.access_token,'Content-Type':'application/json',Prefer:'return=representation'},body:JSON.stringify(patch)});
+      if(!pr.ok){var t=await pr.text();sv.disabled=false;msg((JSON.parse(t)||{}).message||'مش قادر أحفظ.');return;}
+      msg('اتحفظ.');
+      sv.disabled=false;
+      setTimeout(function(){location.reload();},600);
+    };
+  }
+  document.addEventListener('click',function(ev){
+    var t=ev.target;
+    var g=t&&t.closest?t.closest('.rcgear'):null;
+    if(!g)return;
+    var card=g.closest('.rcard');
+    var rid=card?(card.getAttribute('data-room')||card.getAttribute('data-id')):null;
+    if(!rid){
+      var btns=card?card.querySelectorAll('[id^="join-"]'):[];
+      if(btns&&btns.length)rid=String(btns[0].id).replace('join-','');
+    }
+    if(!rid){return;}
+    ev.preventDefault();ev.stopPropagation();
+    open(rid);
+  },true);
+})();
