@@ -399,7 +399,7 @@
   }
 
   function socAvatar(url, name, big, uid, inside) {
-    var w = el('div', 'av' + (big ? ' big' : ''));
+    var w = el('div', 'av' + (big ? ' big' : '')); try { if (uid) paintHeroRing(w, uid); } catch (eR) {}
     if (uid && ADM.has(uid)) w.classList.add('admring');
     try { attachHoverCard(w, uid, name); } catch (eH) {}
     try {
@@ -476,7 +476,7 @@
     var uid = state.session.user.id;
     socStatus('بنجيب الأعضاء…');
     var pr = await sb.from('profiles_public')
-      .select('id,display_name,avatar_url,bio,created_at,german_level,native_language,country,level_de,level_fr,level_es,is_admin,hero_until')
+      .select('id,display_name,avatar_url,bio,created_at,german_level,native_language,country,level_de,level_fr,level_es,is_admin,hero_until,hero_ring,hero_deco,supporter')
       .order('created_at', { ascending: true })
       .limit(300);
     admNote(pr.data); heroNote(pr.data);
@@ -593,7 +593,7 @@
         hb.disabled = true;
         var rr = await sb.rpc('hero_grant', { p_user: uid, p_days: 30 });
         if (rr && rr.error) { hb.disabled = false; socStatus('السيرفر رفض: ' + rr.error.message, 'no'); return; }
-        try { var q2 = await sb.from('profiles_public').select('id,hero_until').eq('id', uid).maybeSingle(); if (q2 && q2.data) { SOC.heroUntil[uid] = q2.data.hero_until || null; } } catch (e9) {}
+        try { var q2 = await sb.from('profiles_public').select('id,hero_until').eq('id', uid).maybeSingle(); if (q2 && q2.data) { SOC.heroUntil[uid] = q2.data.hero_until || null; try { HERO.info[String(uid)] = Object.assign({}, HERO.info[String(uid)] || {}, { until: SOC.heroUntil[uid], hero: !!(SOC.heroUntil[uid] && Date.parse(SOC.heroUntil[uid]) > Date.now()) }); repaintRings(); } catch (eR2) {} } } catch (e9) {}
         try { await refreshPeople(); } catch (e8) {}
       });
       acts.appendChild(hb);
