@@ -4353,6 +4353,12 @@
     kd.appendChild(new Option('صوتية', 'voice'));
     kd.value = r.kind === 'voice' ? 'voice' : 'text';
     box.appendChild(kd);
+    box.appendChild(el('label', null, 'عدد الأماكن'));
+    var cp = document.createElement('select');
+    cp.id = 'rsCap';
+    [2,3,4,5,6].forEach(function (n) { cp.appendChild(new Option(String(n), String(n))); });
+    cp.value = String(Math.min(Math.max(Number(r.capacity) || 4, 2), 6));
+    box.appendChild(cp);
     var row = el('div', 'rcacts');
     var sv = el('button', 'rcact pri', 'احفظ');
     sv.type = 'button'; sv.id = 'rsSave';
@@ -4367,7 +4373,7 @@
     sv.addEventListener('click', async function () {
       sv.disabled = true;
       st.textContent = 'بنحفظ…';
-      var patch = { title: (ti.value || '').trim(), language: lg.value, level: lv.value };
+      var patch = { title: (ti.value || '').trim(), language: lg.value, level: lv.value, capacity: Number(cp.value || 4) };
       var rr = await sb.from('rooms').update(patch).eq('id', ROOM.open);
       if (rr.error) { sv.disabled = false; st.textContent = rr.error.message; return; }
       try {
@@ -8681,6 +8687,7 @@
 
 
 
+
 /* DG room tile name alignment + square avatar (appended) */
 (function(){
   if(document.getElementById('dgNameCss'))return;
@@ -8695,6 +8702,7 @@
     'html body .rrtile .av img{border-radius:0!important;width:100%!important;height:100%!important;'+
     'object-fit:cover!important;object-position:center!important;display:block!important}'+
     'html body .rrtile.speak .av{box-shadow:0 0 0 3px rgba(34,197,94,.65)!important}'+
+    '.rgrid{grid-template-columns:repeat(auto-fill,minmax(250px,1fr))!important;gap:14px!important}.rcgear{font-size:20px!important;width:34px!important;height:34px!important;line-height:30px!important;padding:0!important}.rrtile .rrtgear{font-size:14px!important}.rrstage .av,.rrstage .rrtvid{border-radius:0!important}.rrstage .av img{border-radius:0!important;object-fit:cover!important}@media(max-width:700px){.rgrid{grid-template-columns:repeat(2,minmax(0,1fr))!important}}@media(max-width:520px){.rgrid{grid-template-columns:1fr!important}}'+
     '@media(max-width:600px){'+
     '.rrtile{position:relative!important;height:auto!important;min-height:74px!important}'+
     'html body .rrtile .av{width:74px!important;height:74px!important;flex:0 0 74px!important;border-radius:0!important}'+
