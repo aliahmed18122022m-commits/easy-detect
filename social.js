@@ -8844,3 +8844,79 @@
     open(rid);
   },true);
 })();
+
+
+/* DG room card new-tab + instant room boot (appended) */
+(function(){
+  if(window.__dgRoomTab)return;
+  window.__dgRoomTab=1;
+  var st=document.createElement('style');
+  st.id='dgRoomTabCss';
+  st.textContent=
+    '.rcard{position:relative!important}'+
+    '.rcard>.dgCardLink{position:absolute!important;inset:0!important;z-index:2!important;display:block!important;'+
+    'border-radius:inherit!important;cursor:pointer!important;background:transparent!important}'+
+    '.rcard button,.rcard .rcgear,.rcard .rcAdmDel{position:relative!important;z-index:3!important}'+
+    'html.dgRoomBoot .page:not(#pageRoom){display:none!important}'+
+    'html.dgRoomBoot{background:#0c0807!important}'+
+    'html.dgRoomBoot body{background:#0c0807!important;min-height:100vh!important}'+
+    'html.dgRoomBoot #dgRoomBootMsg{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;'+
+    'color:#c9bfb6;font:600 15px/1.4 system-ui,sans-serif;z-index:5;pointer-events:none}';
+  (document.head||document.documentElement).appendChild(st);
+
+  function roomUrl(id){ return location.origin + location.pathname + '#/room/' + id; }
+
+  function linkCards(){
+    var cards=document.querySelectorAll('.rcard[data-room]');
+    for(var i=0;i<cards.length;i++){
+      var c=cards[i];
+      if(c.querySelector('.dgCardLink')) continue;
+      var id=c.getAttribute('data-room');
+      if(!id) continue;
+      var a=document.createElement('a');
+      a.className='dgCardLink';
+      a.href=roomUrl(id);
+      a.target='_blank';
+      a.rel='noopener';
+      a.setAttribute('aria-label','فتح الغرفة');
+      c.appendChild(a);
+    }
+  }
+
+  document.addEventListener('click',function(ev){
+    var t=ev.target;
+    var a=t&&t.closest?t.closest('.dgCardLink'):null;
+    if(!a) return;
+    ev.stopPropagation();
+  },true);
+
+  function bootRoom(){
+    var h=location.hash||'';
+    if(h.indexOf('#/room/')!==0) return;
+    var root=document.documentElement;
+    if(root.classList.contains('dgRoomBoot')) return;
+    root.classList.add('dgRoomBoot');
+    var msg=document.createElement('div');
+    msg.id='dgRoomBootMsg';
+    msg.textContent='...';
+    document.body.appendChild(msg);
+    var t0=Date.now();
+    var iv=setInterval(function(){
+      var pr=document.getElementById('pageRoom');
+      var ready=!!(pr&&pr.classList.contains('on')&&(pr.querySelector('.rrtile')||pr.querySelector('.rrstage')||pr.querySelector('.rrfab')||pr.querySelector('.rrhead')));
+      if(ready||Date.now()-t0>9000){
+        clearInterval(iv);
+        root.classList.remove('dgRoomBoot');
+        var m=document.getElementById('dgRoomBootMsg');
+        if(m&&m.parentNode)m.parentNode.removeChild(m);
+      }
+    },120);
+  }
+
+  function tick(){ try{ linkCards(); }catch(e){} }
+  document.addEventListener('DOMContentLoaded',function(){ tick(); bootRoom(); });
+  window.addEventListener('hashchange',function(){ setTimeout(tick,150); });
+  setInterval(tick,600);
+  tick();
+  bootRoom();
+})();
