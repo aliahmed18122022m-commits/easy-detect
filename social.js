@@ -3431,7 +3431,7 @@
     V.err = '';
     var got = null;
     try {
-      got = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: !!RR.magic }, video: false });
+      got = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true }, video: false });
     } catch (e) {
       got = null;
       V.err = 'المتصفح مش سامح بالمايك. اسمح بالمايك من إعدادات الموقع وجرب تاني. دلوقتي تقدر تسمع بس.';
@@ -3442,6 +3442,7 @@
     }
     V.local = got;
     if (V.local) { try { localStorage.setItem('dg_voice_warned', '1'); } catch (e) {} }
+    if (V.local) { try { vAttachLocal(); } catch (e) {} }
     if (V.local) vLevel(state.session.user.id, V.local);
     if (!V.startAt) V.startAt = Date.now();
     await vPublish();
@@ -3553,6 +3554,19 @@
     return pc;
   }
 
+  function vAttachLocal() {
+    var at = V.local ? V.local.getAudioTracks()[0] : null;
+    if (!at) return;
+    Object.keys(V.pcs || {}).forEach(function (id) {
+      var pc = V.pcs[id]; if (!pc) return;
+      var has = false;
+      try { pc.getSenders().forEach(function (s) { if (s && s.track && s.track.kind === 'audio') has = true; }); } catch (e) {}
+      if (has) return;
+      try { pc.addTrack(at, V.local); } catch (e) {}
+      try { if (pc.signalingState === 'stable') vOffer(id); } catch (e) {}
+    });
+  }
+
   async function vOffer(peerId) {
     var pc = vPeer(peerId);
     if (pc.signalingState !== 'stable') return;
@@ -3628,7 +3642,9 @@
     var a = document.getElementById('va-' + id);
     if (!a) { a = document.createElement('audio'); a.id = 'va-' + id; a.autoplay = true; box.appendChild(a); }
     try { a.srcObject = stream; } catch (e) {}
+    try { a.muted = false; } catch (e) {}
     try { a.volume = rcMuted(id) ? 0 : Math.max(0, Math.min(1, rcVol(id) / 100)); } catch (e) {}
+    try { var pr = a.play(); if (pr && pr.catch) pr.catch(function () {}); } catch (e) {}
   }
 
   function vLevel(id, stream) {
@@ -8660,4 +8676,20 @@
   function boot(){try{mount();}catch(e){}}
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
   setInterval(boot,1500);
+})();
+
+/* DG room tile name alignment (appended) */
+(function(){
+  if(document.getElementById('dgNameCss'))return;
+  var st=document.createElement('style');st.id='dgNameCss';
+  st.textContent=
+    '.rrtile{position:relative!important}'+
+    '.rrtile .rrtname{position:absolute!important;left:0!important;right:0!important;bottom:0!important;'+
+    'width:auto!important;max-width:100%!important;min-width:0!important;box-sizing:border-box!important;'+
+    'text-align:center!important;transform:none!important;margin:0!important;padding:0 6px!important;'+
+    'overflow:hidden!important;white-space:nowrap!important;text-overflow:ellipsis!important}'+
+    '@media(max-width:600px){.rrtile .rrtname{position:absolute!important;left:0!important;right:0!important;'+
+    'bottom:0!important;width:auto!important;max-width:100%!important;text-align:center!important;'+
+    'transform:none!important;font-size:10px!important;height:16px!important;line-height:16px!important}}';
+  (document.head||document.documentElement).appendChild(st);
 })();
