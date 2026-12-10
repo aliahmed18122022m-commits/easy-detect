@@ -8688,6 +8688,7 @@
 
 
 
+
 /* DG room tile name alignment + square avatar (appended) */
 (function(){
   if(document.getElementById('dgNameCss'))return;
@@ -8702,7 +8703,7 @@
     'html body .rrtile .av img{border-radius:0!important;width:100%!important;height:100%!important;'+
     'object-fit:cover!important;object-position:center!important;display:block!important}'+
     'html body .rrtile.speak .av{box-shadow:0 0 0 3px rgba(34,197,94,.65)!important}'+
-    '.rgrid{grid-template-columns:repeat(auto-fill,minmax(250px,1fr))!important;gap:14px!important}.rcgear{font-size:20px!important;width:34px!important;height:34px!important;line-height:30px!important;padding:0!important}.rrtile .rrtgear{font-size:14px!important}.rrstage .av,.rrstage .rrtvid{border-radius:0!important}.rrstage .av img{border-radius:0!important;object-fit:cover!important}@media(max-width:700px){.rgrid{grid-template-columns:repeat(2,minmax(0,1fr))!important}}@media(max-width:520px){.rgrid{grid-template-columns:1fr!important}}'+
+    '.rgrid{grid-template-columns:repeat(auto-fill,minmax(300px,1fr))!important;gap:14px!important}.rcgear{font-size:20px!important;width:34px!important;height:34px!important;line-height:30px!important;padding:0!important}.rrtile .rrtgear{font-size:14px!important}.rrstage .av,.rrstage .rrtvid{border-radius:0!important}.rrstage .av img{border-radius:0!important;object-fit:cover!important}'.wrap.wrapRooms{max-width:1250px!important;margin-left:0!important;margin-right:auto!important}''+
     '@media(max-width:600px){'+
     '.rrtile{position:relative!important;height:auto!important;min-height:74px!important}'+
     'html body .rrtile .av{width:74px!important;height:74px!important;flex:0 0 74px!important;border-radius:0!important}'+
@@ -8713,8 +8714,17 @@
     'font-size:10px!important;height:16px!important;line-height:16px!important;border-radius:8px!important}'+
     '}';
   (document.head||document.documentElement).appendChild(st);
+  function tagWrap(){
+    var g=document.getElementById('roomGrid')||document.querySelector('.roomsbody');
+    if(!g)return;
+    var w=g.closest('.wrap');
+    if(w)w.classList.add('wrapRooms');
+  }
+  document.addEventListener('DOMContentLoaded',tagWrap);
+  window.addEventListener('hashchange',function(){setTimeout(tagWrap,120);});
+  setInterval(tagWrap,700);
+  tagWrap();
 })();
-
 
 /* DG room settings from the card gear (appended) */
 (function(){
