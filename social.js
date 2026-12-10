@@ -8678,6 +8678,7 @@
   setInterval(boot,1500);
 })();
 
+
 /* DG room tile name alignment (appended) */
 (function(){
   if(document.getElementById('dgNameCss'))return;
@@ -8688,8 +8689,12 @@
     'width:auto!important;max-width:100%!important;min-width:0!important;box-sizing:border-box!important;'+
     'text-align:center!important;transform:none!important;margin:0!important;padding:0 6px!important;'+
     'overflow:hidden!important;white-space:nowrap!important;text-overflow:ellipsis!important}'+
-    '@media(max-width:600px){.rrtile .rrtname{position:absolute!important;left:0!important;right:0!important;'+
-    'bottom:0!important;width:auto!important;max-width:100%!important;text-align:center!important;'+
-    'transform:none!important;font-size:10px!important;height:16px!important;line-height:16px!important}}';
+    '@media(max-width:600px){'+
+    '.rrtile{position:relative!important;height:auto!important;min-height:74px!important}'+
+    '.rrtile .rrtname{position:static!important;left:auto!important;right:auto!important;bottom:auto!important;'+
+    'width:100%!important;max-width:100%!important;min-width:0!important;box-sizing:border-box!important;'+
+    'text-align:center!important;transform:none!important;margin:0 auto!important;'+
+    'font-size:10px!important;height:16px!important;line-height:16px!important;border-radius:8px!important}'+
+    '}';
   (document.head||document.documentElement).appendChild(st);
 })();
