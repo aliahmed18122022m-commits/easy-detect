@@ -8679,7 +8679,8 @@
 })();
 
 
-/* DG room tile name alignment (appended) */
+
+/* DG room tile name alignment + square avatar (appended) */
 (function(){
   if(document.getElementById('dgNameCss'))return;
   var st=document.createElement('style');st.id='dgNameCss';
@@ -8689,8 +8690,14 @@
     'width:auto!important;max-width:100%!important;min-width:0!important;box-sizing:border-box!important;'+
     'text-align:center!important;transform:none!important;margin:0!important;padding:0 6px!important;'+
     'overflow:hidden!important;white-space:nowrap!important;text-overflow:ellipsis!important}'+
+    '.rrtile .av{border-radius:0!important;overflow:hidden!important;box-shadow:none!important}'+
+    '.rrtile .av img{border-radius:0!important;width:100%!important;height:100%!important;'+
+    'object-fit:cover!important;object-position:center!important;display:block!important}'+
+    '.rrtile.speak .av{box-shadow:0 0 0 3px rgba(34,197,94,.65)!important}'+
     '@media(max-width:600px){'+
     '.rrtile{position:relative!important;height:auto!important;min-height:74px!important}'+
+    '.rrtile .av{width:74px!important;height:74px!important;flex:0 0 74px!important;border-radius:0!important}'+
+    '.rrtile .av img{width:74px!important;height:74px!important}'+
     '.rrtile .rrtname{position:static!important;left:auto!important;right:auto!important;bottom:auto!important;'+
     'width:100%!important;max-width:100%!important;min-width:0!important;box-sizing:border-box!important;'+
     'text-align:center!important;transform:none!important;margin:0 auto!important;'+
