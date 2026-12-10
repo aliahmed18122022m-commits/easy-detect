@@ -8878,17 +8878,30 @@
     msg.id='dgRoomBootMsg';
     msg.textContent='...';
     document.body.appendChild(msg);
-    var t0=Date.now();
-    var iv=setInterval(function(){
+    var t0=Date.now(),done=false;
+    function release(why){
+      if(done)return; done=true;
+      root.classList.remove('dgRoomBoot');
+      try { window.__dgBoot.end = Math.round(performance.now()); window.__dgBoot.why = why; } catch (eB2) {}
+      var m=document.getElementById('dgRoomBootMsg');
+      if(m&&m.parentNode)m.parentNode.removeChild(m);
+    }
+    function readyNow(){
       var pr=document.getElementById('pageRoom');
-      var ready=!!(pr&&pr.classList.contains('on')&&(pr.querySelector('.rrtile')||pr.querySelector('.rrstage')||pr.querySelector('.rrfab')||pr.querySelector('.rrhead')));
-      if(ready||Date.now()-t0>9000){
-        clearInterval(iv);
-        root.classList.remove('dgRoomBoot'); try { window.__dgBoot.end = Math.round(performance.now()); } catch (eB2) {}
-        var m=document.getElementById('dgRoomBootMsg');
-        if(m&&m.parentNode)m.parentNode.removeChild(m);
-      }
-    },120);
+      return !!(pr&&pr.classList.contains('on'));
+    }
+    if(readyNow()) release('immediate');
+    else{
+      var mo=null;
+      try{
+        mo=new MutationObserver(function(){ if(readyNow()){ mo.disconnect(); release('mutation'); } });
+        mo.observe(document.body,{attributes:true,subtree:true,attributeFilter:['class']});
+      }catch(eM){}
+      var iv=setInterval(function(){
+        if(readyNow()){ clearInterval(iv); if(mo)mo.disconnect(); release('poll'); }
+        else if(Date.now()-t0>9000){ clearInterval(iv); if(mo)mo.disconnect(); release('timeout'); }
+      },150);
+    }
   }
 
   function tick(){ try{ linkCards(); }catch(e){} }
