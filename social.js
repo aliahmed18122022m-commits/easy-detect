@@ -280,8 +280,7 @@
 
   /* ================= stage 3a: profiles, follow, friends ================= */
   var SOC = {
-    people: [], stats: {}, following: {}, friendRows: {}, pendingIn: {}, pendingOut: {},
-    loaded: false, view: null, busy: false
+    people: [], stats: {}, following: {}, friendRows: {}, pendingIn: {}, pendingOut: {}, heroUntil: {}, banned: {}, loaded: false, view: null, busy: false
   };
 
   function socCss() {
@@ -477,12 +476,12 @@
     var uid = state.session.user.id;
     socStatus('بنجيب الأعضاء…');
     var pr = await sb.from('profiles_public')
-      .select('id,display_name,avatar_url,bio,created_at,german_level,native_language,country,level_de,level_fr,level_es,is_admin')
+      .select('id,display_name,avatar_url,bio,created_at,german_level,native_language,country,level_de,level_fr,level_es,is_admin,hero_until')
       .order('created_at', { ascending: true })
       .limit(300);
     admNote(pr.data); heroNote(pr.data);
     if (pr.error) { socStatus(pr.error.message, 'no'); return; }
-    SOC.people = (pr.data || []).filter(function (p) { return !(p && p.seeded === true); });
+    SOC.people = (pr.data || []).filter(function (p) { return !(p && p.seeded === true); }); SOC.heroUntil = {}; (pr.data || []).forEach(function (p) { if (p && p.hero_until) SOC.heroUntil[p.id] = p.hero_until; });
     var st = await sb.from('profile_stats').select('id,followers,following,friends');
     SOC.stats = {};
     (st.data || []).forEach(function (r) { SOC.stats[r.id] = r; });
@@ -584,28 +583,33 @@
       acts.appendChild(rb);
     }
     if (state.me && state.me.is_admin && state.session && uid !== state.session.user.id) {
-      var hb = el('button', 'btn-s', 'هيرو');
-      hb.type = 'button'; hb.title = 'خليه بطل 30 يوم';
+      var hu = (SOC.heroUntil && SOC.heroUntil[uid]) || null;
+      var heroOn = !!(hu && Date.parse(hu) > Date.now());
+      var hb = el('button', 'btn-s' + (heroOn ? ' on' : ''), heroOn ? 'بطل \u2713' : 'هيرو');
+      hb.type = 'button';
+      hb.title = heroOn ? ('بطل لحد ' + new Date(hu).toLocaleDateString('en-GB')) : 'خليه بطل 30 يوم';
+      hb.disabled = !!heroOn;
       hb.addEventListener('click', async function () {
         hb.disabled = true;
         var rr = await sb.rpc('hero_grant', { p_user: uid, p_days: 30 });
-        hb.disabled = false;
-        if (rr && rr.error) { socStatus('السيرفر رفض: ' + rr.error.message, 'no'); return; }
-        hb.textContent = 'بطل \u2713'; hb.className = 'btn-s on';
-        try { await refreshPeople(); } catch (e) {}
+        if (rr && rr.error) { hb.disabled = false; socStatus('السيرفر رفض: ' + rr.error.message, 'no'); return; }
+        try { var q2 = await sb.from('profiles_public').select('id,hero_until').eq('id', uid).maybeSingle(); if (q2 && q2.data) { SOC.heroUntil[uid] = q2.data.hero_until || null; } } catch (e9) {}
+        try { await refreshPeople(); } catch (e8) {}
       });
       acts.appendChild(hb);
-      var bb = el('button', 'btn-s', 'بان');
+      var banOn = !!(SOC.banned && SOC.banned[uid]);
+      var bb = el('button', 'btn-s' + (banOn ? ' on' : ''), banOn ? 'موقوف \u2713' : 'بان');
       bb.type = 'button';
+      bb.disabled = !!banOn;
       bb.addEventListener('click', async function () {
         bb.disabled = true;
         var reason = null;
         try { reason = window.prompt('سبب البان (اختياري)'); } catch (e0) {}
-        if (reason === null) { bb.disabled = false; return; }
+        if (reason === null) { bb.disabled = !!banOn; return; }
         var rr = await sb.rpc('member_ban', { target: uid, reason: reason || null });
-        bb.disabled = false;
-        if (rr && rr.error) { socStatus('السيرفر رفض: ' + rr.error.message, 'no'); return; }
-        bb.textContent = 'موقوف \u2713'; bb.className = 'btn-s on';
+        if (rr && rr.error) { bb.disabled = !!banOn; socStatus('السيرفر رفض: ' + rr.error.message, 'no'); return; }
+        SOC.banned[uid] = true;
+        try { await refreshPeople(); } catch (e8) {}
       });
       acts.appendChild(bb);
     }
