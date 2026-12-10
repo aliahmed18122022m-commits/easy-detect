@@ -8857,7 +8857,7 @@
     '.rcard>.dgCardLink{position:absolute!important;inset:0!important;z-index:2!important;display:block!important;'+
     'border-radius:inherit!important;cursor:pointer!important;background:transparent!important}'+
     '.rcard button,.rcard .rcgear,.rcard .rcAdmDel{position:relative!important;z-index:3!important}'+
-    'html.dgRoomBoot .page:not(#pageRoom){display:none!important}'+
+    'html.dgRoomBoot .page:not(#pageRoom){display:none!important}'+ 'html.dgRoomBoot body{visibility:hidden!important}'+ 'html.dgRoomBoot #pageRoom{visibility:visible!important}'+ 'html.dgRoomBoot #dgRoomBootMsg{visibility:visible!important}'+
     'html.dgRoomBoot{background:#0c0807!important}'+
     'html.dgRoomBoot body{background:#0c0807!important;min-height:100vh!important}'+
     'html.dgRoomBoot #dgRoomBootMsg{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;'+
