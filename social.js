@@ -8895,7 +8895,7 @@
     if(h.indexOf('#/room/')!==0) return;
     var root=document.documentElement;
     if(root.classList.contains('dgRoomBoot')) return;
-    root.classList.add('dgRoomBoot');
+    root.classList.add('dgRoomBoot'); try { window.__dgBoot = { start: Math.round(performance.now()) }; } catch (eB) {}
     var msg=document.createElement('div');
     msg.id='dgRoomBootMsg';
     msg.textContent='...';
@@ -8906,7 +8906,7 @@
       var ready=!!(pr&&pr.classList.contains('on')&&(pr.querySelector('.rrtile')||pr.querySelector('.rrstage')||pr.querySelector('.rrfab')||pr.querySelector('.rrhead')));
       if(ready||Date.now()-t0>9000){
         clearInterval(iv);
-        root.classList.remove('dgRoomBoot');
+        root.classList.remove('dgRoomBoot'); try { window.__dgBoot.end = Math.round(performance.now()); } catch (eB2) {}
         var m=document.getElementById('dgRoomBootMsg');
         if(m&&m.parentNode)m.parentNode.removeChild(m);
       }
