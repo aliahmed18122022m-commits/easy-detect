@@ -8515,6 +8515,7 @@
     return 'ar';
   }
   var T=STR[pick()]||STR.ar;
+  function tRefresh(){T=STR[pick()]||STR.ar;return T;}
   var signupMode=false;
   function css(){
     if(document.getElementById('dgAuthCss'))return;
@@ -8569,6 +8570,7 @@
     document.getElementById('dgEmail').addEventListener('keydown',function(ev){if(ev.key==='Enter')submit();});
   }
   function paint(){
+    tRefresh();
     build();
     document.getElementById('dgAuthTitle').textContent=T.title;
     document.getElementById('dgAuthSub').textContent=T.sub;
@@ -8628,10 +8630,13 @@
     setTimeout(go,4000);
   }
   function mount(){
+    tRefresh();
     var host=document.querySelector('.topactions');
     if(!host){var ab=document.getElementById('authBtn');host=ab?ab.parentNode:null;}
     if(!host)return;
     if(session()){
+      var ex=document.getElementById('dgOut');
+      if(ex&&ex.textContent!==T.out)ex.textContent=T.out;
       if(!document.getElementById('dgOut')){
         var b=document.createElement('button');
         b.id='dgOut';b.type='button';b.className='pill';
