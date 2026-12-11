@@ -8875,6 +8875,7 @@
           if(kind&&warm[kind]){
             var pr=warm[kind];
             return pr.then(function(t){
+              delete warm[kind];
               if(!t) return of.call(window,input,init);
               try{ window.__dgPreHits=(window.__dgPreHits||0)+1; }catch(e2){}
               return new Response(t,{status:200,headers:{'Content-Type':'application/json'}});
