@@ -6124,7 +6124,7 @@
     [/^(\d+) عضو$/, function (m) { return m[1] === '1' ? '1 member' : m[1] + ' members'; }],
     [/^(\d+) مواضيع · (\d+) كلمة$/, '$1 topics · $2 words'],
     [/^(\d+) كلمة · (\d+) جمل · (\d+) أسئلة$/, '$1 words · $2 sentences · $3 questions'],
-    [/^(\d+) متابع · (\d+) صديق$/, '$1 followers · $2 friends'],
+    [/^(\d+) متابع · (\d+) صديق/, '$1 followers · $2 friends'],
     [/^(\d+) فعل · مع المضارع ومثال$/, '$1 verbs · with the present tense and an example'],
     [/^(\d+) فعل$/, '$1 verbs'],
     [/^(\d+) سؤال$/, '$1 questions'],
@@ -6134,6 +6134,26 @@
     [/^غلط — الصح: (.+)$/, 'Wrong. The right answer: $1'],
     [/^صح ✅$/, 'Right ✅']
   ];
+  var I18N_RULES_X = {
+    fr: [
+      [/^All \((\d+)\)/, "Tout ($1)"],
+      [/^(\d+) member$/, "$1 membre"],
+      [/^(\d+) members$/, "$1 membres"],
+      [/^(\d+) followers · (\d+) friends/, "$1 abonnés · $2 amis"]
+    ],
+    es: [
+      [/^All \((\d+)\)/, "Todos ($1)"],
+      [/^(\d+) member$/, "$1 miembro"],
+      [/^(\d+) members$/, "$1 miembros"],
+      [/^(\d+) followers · (\d+) friends/, "$1 seguidores · $2 amigos"]
+    ]
+  };
+  function i18nRuleX(s, lang) {
+    var rs = I18N_RULES_X[lang];
+    if (!rs) return null;
+    for (var i = 0; i < rs.length; i++) { if (rs[i][0].test(s)) return s.replace(rs[i][0], rs[i][1]); }
+    return null;
+  }
   function i18nRule(s) {
     for (var i = 0; i < I18N_RULES.length; i++) {
       var r = I18N_RULES[i];
@@ -6159,6 +6179,7 @@
     var t = /^(\s*)([\s\S]*?)(\s*)$/.exec(en);
     if (t && map[t[2]]) return t[1] + map[t[2]] + t[3];
     if (map[s]) return map[s];
+    var rx = i18nRuleX(en, I18N.lang); if (rx !== null) return rx;
     return en;
   }
   var I18N_ORIG = new Map();
