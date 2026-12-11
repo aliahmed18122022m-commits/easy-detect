@@ -8851,11 +8851,14 @@
     '.rcard>.dgCardLink{position:absolute!important;inset:0!important;z-index:2!important;display:block!important;'+
     'border-radius:inherit!important;cursor:pointer!important;background:transparent!important}'+
     '.rcard button,.rcard .rcgear,.rcard .rcAdmDel{position:relative!important;z-index:3!important}'+
-    'html.dgRoomBoot .page:not(#pageRoom){display:none!important}'+ 'html.dgRoomBoot body{visibility:hidden!important}'+ 'html.dgRoomBoot #pageRoom{visibility:visible!important}'+ 'html.dgRoomBoot #dgRoomBootMsg{visibility:visible!important}'+
-    'html.dgRoomBoot{background:#0c0807!important}'+
-    'html.dgRoomBoot body{background:#0c0807!important;min-height:100vh!important}'+
-    'html.dgRoomBoot #dgRoomBootMsg{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;'+
-    'color:#c9bfb6;font:600 15px/1.4 system-ui,sans-serif;z-index:5;pointer-events:none}';
+    'html.dgRoomBoot .page:not(#pageRoom){display:none!important}'+
+    '#pageRoom{transition:opacity .22s ease}'+
+    'html.dgRoomBoot #pageRoom{opacity:0!important}'+
+    '#dgRoomBootMsg{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;gap:10px;'+
+    'color:#c9bfb6;font:600 15px/1.4 system-ui,sans-serif;z-index:5;pointer-events:none;opacity:0;transition:opacity .18s ease}'+
+    'html.dgRoomBoot #dgRoomBootMsg{opacity:1}'+
+    '#dgRoomBootMsg .dgrspin{width:18px;height:18px;border-radius:50%;border:2px solid rgba(255,255,255,.16);border-top-color:#ff8a3d;animation:dgrspin .8s linear infinite}'+
+    '@keyframes dgrspin{to{transform:rotate(360deg)}}';
   (document.head||document.documentElement).appendChild(st);
 
   function roomUrl(id){ return location.origin + location.pathname + '#/room/' + id; }
@@ -8892,7 +8895,8 @@
     root.classList.add('dgRoomBoot'); try { window.__dgBoot = { start: Math.round(performance.now()) }; } catch (eB) {}
     var msg=document.createElement('div');
     msg.id='dgRoomBootMsg';
-    msg.textContent='...';
+    var sp=document.createElement('span'); sp.className='dgrspin'; msg.appendChild(sp);
+    var tx=document.createElement('span'); tx.textContent='بفتح الغرفة…'; msg.appendChild(tx);
     document.body.appendChild(msg);
     var t0=Date.now(),done=false;
     function release(why){
@@ -8900,7 +8904,7 @@
       root.classList.remove('dgRoomBoot');
       try { window.__dgBoot.end = Math.round(performance.now()); window.__dgBoot.why = why; } catch (eB2) {}
       var m=document.getElementById('dgRoomBootMsg');
-      if(m&&m.parentNode)m.parentNode.removeChild(m);
+      if(m){ m.style.opacity='0'; setTimeout(function(){ if(m&&m.parentNode)m.parentNode.removeChild(m); },240); }
     }
     function readyNow(){
       var pr=document.getElementById('pageRoom');
