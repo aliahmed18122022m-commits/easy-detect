@@ -8850,7 +8850,7 @@
     if(!m||window.__dgPre) return;
     window.__dgPre=1;
     var rid=m[1];
-    var tok=null; try{ var raw=localStorage.getItem('sb-eovyffjaeckqjcgiraks-auth-token'); tok=raw?JSON.parse(raw).access_token:null; }catch(e){}
+    var tok=null,uid=null; try{ var raw=localStorage.getItem('sb-eovyffjaeckqjcgiraks-auth-token'); var _j=raw?JSON.parse(raw):null; tok=_j?_j.access_token:null; uid=_j&&_j.user?_j.user.id:null; }catch(e){}
     if(!tok) return;
     var B='https://eovyffjaeckqjcgiraks.supabase.co/rest/v1/';
     var H={apikey:'sb_publishable_5CVQ5s80wC-1vA7YxIswaQ_9HgswYFF',Authorization:'Bearer '+tok};
@@ -8859,6 +8859,7 @@
       var url=B+kind+'?select=*&'+q;
       warm[kind]=fetch(url,{headers:H}).then(function(r){ return r.ok?r.text():null; }).then(function(t){ if(!t){ delete warm[kind]; return null; } return t; }).catch(function(){ delete warm[kind]; return null; });
     }
+    if(uid) pre('profiles','id=eq.'+uid);
     pre('rooms_public','id=eq.'+rid);
     pre('room_members','room_id=eq.'+rid);
     pre('room_messages','room_id=eq.'+rid+'&order=created_at.asc&limit=200');
@@ -8869,7 +8870,8 @@
         var meth=(init&&init.method)||(input&&input.method)||'GET';
         if(meth==='GET'&&u.indexOf(B)===0){
           var kind=null;
-          if(u.indexOf(B+'rooms_public?')===0&&u.indexOf('id=eq.'+rid)>=0) kind='rooms_public';
+          if(uid&&u.indexOf(B+'profiles?')===0&&u.indexOf('id=eq.'+uid)>=0) kind='profiles';
+          else if(u.indexOf(B+'rooms_public?')===0&&u.indexOf('id=eq.'+rid)>=0) kind='rooms_public';
           else if(u.indexOf(B+'room_members?')===0&&(u.indexOf('room_id=eq.'+rid)>=0||u.indexOf('room_id=in.('+rid)>=0||u.indexOf('room_id=in.(%22'+rid)>=0)) kind='room_members';
           else if(u.indexOf(B+'room_messages?')===0&&u.indexOf('room_id=eq.'+rid)>=0) kind='room_messages';
           if(kind&&warm[kind]){
