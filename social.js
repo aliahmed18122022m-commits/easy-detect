@@ -7856,10 +7856,26 @@
         })();
       }, 0);
     }
+    var _roomBoot = /^#\/room\/\d+/.test(location.hash || '');
+    if (_roomBoot && state.session) { try { roomRoute(); } catch (eR0) {} }
     await loadMe();
     paint();
-    try { admBoot(); } catch (e) {}
-    try { socialBoot(); } catch (e) {}
+    if (_roomBoot) {
+      (function () {
+        var t0 = Date.now();
+        var iv = setInterval(function () {
+          var pr = document.getElementById('pageRoom');
+          if ((pr && pr.classList.contains('on')) || Date.now() - t0 > 2500) {
+            clearInterval(iv);
+            try { admBoot(); } catch (e1) {}
+            try { socialBoot(); } catch (e2) {}
+          }
+        }, 100);
+      })();
+    } else {
+      try { admBoot(); } catch (e) {}
+      try { socialBoot(); } catch (e) {}
+    }
     if (returningFromOauth()) {
       try { history.replaceState(null, '', location.pathname + '#/community'); } catch (e) {}
     }
